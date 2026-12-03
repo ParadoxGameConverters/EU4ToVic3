@@ -2,7 +2,7 @@
 #include "Log.h"
 #include <fstream>
 
-void OUT::outMetadataFile(std::ostream& output, const std::string& outName)
+void OUT::outMetadataFile(std::ostream& output, const std::string& outName, const GameVersion& supportedVersion)
 {
 	// Vanilla common/history/ai, cultures, global and political_movements hold mostly 1836 per-tag setup. blankMod ships generated copies
 	// of those (vanilla minus tag-specific statements) and we replace the folders so no other vanilla file there sneaks in.
@@ -11,7 +11,7 @@ void OUT::outMetadataFile(std::ostream& output, const std::string& outName)
 	output << "\t\"id\" : \"\",\n";
 	output << "\t\"version\" : \"\",\n";
 	output << "\t\"picture\" : \"thumbnail.png\",\n";
-	output << "\t\"supported_game_version\" : \"1.15.*\",\n";
+	output << "\t\"supported_game_version\" : \"" << supportedVersion.toWildCard() << "\",\n"; // maxTarget from version.txt: 1.15 -> 1.15.*
 	output << "\t\"short_description\" : \"Conversion from EU4: " << outName << "\",\n";
 	output << "\t\"tags\" : [\"Alternative History\", \"Conversion\"],\n";
 	output << "\t\"relationships\" : [],\n";
@@ -47,12 +47,12 @@ void OUT::outMetadataFile(std::ostream& output, const std::string& outName)
 	output << "}\n";
 }
 
-void OUT::exportMetadataFile(const std::filesystem::path& outputName)
+void OUT::exportMetadataFile(const std::filesystem::path& outputName, const GameVersion& supportedVersion)
 {
 	std::ofstream output("output" / outputName / ".metadata/metadata.json");
 	if (!output.is_open())
 		throw std::runtime_error("Could not create " + outputName.string() + "/.metadata/metadata.json");
 	Log(LogLevel::Info) << "<< Writing to: output/" + outputName.string() + "/.metadata/metadata.json";
-	outMetadataFile(output, outputName.string());
+	outMetadataFile(output, outputName.string(), supportedVersion);
 	output.close();
 }

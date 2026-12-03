@@ -74,7 +74,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	Log(LogLevel::Progress) << "83 %";
 
 	Log(LogLevel::Info) << "<- Crafting .metadata File";
-	exportMetadataFile(outputName);
+	exportMetadataFile(outputName, converterVersion.getMaxTarget());
 	Log(LogLevel::Progress) << "84 %";
 
 	// Record converter version
