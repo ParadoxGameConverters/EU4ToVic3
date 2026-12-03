@@ -90,6 +90,7 @@ struct ProcessedData
 	std::set<std::string> populationEffects;
 	std::set<std::string> laws;
 	std::map<std::string, int> institutions;
+	std::string socialHierarchy; // british_indian_caste_system, edo_system, or nothing for vanilla's default.
 	bool wasGP = false;
 	double literacy = 0;
 	double civLevel = 0;
@@ -256,6 +257,9 @@ class Country: commonItems::parser
 	void setOverlord(const std::string& overlordTag) { processedData.overlordTag = overlordTag; }
 	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 
+	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool isCapitalSilkProducer() const;
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL& discrimination) { processedData.discriminationLevel = discrimination; }
 	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;
 	[[nodiscard]] bool isCountryDynamic() const { return dynamicCountry; }

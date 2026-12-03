@@ -24,7 +24,8 @@ std::vector<std::string> sortLaws(const std::map<std::string, std::pair<double, 
 				 return true;
 			 if (b.second.first > a.second.first)
 				 return false;
-			 return a.second.second > b.second.second;
+			 // A draw goes to the less progressive law. We used to go the other way, and our countries ended up with laws they couldn't afford.
+			 return a.second.second < b.second.second;
 		 });
 
 	for (const auto& key: pairs | std::views::keys)
@@ -42,6 +43,13 @@ void mappers::LawMapper::loadMappingRules(const std::filesystem::path& filePath)
 	parseFile(filePath);
 	clearRegisteredKeywords();
 	Log(LogLevel::Info) << "<> " << lawGroups.size() << " law groups loaded.";
+}
+
+void mappers::LawMapper::loadMappingRules(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
 }
 
 void mappers::LawMapper::registerKeys()
@@ -99,12 +107,13 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 		return lawName;
 	}
 
-	// failing all, well, look to "unselections" - laws that don't match at all but that aren't technically forbidden,
-	// and pick the most progressive one. No worries at picking late-game laws since we never map to them in law_map.txt,
-	// so they are never even considered.
-	auto sortedUnSelections = filterLawsByAllowedProgressiveness(nonBlockedLaws);
-	if (!sortedUnSelections.empty())
-		return *sortedUnSelections.begin();
+	// failing all, well, look to "unselections" - laws that don't match at all but that aren't technically forbidden.
+	// We used to pick the most progressive one. Too-progressive laws are what drove our countries into bankruptcy, with institutions
+	// they couldn't pay for and industry their pops couldn't staff, so we pick the cheapest one instead: one that needs no institution
+	// if at all possible, and the least progressive of those. No worries at picking ancient laws (slave trade and such) since law_map.txt
+	// lists them only where they belong, and only listed laws are ever considered.
+	if (const auto& cheapest = pickCheapestLaw(nonBlockedLaws); cheapest)
+		return cheapest;
 
 	Log(LogLevel::Debug) << "Zero law matches for " << country.getTag() << " in group: " << lawGroup;
 	return std::nullopt;
@@ -112,16 +121,31 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 
 bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const
 {
-
 	const auto& law = laws.at(lawName);
 
 	for (const auto& existingLaw: existingLaws)
 		if (law.blockingLaws.contains(existingLaw))
 			return true;
 
-	if (!law.requiredLaws.empty())
+	// unlocking_laws from our own group are about enacting a law in-game (legacy slavery only comes after the slave trade). At game start
+	// we set laws, we don't enact them, and a group holds one law only, so those can never be met and don't count. We never
+	// handed out legacy slavery because of this.
+	std::set<std::string> requiredLaws;
+	for (const auto& requiredLaw: law.requiredLaws)
+		if (!laws.contains(requiredLaw) || laws.at(requiredLaw).group != law.group)
+			requiredLaws.emplace(requiredLaw);
+	if (!requiredLaws.empty())
 	{
-		const bool match = std::ranges::any_of(law.requiredLaws.begin(), law.requiredLaws.end(), [existingLaws](const auto& law) {
+		const bool match = std::ranges::any_of(requiredLaws.begin(), requiredLaws.end(), [existingLaws](const auto& law) {
+			return existingLaws.contains(law);
+		});
+		if (!match)
+			return true;
+	}
+
+	if (!law.requiredLawsOr.empty())
+	{
+		const bool match = std::ranges::any_of(law.requiredLawsOr.begin(), law.requiredLawsOr.end(), [existingLaws](const auto& law) {
 			return existingLaws.contains(law);
 		});
 		if (!match)
@@ -140,11 +164,28 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 	return false;
 }
 
-std::vector<std::string> mappers::LawMapper::filterLawsByAllowedProgressiveness(const std::set<std::string>& nonBlockedLaws) const
+std::optional<std::string> mappers::LawMapper::pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const
 {
-	std::map<std::string, std::pair<double, double>> possibleLaws;
+	std::optional<std::string> cheapest;
 	for (const auto& lawName: nonBlockedLaws)
-		possibleLaws.emplace(lawName, std::pair{0, laws.at(lawName).progressiveness});
-	auto sortedLaws = sortLaws(possibleLaws);
-	return sortedLaws;
+	{
+		if (!cheapest)
+		{
+			cheapest = lawName;
+			continue;
+		}
+		const auto& law = laws.at(lawName);
+		const auto& best = laws.at(*cheapest);
+		const auto lawCosts = !law.institution.empty();
+		const auto bestCosts = !best.institution.empty();
+		if (lawCosts != bestCosts)
+		{
+			if (!lawCosts)
+				cheapest = lawName;
+			continue;
+		}
+		if (law.progressiveness < best.progressiveness)
+			cheapest = lawName;
+	}
+	return cheapest;
 }

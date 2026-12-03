@@ -21,7 +21,9 @@ void V3::LawLoader::loadLaws(const commonItems::ModFilesystem& modFS)
 void V3::LawLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& lawName, std::istream& theStream) {
-		laws.emplace(lawName, LawEntry(theStream).getLaw());
+		auto law = LawEntry(theStream).getLaw();
+		law.name = lawName;
+		laws[lawName] = law; // Mods override.
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

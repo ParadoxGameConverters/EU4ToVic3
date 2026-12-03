@@ -95,12 +95,10 @@ void V3::EconomyManager::establishBureaucracy(const Country& country, const std:
 
 void V3::EconomyManager::hardcodePorts(const Country& country) const
 {
-
+	// Only the port sites ClayManager picked, one per landmass, not every coastal state.
 	for (const auto& subState: country.getSubStates())
 	{
-		if (!subState->getVanillaBuildingElements().empty())
-			continue; // don't affect states imported from vanilla.
-		if (!subState->isCoastal())
+		if (!subState->isPortSite())
 			continue;
 
 		auto port = std::make_shared<Building>(buildings.at("building_port"));

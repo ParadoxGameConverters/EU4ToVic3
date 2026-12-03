@@ -795,7 +795,7 @@ lawgroup_welfare = {
 #law_anti_strike_laws 25
 #law_combination_acts 0
 #law_guild_system -50 !law_laissez_faire
-lawgroup_labor_associations = {
+lawgroup_labour_associations = {
 	law_anti_strike_laws = {
 		forms = { }
 		ideas = { trade_ideas }
@@ -811,6 +811,99 @@ lawgroup_labor_associations = {
 	}
 	law_guild_system = {
 		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+}
+#NAVY MODEL (Vic3 1.14+, only for countries with a coast):
+#law_merchant_navy -50
+#law_jeune_ecole -50 *T=jeune_ecole
+#law_professional_navy 0 *T=military_drill
+#law_diplomatic_navy 0 *T=military_drill
+lawgroup_navy_model = {
+	law_merchant_navy = {
+		forms = { }
+		ideas = { trade_ideas mercantilism_ideas }
+		reforms = { }
+	}
+	law_professional_navy = {
+		forms = { }
+		ideas = { naval_ideas maritime_ideas }
+		reforms = { }
+	}
+	law_diplomatic_navy = {
+		forms = { }
+		ideas = { diplomatic_ideas }
+		reforms = { }
+	}
+	law_jeune_ecole = {
+		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+}
+
+#CHILDREN'S RIGHTS (Vic3 1.14+):
+#law_child_labor_allowed -50
+#law_restricted_child_labor 0 *T=labor_movement
+#law_compulsory_primary_school 50 *T=human_rights
+lawgroup_childrens_rights = {
+	law_child_labor_allowed = {
+		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+	law_restricted_child_labor = {
+		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+	law_compulsory_primary_school = {
+		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+}
+
+#CASTE HEGEMONY (Vic3 1.15, only for countries with the british_indian_caste_system social hierarchy):
+#law_hindu_caste_enforced -75
+#law_hindu_caste_codified -25
+#law_hindu_caste_not_enforced 0
+lawgroup_caste_hegemony = {
+	law_hindu_caste_enforced = {
+		forms = { theocracy }
+		ideas = { }
+		reforms = { }
+	}
+	law_hindu_caste_codified = {
+		forms = { monarchy }
+		ideas = { }
+		reforms = { }
+	}
+	law_hindu_caste_not_enforced = {
+		forms = { republic }
+		ideas = { }
+		reforms = { }
+	}
+}
+
+#EDO SOCIAL SYSTEM (Vic3 1.15, only for countries with the edo_system social hierarchy):
+#law_strict_edo_system -75
+#law_intermediate_edo_system -50
+#law_lax_edo_system -25
+lawgroup_edo_social_system = {
+	law_strict_edo_system = {
+		forms = { monarchy }
+		ideas = { }
+		reforms = { }
+	}
+	law_intermediate_edo_system = {
+		forms = { }
+		ideas = { }
+		reforms = { }
+	}
+	law_lax_edo_system = {
+		forms = { republic }
 		ideas = { }
 		reforms = { }
 	}

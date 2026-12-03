@@ -917,3 +917,77 @@ std::optional<std::string> V3::ClayManager::getParentRegionName(const std::strin
 	}
 	return std::nullopt;
 }
+
+std::vector<std::vector<std::shared_ptr<V3::SubState>>> V3::ClayManager::getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const
+{
+	// Plain union-find over substate indices, joined whenever a province of one touches a province of another.
+	std::map<std::string, size_t> provinceToSubState;
+	for (size_t index = 0; index < subStates.size(); ++index)
+		for (const auto& provinceID: subStates[index]->getProvinceIDs())
+			provinceToSubState.emplace(provinceID, index);
+
+	std::vector<size_t> parent(subStates.size());
+	std::iota(parent.begin(), parent.end(), 0);
+	auto findRoot = [&parent](size_t index) {
+		while (parent[index] != index)
+			index = parent[index] = parent[parent[index]];
+		return index;
+	};
+
+	for (size_t index = 0; index < subStates.size(); ++index)
+		for (const auto& provinceID: subStates[index]->getProvinceIDs())
+			for (const auto& neighbor: coastalMapper.getAdjacencies(provinceID))
+				if (const auto& match = provinceToSubState.find(neighbor); match != provinceToSubState.end())
+					parent[findRoot(match->second)] = findRoot(index);
+
+	// Landmasses keep the order of their first substate, so results are stable.
+	std::vector<std::vector<std::shared_ptr<SubState>>> landmasses;
+	std::map<size_t, size_t> rootToLandmass;
+	for (size_t index = 0; index < subStates.size(); ++index)
+	{
+		const auto root = findRoot(index);
+		if (!rootToLandmass.contains(root))
+		{
+			rootToLandmass.emplace(root, landmasses.size());
+			landmasses.emplace_back();
+		}
+		landmasses[rootToLandmass.at(root)].push_back(subStates[index]);
+	}
+	return landmasses;
+}
+
+void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	Log(LogLevel::Info) << "-> Designating port sites.";
+
+	// Giving every coastal state a port fills the starting economy with empty ports. A market only needs a port where its
+	// land breaks: one port per landmass a country holds, so every coastal country trades and overseas holdings stay connected.
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& capitalStateName = country->getProcessedData().capitalStateName;
+		for (const auto& landmass: getLandmasses(country->getSubStates()))
+		{
+			std::shared_ptr<SubState> site;
+			for (const auto& subState: landmass)
+			{
+				if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
+					continue; // vanilla imports bring their own buildings.
+				if (!capitalStateName.empty() && subState->getHomeStateName() == capitalStateName)
+				{
+					site = subState; // capital first.
+					break;
+				}
+				if (!site || subState->getSubStatePops().getPopCount() > site->getSubStatePops().getPopCount())
+					site = subState; // otherwise the most populous coastal state.
+			}
+			if (site)
+			{
+				site->setPortSite();
+				++counter;
+			}
+		}
+	}
+
+	Log(LogLevel::Info) << "<> " << counter << " port sites designated.";
+}

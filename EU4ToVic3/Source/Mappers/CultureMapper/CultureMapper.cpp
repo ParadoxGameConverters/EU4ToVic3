@@ -729,7 +729,7 @@ std::optional<bool> mappers::CultureMapper::doCulturesShareTradition(const std::
 
 	for (const auto& traitA: v3CultureDefinitions.at(cultureA).traditions)
 	{
-		if (!v3TraitDefinitions.contains(traitA) || v3TraitDefinitions.at(traitA).isTradition)
+		if (!v3TraitDefinitions.contains(traitA) || !v3TraitDefinitions.at(traitA).isTradition)
 			continue;
 
 		if (v3CultureDefinitions.at(cultureB).traditions.contains(traitA))
@@ -764,4 +764,12 @@ void mappers::CultureMapper::markNeoCultureOverrides()
 			}
 		}
 	}
+}
+
+bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const
+{
+	if (!v3CultureDefinitions.contains(culture))
+		return false;
+	const auto& heritage = v3CultureDefinitions.at(culture).heritage;
+	return v3TraitDefinitions.contains(heritage) && v3TraitDefinitions.at(heritage).traitGroup == heritageGroup;
 }

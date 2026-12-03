@@ -10,6 +10,7 @@ class CoastalMapper: commonItems::parser
   public:
 	CoastalMapper() = default;
 	void loadAdjacencies(const std::filesystem::path& filePath);
+	void loadAdjacencies(std::istream& theStream);
 
 	[[nodiscard]] std::set<std::string> getAdjacencies(const std::string& province) const;
 

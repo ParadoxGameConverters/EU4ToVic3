@@ -5,6 +5,10 @@
 
 namespace OUT
 {
+// Single country blocks, exposed for tests.
+void outCommonCountry(std::ostream& output, const V3::Country& country);
+void outHistoryCountry(std::ostream& output, const V3::Country& country);
+
 void exportCommonCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 void exportHistoryCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 void exportHistoryPopulations(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);

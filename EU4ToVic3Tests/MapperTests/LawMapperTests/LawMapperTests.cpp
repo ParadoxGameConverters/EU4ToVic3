@@ -1,4 +1,4 @@
-#include "CountryManager/EU4Country.h"
+﻿#include "CountryManager/EU4Country.h"
 #include "LawMapper/LawMapper.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "PoliticalManager/Country/Country.h"
@@ -235,7 +235,7 @@ TEST(Mappers_LawMapperTests, LawsFromSameGroupAsExistingLawsDoNotGetConsidered)
 	ASSERT_FALSE(law);
 }
 
-TEST(Mappers_LawMapperTests, NoMatchesDefaultsToBestNonBlockedLaw)
+TEST(Mappers_LawMapperTests, NoMatchesDefaultsToCheapestNonBlockedLaw)
 {
 	mappers::LawMapper mapper;
 	mapper.loadMappingRules("TestFiles/configurables/law_map.txt");
@@ -243,7 +243,8 @@ TEST(Mappers_LawMapperTests, NoMatchesDefaultsToBestNonBlockedLaw)
 	loader.loadLaws(modFS);
 	mapper.loadLawDefinitions(loader.getLaws());
 
-	// Zero reforms and law_1 means both law_2 and law_3 are viable. law_3 has higher progressiveness though.
+	// Zero reforms and law_1 means both law_2 and law_3 are viable. Neither needs an institution, so the less progressive law_2 wins:
+	// too progressive starting laws are what bankrupted converted countries.
 	const auto eu4Country = std::make_shared<EU4::Country>();
 	const auto country = std::make_shared<V3::Country>();
 	country->setSourceCountry(eu4Country);
@@ -255,5 +256,62 @@ TEST(Mappers_LawMapperTests, NoMatchesDefaultsToBestNonBlockedLaw)
 
 	const auto law = mapper.grantLawFromGroup("lawgroup_2", *country);
 	ASSERT_TRUE(law);
-	EXPECT_EQ("law_3", *law);
+	EXPECT_EQ("law_2", *law);
+}
+TEST(Mappers_LawMapperTests, CheapestFallbackPrefersLawsWithoutInstitution)
+{
+	mappers::LawMapper mapper;
+	std::stringstream rules;
+	rules << "lawgroup_welfare = { law_with_ministry = { forms = { } } law_without_ministry = { forms = { } } }";
+	mapper.loadMappingRules(rules);
+
+	V3::Law withMinistry;
+	withMinistry.name = "law_with_ministry";
+	withMinistry.group = "lawgroup_welfare";
+	withMinistry.institution = "institution_social_security";
+	withMinistry.progressiveness = -100; // very backwards, but someone has to pay for that institution.
+	V3::Law withoutMinistry;
+	withoutMinistry.name = "law_without_ministry";
+	withoutMinistry.group = "lawgroup_welfare";
+	withoutMinistry.progressiveness = 50;
+	mapper.loadLawDefinitions({{"law_with_ministry", withMinistry}, {"law_without_ministry", withoutMinistry}});
+
+	const auto eu4Country = std::make_shared<EU4::Country>(); // a monarchy by default.
+	const auto country = std::make_shared<V3::Country>();
+	country->setSourceCountry(eu4Country);
+
+	const auto law = mapper.grantLawFromGroup("lawgroup_welfare", *country);
+	ASSERT_TRUE(law);
+	EXPECT_EQ("law_without_ministry", *law);
+}
+
+TEST(Mappers_LawMapperTests, RequiresLawOrNeedsOneOfItsLaws)
+{
+	// Vic3 1.15 laws can require one of several laws (requires_law_or). Without any of them the law is off the table.
+	mappers::LawMapper mapper;
+	std::stringstream rules;
+	rules << "lawgroup_x = { law_needs_partner = { forms = { monarchy } } law_plain = { forms = { } } }";
+	mapper.loadMappingRules(rules);
+
+	V3::Law needsPartner;
+	needsPartner.name = "law_needs_partner";
+	needsPartner.group = "lawgroup_x";
+	needsPartner.requiredLawsOr = {"law_partner_a", "law_partner_b"};
+	V3::Law plain;
+	plain.name = "law_plain";
+	plain.group = "lawgroup_x";
+	mapper.loadLawDefinitions({{"law_needs_partner", needsPartner}, {"law_plain", plain}});
+
+	const auto eu4Country = std::make_shared<EU4::Country>(); // a monarchy by default.
+
+	const auto withoutPartner = std::make_shared<V3::Country>();
+	withoutPartner->setSourceCountry(eu4Country);
+	EXPECT_EQ("law_plain", mapper.grantLawFromGroup("lawgroup_x", *withoutPartner).value_or(""));
+
+	const auto withPartner = std::make_shared<V3::Country>();
+	withPartner->setSourceCountry(eu4Country);
+	V3::ProcessedData data;
+	data.laws.emplace("law_partner_b");
+	withPartner->setProcessedData(data);
+	EXPECT_EQ("law_needs_partner", mapper.grantLawFromGroup("lawgroup_x", *withPartner).value_or(""));
 }

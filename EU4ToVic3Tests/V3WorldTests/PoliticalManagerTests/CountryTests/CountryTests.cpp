@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
 #include "CountryManager/EU4Country.h"
@@ -12,8 +13,10 @@
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include "TechSetupMapper/TechSetupMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+#include <sstream>
 
 namespace
 {
@@ -488,4 +491,50 @@ TEST(V3World_CountryTests, GetJobBreakdownReturnsPopTypeFractions)
 
 	EXPECT_THAT(country.getJobBreakdown(),
 		 testing::UnorderedElementsAre(testing::Pair("peasants", 0.5), testing::Pair("machinists", 0.4), testing::Pair("laborers", 0.1)));
+}
+
+namespace
+{
+std::shared_ptr<V3::Country> silkTestCountry(const std::string& arableResources)
+{
+	auto state = std::make_shared<V3::State>();
+	state->setStateName("STATE_CAPITAL");
+	std::stringstream stateInput;
+	stateInput << "arable_resources = { " << arableResources << " }";
+	state->loadState(stateInput);
+	auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+
+	auto country = std::make_shared<V3::Country>();
+	country->setSubStates({subState});
+	V3::ProcessedData data;
+	data.capitalStateName = "STATE_CAPITAL";
+	country->setProcessedData(data);
+	return country;
+}
+} // namespace
+
+TEST(V3World_CountryTests, SericultureGoesToCountriesWhoseCapitalCanGrowSilk)
+{
+	const mappers::TechSetupMapper techSetupMapper;
+	const auto silkCountry = silkTestCountry("\"building_rice_farm\" \"building_silk_plantation\"");
+	const auto riceCountry = silkTestCountry("\"building_rice_farm\"");
+
+	silkCountry->setTechs(techSetupMapper, 0, 0, 0);
+	riceCountry->setTechs(techSetupMapper, 0, 0, 0);
+
+	EXPECT_TRUE(silkCountry->getProcessedData().techs.contains("sericulture")); // can't be researched in 1.15, so we hand it out.
+	EXPECT_FALSE(riceCountry->getProcessedData().techs.contains("sericulture"));
+}
+
+TEST(V3World_CountryTests, RelationsStayWithinVic3Bounds)
+{
+	V3::Country country;
+	auto& relation = country.getRelation("AAA");
+
+	relation.increaseRelations(-100); // mutual EU4 rivals hit the same relation twice.
+	relation.increaseRelations(-100);
+	EXPECT_EQ(-100, relation.getRelations());
+
+	relation.setRelations(250);
+	EXPECT_EQ(100, relation.getRelations());
 }

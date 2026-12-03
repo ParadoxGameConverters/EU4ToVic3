@@ -395,7 +395,7 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::setupLaws()
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
 	auto counter = 0;
@@ -411,12 +411,19 @@ void V3::PoliticalManager::setupLaws()
 		if (!TechValues::isValidCountryForTechConversion(*country))
 			continue;
 
+		// Who we are decides whether we have castes or an edo system (Vic3 1.15), and with them, law groups for them.
+		country->determineSocialHierarchy(cultureMapper);
+
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
 		grantLawFromGroup("lawgroup_governance_principles", country);
 		grantLawFromGroup("lawgroup_distribution_of_power", country);
 		grantLawFromGroup("lawgroup_slavery", country);
 		grantLawFromGroup("lawgroup_citizenship", country);
+		if (country->getProcessedData().socialHierarchy == "british_indian_caste_system")
+			grantLawFromGroup("lawgroup_caste_hegemony", country);
+		if (country->getProcessedData().socialHierarchy == "edo_system")
+			grantLawFromGroup("lawgroup_edo_social_system", country);
 		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
 		grantLawFromGroup("lawgroup_land_reform", country);
 		grantLawFromGroup("lawgroup_colonization", country);
@@ -424,6 +431,8 @@ void V3::PoliticalManager::setupLaws()
 		grantLawFromGroup("lawgroup_economic_system", country);
 		grantLawFromGroup("lawgroup_bureaucracy", country);
 		grantLawFromGroup("lawgroup_army_model", country);
+		if (country->isCoastal()) // the game hides this group from the landlocked.
+			grantLawFromGroup("lawgroup_navy_model", country);
 		grantLawFromGroup("lawgroup_taxation", country);
 		grantLawFromGroup("lawgroup_trade_policy", country);
 		grantLawFromGroup("lawgroup_internal_security", country);
@@ -432,6 +441,8 @@ void V3::PoliticalManager::setupLaws()
 		grantLawFromGroup("lawgroup_rights_of_women", country);
 		// Social LAST.
 		grantLawFromGroup("lawgroup_labor_rights", country);
+		grantLawFromGroup("lawgroup_labour_associations", country);
+		grantLawFromGroup("lawgroup_childrens_rights", country);
 		grantLawFromGroup("lawgroup_free_speech", country);
 		grantLawFromGroup("lawgroup_health_system", country);
 		grantLawFromGroup("lawgroup_welfare", country);
@@ -723,14 +734,14 @@ void V3::PoliticalManager::createPowerBlocs()
 		if (owner->getSourceCountry()->isRevolutionary())
 		{
 			identity = "identity_ideological_union";
-			principle = "principle_aggressive_coordination_2";
+			principle = "principle_creative_legislature_1";
 			locSuffix = generatePowerBlockSuffix(overlord, identity);
 		}
 		// Or are we a native or tribal and a GP?
 		else if ((owner->getSourceCountry()->getGovernment() == "native" || owner->getSourceCountry()->getGovernment() == "tribal") && owner->getWasGP())
 		{
 			identity = "identity_military_treaty_organization";
-			principle = "principle_defensive_cooperation_2";
+			principle = "principle_defensive_cooperation_1";
 			locSuffix = generatePowerBlockSuffix(overlord, identity);
 		}
 		// Monarchies to empires
@@ -845,6 +856,12 @@ void V3::PoliticalManager::createHREPowerBloc(bool HREexists, bool decentralized
 		}
 	}
 
+	// A subject can't sit in the emperor's bloc while its overlord is outside it (Vic3 drops it with an error), so it follows the overlord.
+	std::erase_if(members, [this, &members, &emperor](const std::string& tag) {
+		const auto& overlord = countries.at(tag)->getOverlord();
+		return !overlord.empty() && overlord != emperor && !members.contains(overlord);
+	});
+
 	if (members.empty())
 	{
 		Log(LogLevel::Info) << "<> No HRE members means no HRE.";
@@ -862,12 +879,12 @@ void V3::PoliticalManager::createHREPowerBloc(bool HREexists, bool decentralized
 	if (decentralized)
 	{
 		identity = "identity_military_treaty_organization";
-		principle = "principle_defensive_cooperation_2";
+		principle = "principle_defensive_cooperation_1";
 	}
 	else
 	{
 		identity = "identity_sovereign_empire";
-		principle = "principle_vassalization_2";
+		principle = "principle_vassalization_1";
 	}
 
 	powerBlocs.emplace_back(

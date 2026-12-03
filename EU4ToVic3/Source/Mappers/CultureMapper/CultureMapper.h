@@ -100,6 +100,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] std::optional<bool> doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const;
 	[[nodiscard]] std::optional<bool> doCulturesShareLanguage(const std::string& cultureA, const std::string& cultureB) const;
 	[[nodiscard]] std::optional<bool> doCulturesShareTradition(const std::string& cultureA, const std::string& cultureB) const;
+	[[nodiscard]] bool isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const;
 
 	void alterNewEU4CultureDefinitions(const std::map<int, std::shared_ptr<EU4::Province>>& provinces);
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;

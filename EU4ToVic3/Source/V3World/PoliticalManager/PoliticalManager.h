@@ -98,7 +98,7 @@ class PoliticalManager
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
 	void setupTech();
-	void setupLaws();
+	void setupLaws(const mappers::CultureMapper& cultureMapper);
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& agreements);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }

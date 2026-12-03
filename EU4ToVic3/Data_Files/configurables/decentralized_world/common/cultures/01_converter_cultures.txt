@@ -113,8 +113,8 @@ alan = {
 alpine = {
 	color = { 104 113 216 }
 	religion = catholic
-	heritage = heritage_gallic
-	language = language_continental_celtic
+	heritage = heritage_continental_celtic
+	language = language_gaulish
 	traditions = { }
 	male_common_first_names = {
 		cel-pro_Acco cel-pro_Acichorius cel-pro_Aegus cel-pro_Roscillus cel-pro_Alorcus cel-pro_Ambicatus
@@ -153,7 +153,7 @@ alpine = {
 andalucian = { # Arab
 	color = { 60 120 0 }
 	religion = sunni
-	heritage = heritage_arab
+	heritage = heritage_iberian
 	language = language_arabic
 	traditions = { }
 	male_common_first_names = {
@@ -395,8 +395,8 @@ aromanian = {
 belgian = {
 	color = { 103 83 47 }
 	religion = catholic
-	heritage = heritage_gallic
-	language = language_continental_celtic
+	heritage = heritage_continental_celtic
+	language = language_belgae
 	traditions = { }
 	male_common_first_names = {
 		cel-pro_Acco cel-pro_Acichorius cel-pro_Aegus cel-pro_Roscillus cel-pro_Alorcus cel-pro_Ambicatus
@@ -435,7 +435,7 @@ belgian = {
 carthaginian = {
 	color = { 56 50 195 }
 	religion = animist
-	heritage = heritage_punic
+	heritage = heritage_syriac
 	language = language_phoeniciophone
 	traditions = { }
 	male_common_first_names = {
@@ -476,8 +476,8 @@ carthaginian = {
 celtiberian = {
 	color = { 29 158 143 }
 	religion = catholic
-	heritage = heritage_iberian
-	language = language_continental_celtic
+	heritage = heritage_continental_celtic
+	language = language_celtiberian
 	traditions = { }
 	male_common_first_names = {
 		cel-pro_Acco cel-pro_Acichorius cel-pro_Aegus cel-pro_Roscillus cel-pro_Alorcus cel-pro_Ambicatus
@@ -517,8 +517,8 @@ celtiberian = {
 charruan = {
 	color = { 32 200 220 }
 	religion = animist
-	heritage = heritage_charruan
-	language = language_charruan
+	heritage = heritage_amazonian
+	language = language_amazonian
 	traditions = { }
 	male_common_first_names = {
 		norm_Abayuba norm_Itanu norm_Jasymimbi norm_Peru norm_Senacua norm_Tabare norm_Tacuabe norm_Vaimaca norm_Vaimaca-Piru norm_Yrupe norm_Zapican 
@@ -544,7 +544,7 @@ charruan = {
 coptic = {
 	color = { 250 236 127 }
 	religion = oriental_orthodox
-	heritage = heritage_coptic
+	heritage = heritage_egyptian
 	language = language_coptophone
 	traditions = { }
 	male_common_first_names = {
@@ -590,8 +590,8 @@ coptic = {
 dacian = {
 	color = { 133 133 25 }
 	religion = animist
-	heritage = heritage_daco_thracian
-	language = language_dacophone
+	heritage = heritage_thracian #Daco-Thracian
+	language = language_dacian
 	traditions = { }
 	obsessions = {
 		wine
@@ -620,7 +620,7 @@ dacian = {
 frankish = {
 	color = { 200 100 100 }
 	religion = catholic
-	heritage = heritage_netherlandish
+	heritage = heritage_germanic
 	language = language_istvaeonophone
 	traditions = { }
 	male_common_first_names = {
@@ -705,141 +705,141 @@ frankish = {
 		1 = caucasian
 	}
 }
-gaelic = {
-	color = { 50 60 180 }
-	religion = protestant
-	heritage = heritage_british
-	language = language_gaelic
-	traditions = { }
-	obsessions = {
-		liquor
-	}
-	male_common_first_names = {
-		ga_Aban ga_Adam ga_Aidan ga_Aeveen ga_Aidan ga_Aideen ga_Aidh ga_Aidrian
-		ga_Aindreas ga_Aodan ga_Aodh ga_Aonghus ga_Aran ga_Ardain ga_Artain ga_Bannon
-		ga_Banvan ga_Baodan ga_Barhan ga_Barry ga_Bleine ga_Blair ga_Bowen ga_Bradan
-		ga_Brady ga_Braiden ga_Branagain ga_Brandon ga_Branduff ga_Breandan ga_Brennan
-		ga_Breanainn ga_Brendan ga_Brennan ga_Brian ga_Bryant ga_Brodie ga_Brogan ga_Broin
-		ga_Bron ga_Bryan ga_Bryant ga_Bryon ga_Caden ga_Chaillinn ga_Callaghan ga_Callan
-		ga_Calum ga_Caolan ga_Cairlinn ga_Carlus ga_Carney ga_Casey ga_Cathal ga_Cavan
-		ga_Ciaran ga_Cillene ga_Cillian ga_Cillin ga_Cleary ga_Clinton ga_Cody ga_Colman
-		ga_Colten ga_Coltin ga_Colton ga_Comhghall ga_Conaire ga_Conall ga_Conan ga_Conry
-		ga_Concheanainn ga_Conchobhar ga_Congan ga_Conlan ga_Conlao ga_Conlaithe ga_Conley
-		ga_Connacht ga_Connellan ga_Connell ga_Conamara ga_Connery ga_Connor ga_Conor
-		ga_Conroy ga_Cormac ga_Cormick ga_Creedon ga_Cullen ga_Dagda ga_Daibheid ga_Daray
-		ga_Darragh ga_Declan ga_Desmond ga_Devin ga_Devlin ga_Diarmaid ga_Dioman
-		ga_Domhnall ga_Donaigh ga_Donohue ga_Donan ga_Donn ga_Donnell ga_Donngal
-		ga_Donogh ga_Donovan ga_Duald ga_Dubhaltach ga_Eagan ga_Eamon ga_Eanan
-		ga_Emmet ga_Eoghan ga_Eoin ga_Faelan ga_Fagan ga_Fahey ga_Faolan ga_Farrell
-		ga_Fearghal ga_Felan ga_Ferris ga_Fiachra ga_Finbar ga_Finn ga_Fianain ga_Finnseach
-		ga_Fintan ga_Fionan ga_Fionnbhan ga_Fiontan ga_Gannon ga_Gareth ga_Garrett ga_Gavin
-		ga_Giolla ga_Giollain ga_Hugh ga_Jick ga_Joyce ga_Kayne ga_Kealan ga_Kearn ga_Kearney
-		ga_Keegan ga_Keenan ga_Keir ga_Keiran ga_Kelly ga_Kelva ga_Kennan ga_Kenny ga_Keon
-		ga_Kermit ga_Kerry ga_Kevin ga_Kieran ga_Kiernan ga_Killian ga_Killan ga_Killian
-		ga_Kimeen ga_Kinlan ga_Kohir ga_Konn ga_Lar ga_Liam ga_Lorcan ga_Maedoc
-		ga_Maghnus ga_Malachy ga_Mannin ga_Mel ga_Mellan ga_Michan ga_Micheal ga_Mick
-		ga_Monaghan ga_Mohan ga_Muirin ga_Mullin ga_Mura ga_Murphy ga_Nealon ga_Niall
-		ga_Niall ga_Nolan ga_Oisin ga_Oran ga_Paddy ga_Padraic ga_Padraig ga_Patrick
-		ga_Phelan ga_Proinsias ga_Quinn ga_Reagan ga_Redmond ga_Reese ga_Reilly ga_Rhys
-		ga_Riain ga_Rian ga_Rick ga_Riley ga_Riordan ga_Rogan ga_Ronan ga_Rory ga_Roy
-		ga_Ruairi ga_Ryan ga_Scully ga_Seaghan ga_Seamus ga_Sean ga_Seanan ga_Searlas
-		ga_Seoirse ga_Seosaph ga_Shane ga_Shannon ga_Shawn ga_Shea ga_Shelby ga_Sloan
-		ga_Stiofan ga_Sullivan ga_Teagan ga_Teneen ga_Tiarnan ga_Tiernan ga_Tyrone
-		ga_Uinseann ga_Uinsionn
-	}
-
-	female_common_first_names = {
-		ga_Aideen ga_Aileen ga_Ailish ga_Aeveen ga_Aoibhne ga_Aideen ga_Aife ga_Ailbe
-		ga_Ailbhe ga_Aileen ga_Allaidh ga_Ailin ga_Ailis ga_Ailse ga_Ainder ga_Aine ga_Ainneoin
-		ga_Ainslin ga_Aislin ga_Aisling ga_Aislinn ga_Aiveen ga_Allison ga_Almath ga_Aluinn
-		ga_Alva ga_Amabel ga_Anya ga_Aoife ga_Arienh ga_Aisling ga_Baibin ga_Bairbe ga_Baine
-		ga_Banva ga_Barabal ga_Bebhinn ga_Bebinn ga_Bedelia ga_Beibhinn ga_Berneen ga_Bethia
-		ga_Beval ga_Biseach ga_Bigshock ga_Blinna ga_Bleininne ga_Boinn ga_Boonan ga_Boyne
-		ga_Breandan ga_Breen ga_Breffany ga_Brenda ga_Brennan ga_Brianaigh ga_Rianna
-		ga_Bride ga_Broinneann ga_Bronagh ga_Cadhla ga_Cahan ga_Cailin ga_Coireann
-		ga_Cairenn ga_Caiside ga_Cait ga_Caithir ga_Caitlin ga_Caitriona ga_Caoilin
-		ga_Caoilfhionn ga_Caoimhe ga_Carra ga_Casaidh ga_Cassidy ga_Caitriona ga_Ceallach
-		ga_Ceallach ga_Ceana ga_Ceannchnag ga_Ceara ga_Ceilidh ga_Cerridwen ga_Chiara
-		ga_Ciannait ga_Ciar ga_Ciara ga_Ciardha ga_Cinneadh ga_Connie ga_Cleana ga_Cliodhna
-		ga_Cliona ga_Clodagh ga_Cochran ga_Colleen ga_Cora ga_Corcair ga_Coireanna
-		ga_Correen ga_Cuach ga_Dairena ga_Deargbhuile ga_Deirinn ga_Draide ga_Deirdre
-		ga_Delaney ga_Delany ga_Demi ga_Derin ga_Dervla ga_Dinean ga_Doireann ga_Dolina
-		ga_Doonshock ga_Doreen ga_Duinnineach ga_Dunla ga_Dymphna ga_Eanna ga_Eabha
-		ga_Evan ga_Edana ga_Edea ga_Eibhlin ga_Eileen ga_Eilidh ga_Eimear ga_Eithne ga_Ellie
-		ga_Elspeth ga_Elva ga_Emer ga_Enda ga_Enya ga_Eri ga_Erin ga_Eteen ga_Ethna ga_Eva
-		ga_Evaleen ga_Faoiltiama ga_Fenella ga_Fial ga_Fina ga_Finneacht ga_Finola ga_Fiona
-		ga_Fionnbarra ga_Fionnuala ga_Fiontan ga_Flannery ga_Florence ga_Fraser ga_Gemma
-		ga_Gogan ga_Gordania ga_Gormelia ga_Grainne ga_Grania ga_Grainne ga_Greer
-		ga_Heather ga_Ide ga_Ina ga_Iona ga_Irial ga_Isla ga_Isabel ga_Jacobina ga_Jemma
-		ga_Jenna ga_Jessie ga_Karen ga_Kathleen ga_Katrina ga_Kayleigh ga_Kayley ga_Keela
-		ga_Keeley ga_Keelia ga_Keelin ga_Keely ga_Keer ga_Keeva ga_Keevshock ga_Keira ga_Kelly
-		ga_Kennedy ga_Kennedy ga_Kennocha ga_Kentigerna ga_Kenzie ga_Kerry ga_Khora
-		ga_Kieran ga_Kincaid ga_Kinteerrn ga_Kristy ga_Kora ga_Krinoc ga_Kronshock
-		ga_Laimhseach ga_Laoise ga_Laoiseach ga_Lasairfhiona ga_Lauren ga_Lauren ga_Leanne
-		ga_Liadain ga_Liadan ga_Liath ga_Life ga_Lugach ga_Lilias ga_Logan ga_Lonnog
-		ga_Luighseach ga_Lysaght ga_Macha ga_Madeleine ga_Madb ga_Maedhbh ga_Maegan
-		ga_Maelisa ga_Maen ga_Maeve ga_Magael ga_Maighdine ga_Maire ga_Mairead ga_Malise
-		ga_Mallaidh ga_Malvina ga_Maoiliosa ga_Maura ga_Maureen ga_Meabh ga_Meadhbh
-		ga_Meagan ga_Meagwin ga_Meara ga_Meaveen ga_Meadhbh ga_Megan ga_Meghan
-		ga_Mhairi ga_Moira ga_Molly ga_Molmoria ga_Moira ga_Morag ga_Moraga ga_Mordag
-		ga_Morna ga_Morrigan ga_Morven ga_Moya ga_Moyra ga_Moyreen ga_Muadhnait
-		ga_Muireall ga_Muireann ga_Murail ga_Murdina ga_Murphy ga_Myfawny ga_Nainseadh
-		ga_Naoise ga_Neamh ga_Neamhain ga_Neassa ga_Neve ga_Niamh ga_Niav ga_Noleen
-		ga_Nora ga_Norah ga_Noreen ga_Nuala ga_Onora ga_Oona ga_Orla ga_Orlaith ga_Orna
-		ga_Patricia ga_Pawrigeen ga_Proinsias ga_Quinn ga_Reagan ga_Redmond ga_Reeowna
-		ga_Rhona ga_Riley ga_Riona ga_Rionach ga_Roan ga_Robyn ga_Roisin ga_Roshene
-		ga_Rowan ga_Rynagh ga_Shaidhbh ga_Salainn ga_Saoirse ga_Seana ga_Searlait ga_Senga
-		ga_Seonaidh ga_Seosaimh ga_Shanna ga_Shannon ga_Shawn ga_Shawna ga_Shea
-		ga_Sheena ga_Sheila ga_Sheridan ga_Shona ga_Shonah ga_Sibeal ga_Sitheag ga_Siligh
-		ga_Sailbhe ga_Sile ga_Sileas ga_Sinann ga_Sine ga_Sinead ga_Sineidin ga_Sinnead
-		ga_Siobhan ga_Siofra ga_Siomha ga_Siomhaith ga_Susan ga_Sive ga_Slaine ga_Slainte
-		ga_Sloane ga_Sodelb ga_Sorca ga_Sorcha ga_Suanach ga_Suin ga_Sydoc ga_Talena ga_Tara
-		ga_Teafa ga_Teagan ga_Tegan ga_Tiarnan ga_Tierney ga_Toireasa ga_Treasa ga_Tuileach
-		ga_Una ga_Zara 
-	}
-
-	noble_last_names = {
-		norm_Circin norm_Deoardivois norm_Diuberr norm_Erilich norm_Gaed_Brechach norm_Gurthinmoch norm_Ini norm_Loc norm_Morbet norm_Necton norm_Olgudach norm_Smertae norm_Tina norm_Uecla norm_Uip norm_Vepogenus norm_Wurgest norm_map_Artcois norm_map_Bargoit norm_map_Buthud norm_map_Enfret norm_map_Eru norm_map_Gyrom norm_map_Lutrin norm_map_Mailcon norm_map_Munait norm_map_Taixali norm_map_Uleo norm_map_Wthoil 
-	}
-
-	common_last_names = {
-		dyn_ga_o_Murchadha dyn_ga_o_Ceallaigh dyn_ga_o_Suilleabhain dyn_ga_Breathnach
-		dyn_ga_Mac_Gabhann dyn_ga_o_Briain dyn_ga_o_Broin dyn_ga_o_Maoilriain
-		dyn_ga_o_Conchobhair dyn_ga_o_Neill dyn_ga_o_Raghallaigh dyn_ga_o_Dubhghaill
-		dyn_ga_Mac_Carthaigh dyn_ga_o_Gallchobhair dyn_ga_o_Dochartaigh
-		dyn_ga_o_Cinneide dyn_ga_o_Loinsigh dyn_ga_o_Muireadhaigh dyn_ga_o_Cuinn
-		dyn_ga_o_Mordha dyn_ga_Mac_Lochlainn dyn_ga_o_Cearbhaill dyn_ga_o_Conghaile
-		dyn_ga_o_Dalaigh dyn_ga_o_Conaill dyn_ga_Mac_Liam dyn_ga_o_Duinn
-		dyn_ga_o_Braonain dyn_ga_de_Burca dyn_ga_o_Coileain dyn_ga_o_Cleirigh
-		dyn_ga_Mac_Seain dyn_ga_o_hAodha dyn_ga_o_Fearghail dyn_ga_Mac_Gearailt
-		dyn_ga_Mac_an_Bhreithiun dyn_ga_Mac_Giolla_Mhairtin dyn_ga_Mag_Uidhir
-		dyn_ga_o_Nuallain dyn_ga_o_Floinn dyn_ga_Mac_Tomais dyn_ga_o_Ceallachain
-		dyn_ga_o_Domhnaill dyn_ga_o_Dufaigh dyn_ga_o_Mathuna dyn_ga_o_Baoill
-		dyn_ga_o_hEalaighthe dyn_ga_o_Seaghdha dyn_ga_Mac_Giolla_Bhain
-		dyn_ga_Mac_Suibhne dyn_ga_o_hAodha dyn_ga_Caomhanach dyn_ga_de_Paor
-		dyn_ga_Mac_Craith dyn_ga_o_Morain dyn_ga_Mac_Bradaigh dyn_ga_Stiobhard
-		dyn_ga_o_Cathasaigh dyn_ga_o_Foghladh dyn_ga_Mac_Giolla_Phadraig
-		dyn_ga_o_Laoghaire dyn_ga_Mac_Domhnaill dyn_ga_Mac_Mathuna
-		dyn_ga_o_Donnghaile dyn_ga_o_Riagain dyn_ga_o_Donnabhain dyn_ga_o_Flannagain
-		dyn_ga_o_Maolain dyn_ga_de_Barra dyn_ga_o_Cathain dyn_ga_o_Griofa
-		dyn_ga_o_Cionnaoith dyn_ga_o_Siodhachain dyn_ga_Mac_an_Bhaird dyn_ga_o_Faolain
-		dyn_ga_o_Laighin dyn_ga_o_hUiginn dyn_ga_o_Cuilinn dyn_ga_Mac_Cathain
-		dyn_ga_o_Cionga dyn_ga_Meagher dyn_ga_Mac_Cionnaoith dyn_ga_Mac_Giolla_Mhaoil
-		dyn_ga_o_hOgain dyn_ga_o_Caoimh dyn_ga_Mag_Aoidh dyn_ga_Mac_Conmara
-		dyn_ga_Mac_Donaill dyn_ga_Mac_Diarmada dyn_ga_o_Maoldomhnaigh dyn_ga_o_Ruairc
-		dyn_ga_o_Buachalla dyn_ga_o_Duibhir
-	}
-
-	graphics = european
-	ethnicities = {
-		1 = caucasian
-	}
-}
+# gaelic = { Mapped to vanilla culture, scottish_gaelic, however name list should be reviewed!
+#	color = { 50 60 180 }
+#	religion = protestant
+#	heritage = heritage_british
+#	language = language_gaelic
+#	traditions = { }
+#	obsessions = {
+#		liquor
+#	}
+#	male_common_first_names = {
+#		ga_Aban ga_Adam ga_Aidan ga_Aeveen ga_Aidan ga_Aideen ga_Aidh ga_Aidrian
+#		ga_Aindreas ga_Aodan ga_Aodh ga_Aonghus ga_Aran ga_Ardain ga_Artain ga_Bannon
+#		ga_Banvan ga_Baodan ga_Barhan ga_Barry ga_Bleine ga_Blair ga_Bowen ga_Bradan
+#		ga_Brady ga_Braiden ga_Branagain ga_Brandon ga_Branduff ga_Breandan ga_Brennan
+#		ga_Breanainn ga_Brendan ga_Brennan ga_Brian ga_Bryant ga_Brodie ga_Brogan ga_Broin
+#		ga_Bron ga_Bryan ga_Bryant ga_Bryon ga_Caden ga_Chaillinn ga_Callaghan ga_Callan
+#		ga_Calum ga_Caolan ga_Cairlinn ga_Carlus ga_Carney ga_Casey ga_Cathal ga_Cavan
+#		ga_Ciaran ga_Cillene ga_Cillian ga_Cillin ga_Cleary ga_Clinton ga_Cody ga_Colman
+#		ga_Colten ga_Coltin ga_Colton ga_Comhghall ga_Conaire ga_Conall ga_Conan ga_Conry
+#		ga_Concheanainn ga_Conchobhar ga_Congan ga_Conlan ga_Conlao ga_Conlaithe ga_Conley
+#		ga_Connacht ga_Connellan ga_Connell ga_Conamara ga_Connery ga_Connor ga_Conor
+#		ga_Conroy ga_Cormac ga_Cormick ga_Creedon ga_Cullen ga_Dagda ga_Daibheid ga_Daray
+#		ga_Darragh ga_Declan ga_Desmond ga_Devin ga_Devlin ga_Diarmaid ga_Dioman
+#		ga_Domhnall ga_Donaigh ga_Donohue ga_Donan ga_Donn ga_Donnell ga_Donngal
+#		ga_Donogh ga_Donovan ga_Duald ga_Dubhaltach ga_Eagan ga_Eamon ga_Eanan
+#		ga_Emmet ga_Eoghan ga_Eoin ga_Faelan ga_Fagan ga_Fahey ga_Faolan ga_Farrell
+#		ga_Fearghal ga_Felan ga_Ferris ga_Fiachra ga_Finbar ga_Finn ga_Fianain ga_Finnseach
+#		ga_Fintan ga_Fionan ga_Fionnbhan ga_Fiontan ga_Gannon ga_Gareth ga_Garrett ga_Gavin
+#		ga_Giolla ga_Giollain ga_Hugh ga_Jick ga_Joyce ga_Kayne ga_Kealan ga_Kearn ga_Kearney
+#		ga_Keegan ga_Keenan ga_Keir ga_Keiran ga_Kelly ga_Kelva ga_Kennan ga_Kenny ga_Keon
+#		ga_Kermit ga_Kerry ga_Kevin ga_Kieran ga_Kiernan ga_Killian ga_Killan ga_Killian
+#		ga_Kimeen ga_Kinlan ga_Kohir ga_Konn ga_Lar ga_Liam ga_Lorcan ga_Maedoc
+#		ga_Maghnus ga_Malachy ga_Mannin ga_Mel ga_Mellan ga_Michan ga_Micheal ga_Mick
+#		ga_Monaghan ga_Mohan ga_Muirin ga_Mullin ga_Mura ga_Murphy ga_Nealon ga_Niall
+#		ga_Niall ga_Nolan ga_Oisin ga_Oran ga_Paddy ga_Padraic ga_Padraig ga_Patrick
+#		ga_Phelan ga_Proinsias ga_Quinn ga_Reagan ga_Redmond ga_Reese ga_Reilly ga_Rhys
+#		ga_Riain ga_Rian ga_Rick ga_Riley ga_Riordan ga_Rogan ga_Ronan ga_Rory ga_Roy
+#		ga_Ruairi ga_Ryan ga_Scully ga_Seaghan ga_Seamus ga_Sean ga_Seanan ga_Searlas
+#		ga_Seoirse ga_Seosaph ga_Shane ga_Shannon ga_Shawn ga_Shea ga_Shelby ga_Sloan
+#		ga_Stiofan ga_Sullivan ga_Teagan ga_Teneen ga_Tiarnan ga_Tiernan ga_Tyrone
+#		ga_Uinseann ga_Uinsionn
+#	}
+#
+#	female_common_first_names = {
+#		ga_Aideen ga_Aileen ga_Ailish ga_Aeveen ga_Aoibhne ga_Aideen ga_Aife ga_Ailbe
+#		ga_Ailbhe ga_Aileen ga_Allaidh ga_Ailin ga_Ailis ga_Ailse ga_Ainder ga_Aine ga_Ainneoin
+#		ga_Ainslin ga_Aislin ga_Aisling ga_Aislinn ga_Aiveen ga_Allison ga_Almath ga_Aluinn
+#		ga_Alva ga_Amabel ga_Anya ga_Aoife ga_Arienh ga_Aisling ga_Baibin ga_Bairbe ga_Baine
+#		ga_Banva ga_Barabal ga_Bebhinn ga_Bebinn ga_Bedelia ga_Beibhinn ga_Berneen ga_Bethia
+#		ga_Beval ga_Biseach ga_Bigshock ga_Blinna ga_Bleininne ga_Boinn ga_Boonan ga_Boyne
+#		ga_Breandan ga_Breen ga_Breffany ga_Brenda ga_Brennan ga_Brianaigh ga_Rianna
+#		ga_Bride ga_Broinneann ga_Bronagh ga_Cadhla ga_Cahan ga_Cailin ga_Coireann
+#		ga_Cairenn ga_Caiside ga_Cait ga_Caithir ga_Caitlin ga_Caitriona ga_Caoilin
+#		ga_Caoilfhionn ga_Caoimhe ga_Carra ga_Casaidh ga_Cassidy ga_Caitriona ga_Ceallach
+#		ga_Ceallach ga_Ceana ga_Ceannchnag ga_Ceara ga_Ceilidh ga_Cerridwen ga_Chiara
+#		ga_Ciannait ga_Ciar ga_Ciara ga_Ciardha ga_Cinneadh ga_Connie ga_Cleana ga_Cliodhna
+#		ga_Cliona ga_Clodagh ga_Cochran ga_Colleen ga_Cora ga_Corcair ga_Coireanna
+#		ga_Correen ga_Cuach ga_Dairena ga_Deargbhuile ga_Deirinn ga_Draide ga_Deirdre
+#		ga_Delaney ga_Delany ga_Demi ga_Derin ga_Dervla ga_Dinean ga_Doireann ga_Dolina
+#		ga_Doonshock ga_Doreen ga_Duinnineach ga_Dunla ga_Dymphna ga_Eanna ga_Eabha
+#		ga_Evan ga_Edana ga_Edea ga_Eibhlin ga_Eileen ga_Eilidh ga_Eimear ga_Eithne ga_Ellie
+#		ga_Elspeth ga_Elva ga_Emer ga_Enda ga_Enya ga_Eri ga_Erin ga_Eteen ga_Ethna ga_Eva
+#		ga_Evaleen ga_Faoiltiama ga_Fenella ga_Fial ga_Fina ga_Finneacht ga_Finola ga_Fiona
+#		ga_Fionnbarra ga_Fionnuala ga_Fiontan ga_Flannery ga_Florence ga_Fraser ga_Gemma
+#		ga_Gogan ga_Gordania ga_Gormelia ga_Grainne ga_Grania ga_Grainne ga_Greer
+#		ga_Heather ga_Ide ga_Ina ga_Iona ga_Irial ga_Isla ga_Isabel ga_Jacobina ga_Jemma
+#		ga_Jenna ga_Jessie ga_Karen ga_Kathleen ga_Katrina ga_Kayleigh ga_Kayley ga_Keela
+#		ga_Keeley ga_Keelia ga_Keelin ga_Keely ga_Keer ga_Keeva ga_Keevshock ga_Keira ga_Kelly
+#		ga_Kennedy ga_Kennedy ga_Kennocha ga_Kentigerna ga_Kenzie ga_Kerry ga_Khora
+#		ga_Kieran ga_Kincaid ga_Kinteerrn ga_Kristy ga_Kora ga_Krinoc ga_Kronshock
+#		ga_Laimhseach ga_Laoise ga_Laoiseach ga_Lasairfhiona ga_Lauren ga_Lauren ga_Leanne
+#		ga_Liadain ga_Liadan ga_Liath ga_Life ga_Lugach ga_Lilias ga_Logan ga_Lonnog
+#		ga_Luighseach ga_Lysaght ga_Macha ga_Madeleine ga_Madb ga_Maedhbh ga_Maegan
+#		ga_Maelisa ga_Maen ga_Maeve ga_Magael ga_Maighdine ga_Maire ga_Mairead ga_Malise
+#		ga_Mallaidh ga_Malvina ga_Maoiliosa ga_Maura ga_Maureen ga_Meabh ga_Meadhbh
+#		ga_Meagan ga_Meagwin ga_Meara ga_Meaveen ga_Meadhbh ga_Megan ga_Meghan
+#		ga_Mhairi ga_Moira ga_Molly ga_Molmoria ga_Moira ga_Morag ga_Moraga ga_Mordag
+#		ga_Morna ga_Morrigan ga_Morven ga_Moya ga_Moyra ga_Moyreen ga_Muadhnait
+#		ga_Muireall ga_Muireann ga_Murail ga_Murdina ga_Murphy ga_Myfawny ga_Nainseadh
+#		ga_Naoise ga_Neamh ga_Neamhain ga_Neassa ga_Neve ga_Niamh ga_Niav ga_Noleen
+#		ga_Nora ga_Norah ga_Noreen ga_Nuala ga_Onora ga_Oona ga_Orla ga_Orlaith ga_Orna
+#		ga_Patricia ga_Pawrigeen ga_Proinsias ga_Quinn ga_Reagan ga_Redmond ga_Reeowna
+#		ga_Rhona ga_Riley ga_Riona ga_Rionach ga_Roan ga_Robyn ga_Roisin ga_Roshene
+#		ga_Rowan ga_Rynagh ga_Shaidhbh ga_Salainn ga_Saoirse ga_Seana ga_Searlait ga_Senga
+#		ga_Seonaidh ga_Seosaimh ga_Shanna ga_Shannon ga_Shawn ga_Shawna ga_Shea
+#		ga_Sheena ga_Sheila ga_Sheridan ga_Shona ga_Shonah ga_Sibeal ga_Sitheag ga_Siligh
+#		ga_Sailbhe ga_Sile ga_Sileas ga_Sinann ga_Sine ga_Sinead ga_Sineidin ga_Sinnead
+#		ga_Siobhan ga_Siofra ga_Siomha ga_Siomhaith ga_Susan ga_Sive ga_Slaine ga_Slainte
+#		ga_Sloane ga_Sodelb ga_Sorca ga_Sorcha ga_Suanach ga_Suin ga_Sydoc ga_Talena ga_Tara
+#		ga_Teafa ga_Teagan ga_Tegan ga_Tiarnan ga_Tierney ga_Toireasa ga_Treasa ga_Tuileach
+#		ga_Una ga_Zara 
+#	}
+#
+#	noble_last_names = {
+#		norm_Circin norm_Deoardivois norm_Diuberr norm_Erilich norm_Gaed_Brechach norm_Gurthinmoch norm_Ini norm_Loc norm_Morbet norm_Necton norm_Olgudach norm_Smertae norm_Tina norm_Uecla norm_Uip norm_Vepogenus norm_Wurgest norm_map_Artcois norm_map_Bargoit norm_map_Buthud norm_map_Enfret norm_map_Eru norm_map_Gyrom norm_map_Lutrin norm_map_Mailcon norm_map_Munait norm_map_Taixali norm_map_Uleo norm_map_Wthoil 
+#	}
+#
+#	common_last_names = {
+#		dyn_ga_o_Murchadha dyn_ga_o_Ceallaigh dyn_ga_o_Suilleabhain dyn_ga_Breathnach
+#		dyn_ga_Mac_Gabhann dyn_ga_o_Briain dyn_ga_o_Broin dyn_ga_o_Maoilriain
+#		dyn_ga_o_Conchobhair dyn_ga_o_Neill dyn_ga_o_Raghallaigh dyn_ga_o_Dubhghaill
+#		dyn_ga_Mac_Carthaigh dyn_ga_o_Gallchobhair dyn_ga_o_Dochartaigh
+#		dyn_ga_o_Cinneide dyn_ga_o_Loinsigh dyn_ga_o_Muireadhaigh dyn_ga_o_Cuinn
+#		dyn_ga_o_Mordha dyn_ga_Mac_Lochlainn dyn_ga_o_Cearbhaill dyn_ga_o_Conghaile
+#		dyn_ga_o_Dalaigh dyn_ga_o_Conaill dyn_ga_Mac_Liam dyn_ga_o_Duinn
+#		dyn_ga_o_Braonain dyn_ga_de_Burca dyn_ga_o_Coileain dyn_ga_o_Cleirigh
+#		dyn_ga_Mac_Seain dyn_ga_o_hAodha dyn_ga_o_Fearghail dyn_ga_Mac_Gearailt
+#		dyn_ga_Mac_an_Bhreithiun dyn_ga_Mac_Giolla_Mhairtin dyn_ga_Mag_Uidhir
+#		dyn_ga_o_Nuallain dyn_ga_o_Floinn dyn_ga_Mac_Tomais dyn_ga_o_Ceallachain
+#		dyn_ga_o_Domhnaill dyn_ga_o_Dufaigh dyn_ga_o_Mathuna dyn_ga_o_Baoill
+#		dyn_ga_o_hEalaighthe dyn_ga_o_Seaghdha dyn_ga_Mac_Giolla_Bhain
+#		dyn_ga_Mac_Suibhne dyn_ga_o_hAodha dyn_ga_Caomhanach dyn_ga_de_Paor
+#		dyn_ga_Mac_Craith dyn_ga_o_Morain dyn_ga_Mac_Bradaigh dyn_ga_Stiobhard
+#		dyn_ga_o_Cathasaigh dyn_ga_o_Foghladh dyn_ga_Mac_Giolla_Phadraig
+#		dyn_ga_o_Laoghaire dyn_ga_Mac_Domhnaill dyn_ga_Mac_Mathuna
+#		dyn_ga_o_Donnghaile dyn_ga_o_Riagain dyn_ga_o_Donnabhain dyn_ga_o_Flannagain
+#		dyn_ga_o_Maolain dyn_ga_de_Barra dyn_ga_o_Cathain dyn_ga_o_Griofa
+#		dyn_ga_o_Cionnaoith dyn_ga_o_Siodhachain dyn_ga_Mac_an_Bhaird dyn_ga_o_Faolain
+#		dyn_ga_o_Laighin dyn_ga_o_hUiginn dyn_ga_o_Cuilinn dyn_ga_Mac_Cathain
+#		dyn_ga_o_Cionga dyn_ga_Meagher dyn_ga_Mac_Cionnaoith dyn_ga_Mac_Giolla_Mhaoil
+#		dyn_ga_o_hOgain dyn_ga_o_Caoimh dyn_ga_Mag_Aoidh dyn_ga_Mac_Conmara
+#		dyn_ga_Mac_Donaill dyn_ga_Mac_Diarmada dyn_ga_o_Maoldomhnaigh dyn_ga_o_Ruairc
+#		dyn_ga_o_Buachalla dyn_ga_o_Duibhir
+#	}
+#
+#	graphics = european
+#	ethnicities = {
+#		1 = caucasian
+#	}
+#}
 gaulish = {
 	color = { 216 113 104 }
 	religion = catholic
-	heritage = heritage_gallic
-	language = language_continental_celtic
+	heritage = heritage_continental_celtic
+	language = language_gaulish
 	traditions = { }
 	obsessions = {
 		wine
@@ -878,37 +878,31 @@ gaulish = {
 		1 = caucasian
 	}
 }
-gondi = {
-	color = { 200 32 32 }
-	religion = hindu
-	heritage = heritage_central
-	language = language_south_central
-	traditions = { }
+INJECT:gondi = {
 	male_common_first_names = {
+		# converter additions
 		norm_Arjuna_Simha norm_Babji norm_Bahkt_Buland norm_Bhuma norm_Bir_Sah norm_Chanda norm_Chandra_Sahi norm_Daipat_Simha norm_Dhundya norm_Dhundya_Ram_Sah norm_Hiradi norm_Hirde norm_Kondya norm_Krasna norm_Krasna_Sah norm_Lokba norm_Madhukara_Sahi norm_Narsingh_Rai norm_Nilkanth_Sah norm_Ram norm_Ram_Sah norm_Sangrama_Simha norm_Vir_Narayana 
 	}
 
 	female_common_first_names = {
+		# converter additions
 		norm_Durgavati norm_Hirai norm_Ratna_Kuvar 
 	}
 
 	noble_last_names = {
+		# converter additions
 		norm_Ballar_Sahi norm_Chanda norm_Deogadhi norm_Gadhi norm_Haihaya norm_Kherli norm_Raj_Gondi 
 	}
 
 	common_last_names = {
+		# converter additions
 		norm_Ballar_Sahi norm_Chanda norm_Deogadhi norm_Gadhi norm_Haihaya norm_Kherli norm_Raj_Gondi 
-	}
-
-	graphics = south_asian
-	ethnicities = {
-		1 = indian
 	}
 }
 israeli = {
 	color = { 150  212  214 }
 	religion = jewish
-	heritage = heritage_israeli
+	heritage = heritage_hebrew
 	language = language_hebrew
 	traditions = { tradition_israelite }
 	male_common_first_names = {
@@ -1009,8 +1003,8 @@ israeli = {
 je = {
 	color = { 43 212 67 }
 	religion = animist
-	heritage = heritage_je
-	language = language_je
+	heritage = heritage_amazonian
+	language = language_amazonian
 	traditions = { }
 	male_common_first_names = {
 		norm_Caracara norm_Jandui norm_Janduwy norm_Karupoto norm_Kerioukeiou norm_Raoni 
@@ -1240,7 +1234,7 @@ maranon = {
 	color = { 221 248 75 }
 	religion = animist
 	heritage = heritage_andean
-	language = language_jivaroan
+	language = language_amazonian
 	traditions = { }
 	male_common_first_names = {
 		norm_Anquimarca norm_Atoc norm_Cayo norm_Coyllas norm_Curiatao norm_Cusichaca norm_Cuyuchi norm_Guaritopa norm_Huachuri norm_Huaypalcon norm_Luyes norm_Marcavilca norm_Mayta norm_Ninan norm_Orco norm_Pascac norm_Pomaguala norm_Pumi norm_Quispe norm_Ruminavi norm_Sahuaraura norm_Sopa norm_Surandaman norm_Taraque norm_Titu norm_Topa norm_Tucuycuyche norm_Umu norm_Usca norm_Varanca norm_Villac norm_Yamqui norm_Yupanqui norm_Zambiza norm_Zopahua 
@@ -1293,8 +1287,8 @@ matacoan = {
 noric = {
 	color = { 231 34 161 }
 	religion = catholic
-	heritage = heritage_noric
-	language = language_continental_celtic
+	heritage = heritage_continental_celtic
+	language = language_noric
 	traditions = { }
 	male_common_first_names = {
 		cel-pro_Acco cel-pro_Acichorius cel-pro_Aegus cel-pro_Roscillus cel-pro_Alorcus cel-pro_Ambicatus
@@ -1334,7 +1328,7 @@ otomanguean = {
 	color = { 64 200 100 }
 	religion = animist
 	heritage = heritage_mesoamerican
-	language = language_otomanguean
+	language = language_zapotecan
 	traditions = { }
 	male_common_first_names = {
 		norm_Ocuil norm_Olli norm_Opochtli norm_Ozomatli norm_Quauhtli norm_Tapayaxi norm_Tecocoltzin norm_Tecolotl norm_Tetlepanquetzaltzin norm_Tezozomoc norm_Tizoc norm_Tizocic norm_Tlacaelel norm_Tlacaeleltzin norm_Tlalli norm_Tlaloc norm_Tlilpotonqui norm_Tochtli norm_Topiltzin norm_Totoquihuaztli norm_Tototl norm_Tzompantzin norm_Ueman norm_Xicohtencatl norm_Xihuitl norm_Xipil norm_Xipilli norm_Xiuhpilli norm_Xochipepe norm_Xochipilli norm_Xochitl norm_Yaotl norm_Yayauhqui norm_Yolotli norm_Yolyamanitzin norm_Zipactonal norm_Zolin 
@@ -1740,8 +1734,8 @@ scythian = {
 thracian = {
 	color = { 50 240 120 }
 	religion = animist
-	heritage = heritage_daco_thracian
-	language = language_thracophone
+	heritage = heritage_thracian #Daco-Thracian
+	language = language_thracian
 	traditions = { }
 	obsessions = {
 		wine
@@ -1950,118 +1944,187 @@ weder_german = {
 	}
 }
 
-# OVERWRITTEN CULTURES
-
-REPLACE_OR_CREATE:assamese={ # Ahom
-	color= hsv{ 0.58 0.28 0.61 }
-	religion = animist
-	heritage = heritage_assamese
-	language = language_ahom
+# This is a random noculture fix for crap coming in from EU4. We must define *something* to prevent game from crashing.
+# Might as well be german or something.
+noculture = {
+	color = { 170 170 170 }
+	religion = catholic
+	heritage = heritage_germanic
+	language = language_germanophone
 	traditions = { }
-	obsessions = {
-		tea
+	male_common_first_names = {
+		de_Achim de_Adalmund de_Adelbert de_Adelmute de_Adrian de_Albert de_Albrecht
+		de_Alexander de_Alfons de_Alfred de_Alois de_Alwin de_Anatol de_Anders de_Andreas
+		de_Aeneas de_Anselm de_Anton de_Aribert de_Arius de_Armin de_Arndt de_Arne
+		de_Arnim de_Arno de_Arnold de_Arnulf de_Artur de_August de_Axel de_Balthasar
+		de_Barnabas de_Bartholomaeus de_Bastian de_Benedikt de_Benjamin de_Bernd
+		de_Bernhard de_Bernward de_Bertold de_Bertram de_Bodo de_Brandt de_Bruno de_Bruns
+		de_Burkhard de_Caecile de_Caesar de_Christian de_Christoph de_Clemens de_Conrad
+		de_Daniel de_David de_Degenhard de_Denis de_Detlef de_Diesel de_Dietbold de_Dieter
+		de_Dietleib de_Dietmar de_Dietrich de_Dominik de_Eber de_Eberhard de_Eckart
+		de_Eckbrecht de_Eckhard de_Edgar de_Edmund de_Edsel de_Eduard de_Egbert de_Egon
+		de_Ehregott de_Ekkehard de_Elias de_Elmar de_Emanuel de_Emil de_Engelbert de_Enrich
+		de_Erhard de_Erich de_Erik de_Ernst de_Erwin de_Esra de_Eugen de_Ewald de_Ezechiel
+		de_Faber de_Fabian de_Falk de_Felix de_Ferdinand de_Florian de_Florian-Adrian de_Frank
+		de_Franko de_Franz de_Franz-Dieter de_Franziskus de_Franz-Josef de_Fridolin
+		de_Friedbert de_Friedhelm de_Friedrich de_Friedrich-Paul de_Fritz de_Fuerchtegott
+		de_Gabriel de_Gebhard de_Georg de_Gerald de_Gerd de_Gerhard de_Gerold de_Gerrit
+		de_Gottfried de_Gotthard de_Gotthold de_Gottleib de_Gottschalk de_Gregor de_Gunnar
+		de_Gunter de_Guenther de_Gustav de_Hagen de_Hanno de_Hans de_Hans-Georg
+		de_Hans-Joachim de_Hans-Peter de_Harald de_Harro de_Hartmut de_Hasso de_Heiko
+		de_Heiner de_Heinrich de_Heinz de_Heinz-Dieter de_Hektor de_Helmar de_Helmut
+		de_Hendrik de_Henning de_Henrik de_Herbert de_Hermann de_Hilmar de_Holger de_Horaz
+		de_Horst de_Hubert de_Hubertus de_Ignaz de_Imer de_Ingert de_Ingolf de_Ingomar
+		de_Isaak de_Isidor de_Jakob de_Jan de_Jansen de_Jens de_Jeremias de_Joachim de_Jochen
+		de_Jodokus de_Johann de_Johannes de_Joergen de_Joern de_Josef de_Josias de_Jost
+		de_Julian de_Juergen de_Justin de_Justus de_Kai de_Karl de_Karl-Heinz de_Karl-Ludwig
+		de_Karlmann de_Karol de_Karsten de_Kaspar de_Klaudius de_Klaus de_Klaus-Dieter
+		de_Klaus-Karl de_Klaus-Peter de_Klemens de_Knut de_Konrad de_Konrad-Wilhelm
+		de_Konstantin de_Korbinian de_Kunz de_Kurt de_Kurt-Adolf de_Kurt-Christian
+		de_Leonhard de_Leonik de_Leopold de_Lorenz de_Lothar de_Ludo de_Ludolf de_Ludwig
+		de_Lukas de_Lutz de_Maik de_Manfred de_Manuel de_Marcel de_Marek de_Marian
+		de_Marius de_Marko de_Markus de_Martin de_Matthaeus de_Matthias de_Max
+		de_Maximilian de_Meinhard de_Meinrad de_Melchior de_Michael de_Mirko de_Moritz
+		de_Narziss de_Neidhard de_Niklas de_Nikodemus de_Nikolaus de_Norbert de_Norman
+		de_Oliver de_Ortwin de_Oskar de_Otmar de_Otto de_Ottokar de_Patrick de_Paul
+		de_Paul-Dieter de_Peter de_Philipp de_Raimar de_Raimund de_Rainer de_Rainier de_Ralf
+		de_Randolf de_Reichold de_Reinhard de_Reinhold de_Reinmar de_Rene de_Rheinhardt
+		de_Rickhard de_Robert de_Roderich de_Roland de_Rolf de_Roman de_Ruben de_Ruddiger
+		de_Rudolf de_Rupert de_Rupertus de_Ruprecht de_Rutger de_Sander de_Sascha
+		de_Schorsch de_Sebastian de_Siegfried de_Sieghard de_Siegmund de_Sigurd de_Simon
+		de_Sonke de_Stadler de_Stefan de_Stefan-Paul de_Steffen de_Steinmar de_Sven de_Terenz
+		de_Thaddaeus de_Theobold de_Theodor de_Thile de_Thomas de_Thorsten de_Till-Alexander
+		de_Tilmann de_Timothee de_Tobias de_Tornsten de_Traugott de_Udo de_Ulf de_Ullrich
+		de_Uter de_Utz de_Uwe de_Veit de_Viktor de_Vinzenz de_Volker de_Volkmar
+		de_Waldemar de_Waldo de_Walter de_Wenzel de_Werner de_Werther de_Wilfried
+		de_Wilhelm de_Willibald de_Winfried de_Wolfgang de_Wolfram
 	}
-	male_common_first_names={
-		as_Birinchi as_Chakradhwaj as_Harideb as_Him as_Himabhas as_Jahnu as_Jeebyam
-		as_Moidul as_Nabadip as_Nabajit as_Nabanil as_Neerab as_Nibir as_Nilmitra
-		as_Nisan as_Niyor as_Poumit as_Pradyut as_Pramathesh as_Pranab as_Priyom
-		as_Promode as_Pronoi as_Puhor as_Rihon as_Ripun as_Rockybule as_Rubrat
-		as_Rupnath as_Rutushar as_Rutuvarna as_Sanjib as_Sarbananda as_Sattvik
-		as_Shomnath as_Shwar as_Sontosh as_Sudem as_Sushanta as_Suvansu as_Swapnadeep
-		as_Swrang as_Tanan as_Tanka as_Tanmoijyoti as_Tanmoy as_Trishanu as_Ujjal
-		as_Umesh as_Upangshu as_Upendra as_Upendranath as_Utpal as_Vaibhav as_Vargabh
-		as_Xhiva as_Yugantar
-	}
+
 	female_common_first_names = {
-		as_Aaditri as_Aasin as_Balvinder as_Himanta as_Jahniya as_Salmi as_Santati
-		as_Satha as_Tamarai as_Tapani as_Thooya as_Udbala as_Udipti as_Umika
-		as_Ushmi as_Usri as_Utsaah as_Vamil as_Varij as_Varnu as_Varya as_Vedha as_Viha
-		as_Vijul as_Wubitu as_Xoti as_Yaalisai as_Yadavi as_Yagavi as_Yakootah as_Yamha
-		as_Yangkyi as_Yanti as_Yashashree as_Yashica as_Yashodhara as_Yasti as_Yoshita
-		as_Yumn as_Yuti as_Yuvaraani as_Zatinga as_Zeena
-	}	
+		de_Ada de_Ada-Sylvia de_Adele de_Adelgund de_Adelheid de_Agathe de_Agna de_Alexa
+		de_Alexandra de_Alexandra-Sophia de_Aloisa de_Alwine de_Amalia de_Ammelie de_Andrea
+		de_Anett de_Angela de_Angelika de_Anita de_Anja de_Anna de_Anna-Baerbel de_Anna-Lise
+		de_Anna-Lotte de_Anne de_Anne-Birgit de_Annegret de_Annelies de_Annemarie
+		de_Anselma de_Antje de_Appolonia de_Ariane de_Armgard de_Astrid de_Barbara
+		de_Baerbel de_Baronika de_Beate de_Berta de_Bertita de_Bettina de_Bianka de_Birgit
+		de_Birgitte de_Birthe de_Brigitta de_Britta de_Brunhilde de_Caecilie de_Cekine
+		de_Charlotte de_Christa de_Christa-Marina de_Christi de_Christiane de_Christina
+		de_Christl de_Cordula de_Corinna de_Dagmar de_Dagmar-Anette de_Daniela de_Denise
+		de_Diana de_Diotima de_Dora de_Doris de_Dorothea de_Eberharde de_Edda de_Edelgard
+		de_Edeltraud de_Edeltrud de_Edith de_Effi de_Eike de_Elena de_Eleonore de_Elfreida
+		de_Elfriede de_Elisabeth de_Elise de_Elka de_Ella de_Ellen de_Elsbeth de_Else de_Elvira
+		de_Emelie de_Erdmute de_Erika de_Erna de_Eva de_Eva-Maria de_Franziska de_Frauke
+		de_Freya de_Frieda de_Friedegard de_Friedericke de_Gabriela de_Garnet-Andrea de_Garde
+		de_Gebharde de_Gerda de_Gerlinda de_Gerta de_Gertraud de_Gertraude de_Gertrud
+		de_Gesa de_Gisa de_Gisela de_Gitta de_Greta de_Grethe de_Gudrun de_Gunda
+		de_Gundula de_Hanna de_Hannelore de_Hauke de_Hedwig de_Heide de_Heide-Karin
+		de_Heidemarie de_Heidi de_Heidrun de_Heike de_Helena de_Helga de_Hella de_Helma
+		de_Henriette de_Hermine de_Herta de_Hilda de_Hildegard de_Hilma de_Hulda de_Ida
+		de_Ilona de_Ilka de_Ilse de_Imma de_Ina de_Inge de_Ingeborg de_Ingrid de_Insa de_Irene
+		de_Iris de_Irma de_Irmengard de_Irmgard de_Isa de_Isabella de_Jana de_Janine de_Jasmin
+		de_Jettchen de_Johanna de_Jolante de_Josefa de_Josephine de_Juli de_Julia de_Juliane
+		de_Juni de_Jutta de_Kaethe de_Karin de_Karina de_Karin-Astrid de_Karla de_Karlin
+		de_Karlotta de_Karola de_Karolina de_Katerina de_Katharina de_Kaethe de_Katja de_Katrin
+		de_Kerstin de_Kirsten de_Klara de_Klarissa de_Klaudia de_Konstanze de_Kornelia
+		de_Kreszentia de_Krista de_Kristina de_Laetitia de_Laura de_Lena de_Leonie de_Leonore
+		de_Lexi de_Liane de_Lies de_Liesbeth de_Liese de_Lieselotte de_Liesl de_Lili de_Lina
+		de_Lisa de_Lissi de_Loni de_Lore de_Lorelei de_Lotte de_Ludwige de_Luise de_Lukretia
+		de_Lutgard de_Luzie de_Lydia de_Madlen de_Magdalena de_Maja de_Malwine de_Mana
+		de_Manuela de_Maren de_Margareta de_Margarete de_Margit de_Margitta de_Margot
+		de_Margrit de_Maria de_Mari-Angela de_Marianne de_Marike de_Marina de_Marion
+		de_Marit de_Marita de_Marjeta de_Marlene de_Marlies de_Marthe de_Martina
+		de_Mathilde de_Mechthild de_Meike de_Melanie de_Melina-Marie de_Merle de_Meta
+		de_Michaela de_Mieke de_Minna de_Mirjam de_Mitzi de_Monika de_Nadine de_Nadja
+		de_Nanni de_Natalie de_Natascha de_Nella de_Nena de_Nicole de_Nida de_Nikola de_Nina
+		de_Notburga de_Olga de_Olympie de_Ortun de_Ortrud de_Ossi de_Ottilie de_Patrizia
+		de_Paula de_Pauline de_Petra de_Phoebe de_Porsche de_Rahel de_Ramona de_Rebekka
+		de_Regina de_Regula de_Reintraud de_Renate de_Resi de_Ria de_Rita de_Romi de_Ronja
+		de_Rosa de_Rosalinde de_Rosamunde de_Rosemarie de_Roswitha de_Ruth de_Sabine
+		de_Sabrina de_Sandra de_Sara de_Selina de_Senta de_Sibylle de_Sieglinde de_Sigrid
+		de_Silja de_Silke de_Simone de_Sina de_Sinikka de_Sonja de_Sophia de_Stefanie de_Stella
+		de_Susanne de_Swenja de_Sylvia de_Tabea de_Tamara de_Tanja de_Tatiana de_Tereza
+		de_Thekla de_Theresa de_Thilde de_Tonja de_Traute de_Trina de_Trixi de_Ulla de_Ulrike
+		de_Ursula de_Usel de_Uta de_Vanessa de_Vera de_Verena de_Veronika de_Viktoria
+		de_Vinzentia de_Viola de_Virginie de_Waltraud de_Weike de_Wendelgard de_Wiebke
+		de_Wilhelmina de_Zoelestine
+	}
+
 	noble_last_names = {
-		Khan
-		Singha
+		norm_Herwarth_von_Bittenfeld norm_Vogel_von_Falkenstein norm_von_Alten norm_von_Anhalt norm_von_Arentschildt norm_von_Bismarck-Bohlen norm_von_Bittenfeld norm_von_Blomberg norm_von_Blumenthal norm_von_Borries norm_von_Boyen norm_von_Braunschweig norm_von_Breitenbach norm_von_Bulow norm_von_Clemm norm_von_Doenhoff norm_von_Falkenstein norm_von_Fritsch norm_von_Gebser norm_von_Halkett norm_von_Hannover norm_von_Hessen-Darmstadt norm_von_Hessen-Kassel norm_von_Hindenburg norm_von_Hohenzollern norm_von_Holstein-Gottorp norm_von_Jons norm_von_Kleefeld norm_von_Knorr norm_von_Manteuffel norm_von_Mecklenburg-Schwerin norm_von_Mecklenburg-Strelitz norm_von_Moltke norm_von_Niezychowski norm_von_Oldenburg norm_von_Rauch norm_von_Ravensberg norm_von_Reuter norm_von_Richthofen norm_von_Roon norm_von_Sachsen-Altenburg norm_von_Sachsen-Coburg-Gotha norm_von_Sachsen-Meiningen norm_von_Sachsen-Weimar-Eisenach norm_von_Schlieffen norm_von_Schwarzburg norm_von_Spee norm_von_Tirpitz norm_von_Waldeck_und_Pyrmont norm_von_Wettin norm_von_Willich norm_von_Wrangel norm_von_Zieten norm_von_dem_Knesebeck norm_zur_Lippe 
 	}
-	common_last_names={
-		dyn_as_Barua dyn_as_Bharali dyn_as_Bhattacharya dyn_as_Bora dyn_as_Borbarua
-		dyn_as_Bordoloi dyn_as_Borgohain dyn_as_Borpatrogohain dyn_as_Borphukan
-		dyn_as_Borthakur dyn_as_Burhagohain dyn_as_Chakraborty dyn_as_Das
-		dyn_as_Dutta dyn_as_Gogoi dyn_as_Goswami dyn_as_Hazarika dyn_as_Kalita
-		dyn_as_Neog dyn_as_Phukan dyn_as_Saikia dyn_as_Sharma
-	}
-	ethnicities = {
-		1 = asian
-	}
-	graphics = east_asian
-}
 
-REPLACE_OR_CREATE:manipuri={
-	color= hsv{ 0.74 0.27 0.94 }
-	religion = hindu
-	heritage = heritage_eastern_highlands
-	language = language_meitei
-	traditions = { }
-	male_common_first_names={
-		Bekendra
-		Chandrakirti
-		Charajit
-		Chingthang
-		Churachandra
-		Devendra
-		Genavira
-		Harshachandra
-		Kulachanrda
-		Marjit
-		Moduchanrda
-		Nara
-		Pitambara
-		Surachandra
+	common_last_names = {
+		dyn_de_Schmidt dyn_de_Meyer dyn_de_Hoffman dyn_de_Beck dyn_de_Schultz
+		dyn_de_Keller dyn_de_Weber dyn_de_Schneider dyn_de_Becker dyn_de_Gross
+		dyn_de_Zimmerman dyn_de_Wolf dyn_de_Kramer dyn_de_Shaffer dyn_de_Fischer
+		dyn_de_Meyers dyn_de_Schroeder dyn_de_Hartman dyn_de_Mueller dyn_de_Bauer
+		dyn_de_Acker dyn_de_Ackerman dyn_de_Albrecht dyn_de_Altman dyn_de_Arnold
+		dyn_de_Baer dyn_de_Barger dyn_de_Barnhart dyn_de_Bauman dyn_de_Beckman
+		dyn_de_Bender dyn_de_Berg dyn_de_Berger dyn_de_Beyer dyn_de_Block dyn_de_Brandt
+		dyn_de_Braun dyn_de_Brenner dyn_de_Brucker dyn_de_Bruner dyn_de_Brunner
+		dyn_de_Buckner dyn_de_Burger dyn_de_Burkhart dyn_de_Busch dyn_de_Butts
+		dyn_de_Cagle dyn_de_Cline dyn_de_Coffman dyn_de_Coon dyn_de_Conrad
+		dyn_de_Cramer dyn_de_Decker dyn_de_Dick dyn_de_Diehl dyn_de_Dietrich dyn_de_Dietz
+		dyn_de_Doss dyn_de_Eckert dyn_de_Eller dyn_de_Engel dyn_de_Engle dyn_de_Epps
+		dyn_de_Ernst dyn_de_Faust dyn_de_Fink dyn_de_Foss dyn_de_Frank dyn_de_Franks
+		dyn_de_Frederick dyn_de_Frey dyn_de_Fritz dyn_de_Funk dyn_de_Gee dyn_de_Geiger
+		dyn_de_Gerber dyn_de_German dyn_de_Glass dyn_de_Goetz dyn_de_Golden dyn_de_Goss
+		dyn_de_Grimm dyn_de_Grossman dyn_de_Gunter dyn_de_Haas dyn_de_Hagen
+		dyn_de_Hahn dyn_de_Hamm dyn_de_Hammer dyn_de_Hanks dyn_de_Harms
+		dyn_de_Hawley dyn_de_Hebert dyn_de_Heck dyn_de_Hedrick dyn_de_Heller
+		dyn_de_Hendricks dyn_de_Hendrix dyn_de_Herring dyn_de_Hess dyn_de_Hester
+		dyn_de_Hiedrick dyn_de_Hinkle dyn_de_Hoff dyn_de_Hoover dyn_de_Huber dyn_de_Huff
+		dyn_de_Hummel dyn_de_Jacob dyn_de_Kaiser dyn_de_Kauffman dyn_de_Kaufman
+		dyn_de_Kessler dyn_de_Klein dyn_de_Kline dyn_de_Koch dyn_de_Koehler dyn_de_Koenig
+		dyn_de_Kohler dyn_de_Kraft dyn_de_Krause dyn_de_Krueger dyn_de_Kruse dyn_de_Kuhn
+		dyn_de_Kurtz dyn_de_Ladner dyn_de_Lang dyn_de_Lehman dyn_de_Lenitz dyn_de_Linder
+		dyn_de_Lorenz dyn_de_Lowe dyn_de_Ludwig dyn_de_Lutz dyn_de_Mann dyn_de_Mathis
+		dyn_de_Maurer dyn_de_Mayer dyn_de_Meier dyn_de_Metz dyn_de_Metzger
+		dyn_de_Mock dyn_de_Mohr dyn_de_Moser dyn_de_Mosher dyn_de_Moss dyn_de_Muller
+		dyn_de_Myers dyn_de_Neff dyn_de_Otto dyn_de_Rader dyn_de_Richter dyn_de_Ritter
+		dyn_de_Rosen dyn_de_Rucker dyn_de_Rushing dyn_de_Ruth dyn_de_Sapp
+		dyn_de_Schaefer dyn_de_Schaeffer dyn_de_Schafer dyn_de_Schaffer dyn_de_Schell
+		dyn_de_Schmitt dyn_de_Schmitz dyn_de_Schreiber dyn_de_Schulz dyn_de_Schumacher
+		dyn_de_Schuster dyn_de_Shafer dyn_de_Shaver dyn_de_Sherman dyn_de_Shultz
+		dyn_de_Siegel dyn_de_Spangler dyn_de_Spann dyn_de_Springer dyn_de_Stover
+		dyn_de_Swartz dyn_de_Switzer dyn_de_Ulrich dyn_de_Unger dyn_de_Varner
+		dyn_de_Vogel dyn_de_Vogt dyn_de_Wagner dyn_de_Weiner dyn_de_Weiss
+		dyn_de_Werner dyn_de_Wetzel dyn_de_Wilhelm dyn_de_Winkler dyn_de_Winter
+		dyn_de_Witt dyn_de_Wolff dyn_de_Yeager dyn_de_Yoder dyn_de_Zeigler dyn_de_Ziegler
+		dyn_de_Zimmer dyn_de_Vogel_von_Falkenstein dyn_de_von_Alten dyn_de_von_Anhalt
+		dyn_de_von_Arentschildt dyn_de_von_Buelow dyn_de_von_Bismarck-Bohlen
+		dyn_de_von_Blumenthal dyn_de_von_Blomberg_ dyn_de_von_Boyen
+		dyn_de_von_Braunschweig dyn_de_von_dem_Knesebeck dyn_de_von_Gebser
+		dyn_de_von_Fritsch dyn_de_von_Halkett dyn_de_von_Hannover_
+		dyn_de_von_Hessen-Darmstadt dyn_de_von_Hessen-Kassel dyn_de_von_Hindenburg
+		dyn_de_von_Hohenzollern dyn_de_von_Holstein-Gottorp dyn_de_von_Knorr
+		dyn_de_von_Kleefeld dyn_de_von_Manteuffel dyn_de_von_Mecklenburg-Schwerin
+		dyn_de_von_Mecklenburg-Strelitz dyn_de_von_Moltke dyn_de_von_Oldenburg
+		dyn_de_von_Rauch dyn_de_von_Ravensberg_ dyn_de_von_Reuter dyn_de_von_Richthofen
+		dyn_de_von_Sachsen-Altenburg dyn_de_von_Sachsen-Coburg-Gotha
+		dyn_de_von_Sachsen-Meiningen_ dyn_de_von_Sachsen-Weimar-Eisenach
+		dyn_de_von_Schlieffen dyn_de_von_Schwarzburg dyn_de_von_Spee dyn_de_von_Tirpitz
+		dyn_de_von_Waldeck_und_Pyrmont dyn_de_von_Wettin_ dyn_de_von_Wrangel
+		dyn_de_von_Zieten dyn_de_zur_Lippe dyn_de_von_Roon
 	}
-	female_common_first_names = {
-		Chaobiton
-		Haripriya
-		Konusana
-		Kuranganayani
-		Sheitamala
-		Yumsangbi
-	}	
-	noble_last_names = {
-		Ningthouja
-		Singh
+	male_regal_first_names = {
+		royal_Francis royal_Ferdinand royal_Franz_Karl royal_Ludwig royal_Johann 
+		royal_Franz_Joseph royal_Maximilian royal_Karl_Ludwig royal_Ludwig_Viktor
+		royal_Rudolf royal_Franz_Ferdinand royal_Frederick_William royal_Wilhelm
+		royal_Friedrich royal_Eitel_Friedrich royal_Adalbert royal_August_Wilhelm
+		royal_Oskar royal_Joachim royal_Otto royal_Friedrich_Augustus royal_Anthonius
+		royal_Ernst_Ludwig 
 	}
-	common_last_names={
-		Akaba
-		Devi
-		Khomba
-		Sai
-		Sharma
+	female_regal_first_names = {
+		royal_Maria_Theresia royal_Maria_Anna royal_Maria_Carolina
+		royal_Maria_Clementina royal_Elisabeth royal_Sophie royal_Gisela
+		royal_Marie_Valerie royal_Louise royal_Augusta royal_Augusta_Victoria 
+		royal_Victoria_Louise royal_Therese royal_Marie royal_Amalie 
+		royal_Amalie_Auguste royal_Carola royal_Alice
 	}
-	ethnicities = {
-		1 = asian
-	}
-	graphics = east_asian
-}
 
-REPLACE_OR_CREATE:yuanzhumin={
-	color= hsv { 0.272 0.75 0.54 }
-	religion = animist
-	heritage = heritage_formosan
-	language = language_formosan
-	traditions = { }
-	male_common_first_names={
-		Alizu Attun Suniuo Baqah Bokeh Kilash Maraos Mona Paelabang Pelin Rapongan Sorong Tahas Taiban Uyongu Walis WaLiSsu Yohani YuKan Yungai Toril Botel Tawu Kanas Difang
-	}
-	female_common_first_names = {
-		Giwas Mavivo Sorong Mona Tain Hulijun Sumay Kacaw Mayaw Biho Peishan Xinyi Panai Kusui Ado Kalitiang Pacidal Jiahui Gewas Mevevo Iami Igay
-	}
-	common_last_names={
-		Shiqatafu Hayung Rudao Kosang Pacidal Tuwana Ciro Kaybaybaw Isqaqavut Yatauyungana Siqeya Qaljupayare Sasala Danapan SiNan
-		SiApenKotan SiAman Ryuzo Tao Thao Palalin Kociang
-	}
+	graphics = european
 	ethnicities = {
-		1 = polynesian
+		1 = caucasian
 	}
-	graphics = east_asian
 }

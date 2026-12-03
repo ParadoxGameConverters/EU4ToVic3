@@ -1,5 +1,6 @@
 #include "Country.h"
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonRegexes.h"
 #include "CountryManager/EU4Country.h"
@@ -299,6 +300,11 @@ void V3::Country::registerVanillaTypeKeys()
 {
 	registerKeyword("country_type", [this](std::istream& theStream) {
 		vanillaData->vanillaType = commonItems::getString(theStream);
+	});
+	// ignoreItem knows rgb{} and hsv{}, but not hsv360{}, and vanilla 1.15 uses all three. A swallowed hsv360 takes the rest of the
+	// file down with it, so colors go through the color factory even though we throw them away.
+	registerRegex("color|primary_unit_color|secondary_unit_color|tertiary_unit_color", [](const std::string& unused, std::istream& theStream) {
+		[[maybe_unused]] const auto discarded = laFabricaDeColor.getColor(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -972,7 +978,9 @@ void V3::Country::calculateBaseLiteracy(const mappers::ReligionMapper& religionM
 	if (religionMapper.getV3ReligionDefinitions().contains(processedData.religion))
 	{
 		const auto& religion = religionMapper.getV3ReligionDefinitions().at(processedData.religion);
-		if (religion.name == "protestant" || religion.heritage == "heritage_group_eastern")
+		// A religion's heritage is a trait (heritage_taoic, heritage_dharmic), never the trait group heritage_group_eastern itself,
+		// so the old comparison never matched. These two are the vanilla members of heritage_group_eastern.
+		if (religion.name == "protestant" || religion.heritage == "heritage_taoic" || religion.heritage == "heritage_dharmic")
 			literacy += 0.1;
 	}
 
@@ -1019,6 +1027,20 @@ void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, doub
 	processedData.techs.insert(productionTechs.begin(), productionTechs.end());
 	processedData.techs.insert(militaryTechs.begin(), militaryTechs.end());
 	processedData.techs.insert(societyTechs.begin(), societyTechs.end());
+
+	// Vic3 1.15 sericulture can't be researched. Vanilla hands it to silk producers, so we give it to those whose capital can grow silk.
+	if (isCapitalSilkProducer())
+		processedData.techs.emplace("sericulture");
+}
+
+bool V3::Country::isCapitalSilkProducer() const
+{
+	return std::ranges::any_of(subStates, [this](const auto& subState) {
+		if (subState->getHomeStateName() != processedData.capitalStateName || !subState->getHomeState())
+			return false;
+		return std::ranges::find(subState->getHomeState()->getArableResources(), "building_silk_plantation") !=
+				 subState->getHomeState()->getArableResources().end();
+	});
 }
 
 V3::Relation& V3::Country::getRelation(const std::string& target)
@@ -1207,4 +1229,32 @@ bool V3::Country::isCultureDiscriminated(const std::string& culture, const mappe
 	}
 
 	return true;
+}
+
+void V3::Country::determineSocialHierarchy(const mappers::CultureMapper& cultureMapper)
+{
+	// Vic3 1.15 social hierarchies come with their own law groups (caste hegemony, edo social system). Vanilla gives the caste system to
+	// India and the edo system to Japan. Their pop criteria say who they're really about: hindu South Asians, and Japanese and Ryukyuans.
+	// A country gets one when its state religion and a primary culture fit.
+	processedData.socialHierarchy.clear();
+	for (const auto& culture: processedData.cultures)
+	{
+		if (processedData.religion == "hindu" && cultureMapper.isCultureInHeritageGroup(culture, "heritage_group_south_asian"))
+		{
+			processedData.socialHierarchy = "british_indian_caste_system";
+			return;
+		}
+		if (culture == "japanese" || culture == "ryukyuan")
+		{
+			processedData.socialHierarchy = "edo_system";
+			return;
+		}
+	}
+}
+
+bool V3::Country::isCoastal() const
+{
+	return std::ranges::any_of(subStates, [](const auto& subState) {
+		return subState->isCoastal();
+	});
 }

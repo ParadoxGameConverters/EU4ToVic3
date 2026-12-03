@@ -163,7 +163,9 @@ void V3::Character::convertLeadership(const EU4::Character& character, const map
 			admiral = true;
 
 		// rank
-		const auto rank = static_cast<int>(std::round(static_cast<double>(character.fire + character.shock + character.fire + character.siege) / 4.8));
+		// Vic3 only knows commander_rank_1 to _5; modded EU4 leaders can have pips far beyond 6.
+		auto rank = static_cast<int>(std::round(static_cast<double>(character.fire + character.shock + character.maneuver + character.siege) / 4.8));
+		rank = std::min(rank, 5);
 		if (rank > 0)
 			commanderRank = "commander_rank_" + std::to_string(rank);
 
