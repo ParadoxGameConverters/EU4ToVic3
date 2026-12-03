@@ -177,7 +177,8 @@ def apply(state, body, edits):
 
 def generate(blankmod):
     src = os.path.join(blankmod, "map_data", "state_regions", FILE)
-    text = open(src, encoding="utf-8-sig", newline="").read()
+    # universal newlines: a Windows checkout with autocrlf has CRLF here, the regexes below expect LF
+    text = open(src, encoding="utf-8-sig").read()
     # drop the blankMod's own GENERATED header lines, keep everything else byte for byte
     text = re.sub(r"\A(?:#[^\n]*\n)+", "", text)
     for state, edits in TO_EDITS.items():
