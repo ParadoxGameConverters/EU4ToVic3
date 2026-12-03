@@ -1,7 +1,8 @@
 # EU4ToVic3-docs
 
 Tools that keep the Vic3 side of EU4ToVic3 in step with the installed Victoria 3. They are Python 3 scripts with no
-third-party packages. Re-run them after every Vic3 patch, and never hand-edit the files they generate.
+required third-party packages. With numpy and Pillow installed, `gen_state_regions.py` reads the sea coast from
+`provinces.png`, which is more complete than `province_adjacencies.txt`; install them before regenerating. Re-run them after every Vic3 patch, and never hand-edit the files they generate.
 
 ## Layout
 

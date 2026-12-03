@@ -86,11 +86,32 @@ def norm_prov(p):
     return pdx.norm_prov(p)
 
 
-def coastal_impassables(state, sea_provinces, adj):
+def sea_touching(candidates, sea_provinces):
+    """The CANDIDATES that touch a sea province. Read from the game's provinces.png when numpy and Pillow are installed,
+    since the converter's province_adjacencies.txt misses about half of the Arctic coast. Falls back to that file."""
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        print("WARNING: numpy/Pillow missing, using province_adjacencies.txt; some Arctic coast may be missed")
+        adj = load_adjacencies()
+        return {p for p in candidates if adj.get(p, set()) & sea_provinces}
+    Image.MAX_IMAGE_PIXELS = None
+    img = np.asarray(Image.open(os.path.join(V3, "map_data", "provinces.png")).convert("RGB")).astype(np.int32)
+    code = (img[:, :, 0] << 16) | (img[:, :, 1] << 8) | img[:, :, 2]
+    sea = np.isin(code, [int(p[1:], 16) for p in sea_provinces])
+    near_sea = sea.copy()
+    for shift in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        near_sea |= np.roll(sea, shift, axis=(0, 1))
+    touching = {int(c) for c in np.unique(code[near_sea & ~sea])}
+    return {p for p in candidates if int(p[1:], 16) in touching}
+
+
+def coastal_impassables(state, coast):
     """Impassable provinces of a portless STATE that touch the sea. These stay impassable."""
     if get(state["items"], "port") is not None:
         return []
-    return [p for p in state["impassable"] if adj.get(p, set()) & sea_provinces]
+    return [p for p in state["impassable"] if p in coast]
 
 
 def blank_impassable(text, state, keep=()):
@@ -136,14 +157,15 @@ def main():
                 os.remove(os.path.join(OUT_DIR, fn))
     seas = sea_states(V3)
     sea_provinces = {p for k, v in states.items() if k in seas for p in v["provinces"]}
-    adj = load_adjacencies()
+    portless = [p for s in OPEN_IMPASSABLES if s in states and get(states[s]["items"], "port") is None for p in states[s]["impassable"]]
+    coast = sea_touching(portless, sea_provinces)
     ver = game_version()
     total = 0
     for fn, sts in sorted(by_file.items()):
         raw = open(os.path.join(VAN_DIR, fn), encoding="utf-8-sig", newline="").read()
         text = raw
         for s in sts:
-            keep = coastal_impassables(states[s], sea_provinces, adj)
+            keep = coastal_impassables(states[s], coast)
             text, n = blank_impassable(text, s, keep)
             had = len(states[s]["impassable"])
             if n == 0 and had:

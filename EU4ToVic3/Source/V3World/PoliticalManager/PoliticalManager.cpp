@@ -409,31 +409,42 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::fitLandReformToGeography(Country& country, const ClayManager& clayManager)
+void V3::PoliticalManager::fitLawsToVic3Variants(Country& country, const ClayManager& clayManager)
 {
-	// Vic3 hides some land reform laws by geography and keeps a twin law for the rest of the world. A hidden law can't be kept,
-	// so the game swaps it at start and logs an error. We swap it here instead.
+	// Some Vic3 laws have a variant (a law with parent = ...) or a twin that replaces them for certain countries or parts of
+	// the world. A law the country isn't permitted to hold is swapped by the game at start, with an error. We swap it here.
 	const auto& data = country.getProcessedData();
+	auto swap = [&country, &data](const std::string& from, const std::string& to) {
+		if (!data.laws.contains(from))
+			return;
+		country.removeLaw(from);
+		country.addLaw(to);
+	};
 
+	// Homesteading is for the new world and colonies, Peasant Proprietorship for the old world.
 	if (data.laws.contains("law_homesteading") || data.laws.contains("law_peasant_proprietorship"))
 	{
 		const auto region = clayManager.getParentRegionName(data.capitalStateName);
-		const bool newWorld = data.type == "colonial" || (region && newWorldRegions.contains(*region));
-		const auto* hidden = newWorld ? "law_peasant_proprietorship" : "law_homesteading";
-		const auto* twin = newWorld ? "law_homesteading" : "law_peasant_proprietorship";
-		if (data.laws.contains(hidden))
-		{
-			country.removeLaw(std::string(hidden));
-			country.addLaw(std::string(twin));
-		}
+		if (data.type == "colonial" || (region && newWorldRegions.contains(*region)))
+			swap("law_peasant_proprietorship", "law_homesteading");
+		else
+			swap("law_homesteading", "law_peasant_proprietorship");
 	}
 
-	// Austria and the Danubian principalities have Manorialism instead of Serfdom.
-	if (data.laws.contains("law_serfdom") && (country.getTag() == "AUS" || data.cultures.contains("romanian")))
-	{
-		country.removeLaw(std::string("law_serfdom"));
-		country.addLaw(std::string("law_manorialism"));
-	}
+	// Austria and the Danubian principalities have Manorialism instead of Serfdom, and Austria Crownland Diets instead of
+	// Hereditary Bureaucrats.
+	if (country.getTag() == "AUS" || data.cultures.contains("romanian"))
+		swap("law_serfdom", "law_manorialism");
+	if (country.getTag() == "AUS")
+		swap("law_hereditary_bureaucrats", "law_crownland_diets");
+
+	// Japanese countries have the Warrior Caste instead of Peasant Levies.
+	if (data.cultures.contains("japanese"))
+		swap("law_peasant_levies", "law_warrior_caste");
+
+	// Chiefdom is for decentralized countries only.
+	if (data.type != "decentralized")
+		swap("law_chiefdom", "law_monarchy");
 }
 
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
@@ -450,7 +461,10 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
+		{
+			fitLawsToVic3Variants(*country, clayManager); // they may hold laws from elsewhere.
 			continue;
+		}
 
 		// Who we are decides whether we have castes or an edo system (Vic3 1.15), and with them, law groups for them.
 		country->determineSocialHierarchy(cultureMapper);
@@ -458,6 +472,11 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
 		grantLawFromGroup("lawgroup_governance_principles", country);
+		fitLawsToVic3Variants(*country, clayManager);
+		// Theocracy leaves State Religion as the only church law, and State Religion rules out Public and Private Schools.
+		// Settle the church before the schools, or the country ends up with no church law and schools it can't keep.
+		if (country->getProcessedData().laws.contains("law_theocracy"))
+			grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_distribution_of_power", country);
 		grantLawFromGroup("lawgroup_slavery", country);
 		grantLawFromGroup("lawgroup_citizenship", country);
@@ -467,7 +486,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 			grantLawFromGroup("lawgroup_edo_social_system", country);
 		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
 		grantLawFromGroup("lawgroup_land_reform", country);
-		fitLandReformToGeography(*country, clayManager);
+		fitLawsToVic3Variants(*country, clayManager);
 		grantLawFromGroup("lawgroup_colonization", country);
 		grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_economic_system", country);
@@ -488,6 +507,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		grantLawFromGroup("lawgroup_free_speech", country);
 		grantLawFromGroup("lawgroup_health_system", country);
 		grantLawFromGroup("lawgroup_welfare", country);
+		fitLawsToVic3Variants(*country, clayManager);
 		++counter;
 
 		// Laws are set, figure out which institutions our laws have

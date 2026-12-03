@@ -337,7 +337,7 @@ TEST(V3World_PoliticalManagerTests, SubjectsDoNotGetRivalries)
 	EXPECT_EQ(-100, ga9->getRelation("GA2").getRelations());
 }
 
-TEST(V3World_PoliticalManagerTests, LandReformLawsFollowVic3Geography)
+TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
 {
 	const V3::ClayManager clayManager; // no regions, so every capital counts as old world.
 
@@ -345,7 +345,7 @@ TEST(V3World_PoliticalManagerTests, LandReformLawsFollowVic3Geography)
 	V3::ProcessedData data;
 	data.laws = {"law_homesteading"};
 	oldWorld.setProcessedData(data);
-	V3::PoliticalManager::fitLandReformToGeography(oldWorld, clayManager);
+	V3::PoliticalManager::fitLawsToVic3Variants(oldWorld, clayManager);
 	// The old world can't see Homesteading, its twin there is Peasant Proprietorship.
 	EXPECT_THAT(oldWorld.getProcessedData().laws, testing::UnorderedElementsAre("law_peasant_proprietorship"));
 
@@ -353,7 +353,7 @@ TEST(V3World_PoliticalManagerTests, LandReformLawsFollowVic3Geography)
 	data.type = "colonial";
 	data.laws = {"law_homesteading"};
 	colony.setProcessedData(data);
-	V3::PoliticalManager::fitLandReformToGeography(colony, clayManager);
+	V3::PoliticalManager::fitLawsToVic3Variants(colony, clayManager);
 	// Colonies keep Homesteading wherever they are.
 	EXPECT_THAT(colony.getProcessedData().laws, testing::UnorderedElementsAre("law_homesteading"));
 
@@ -362,7 +362,15 @@ TEST(V3World_PoliticalManagerTests, LandReformLawsFollowVic3Geography)
 	data.type = "recognized";
 	data.laws = {"law_serfdom"};
 	austria.setProcessedData(data);
-	V3::PoliticalManager::fitLandReformToGeography(austria, clayManager);
+	V3::PoliticalManager::fitLawsToVic3Variants(austria, clayManager);
 	// Austria has Manorialism instead of Serfdom.
 	EXPECT_THAT(austria.getProcessedData().laws, testing::UnorderedElementsAre("law_manorialism"));
+
+	V3::Country japan;
+	data.cultures = {"japanese"};
+	data.laws = {"law_peasant_levies", "law_chiefdom"};
+	japan.setProcessedData(data);
+	V3::PoliticalManager::fitLawsToVic3Variants(japan, clayManager);
+	// Japanese countries have the Warrior Caste, and only decentralized countries may be chiefdoms.
+	EXPECT_THAT(japan.getProcessedData().laws, testing::UnorderedElementsAre("law_warrior_caste", "law_monarchy"));
 }
