@@ -21,6 +21,8 @@ What it writes (all paths under blankMod/output):
  7. common/objectives/zz_converter_objectives.txt   TRY_REPLACE of vanilla objectives with recommended_tags emptied.
  8. common/coat_of_arms/template_lists/coa_templates.txt   vanilla with `religion = {` guarded (`?=`) and the
     russian_warlord list removed (its templates reference Russian 1836 content).
+ 9. configurables/third_odyssey/map_data/state_regions/05_north_america.txt   the blankMod copy with the Third Odyssey
+    state split laid over it (gen_third_odyssey.py).
 Old whole-file copies that are now obsolete are deleted (see OBSOLETE).
 """
 import argparse
@@ -360,6 +362,9 @@ def main():
     gsr.HEADER = HDR.replace("{ver}", "{ver}") + "# Only change vs vanilla: impassable lists emptied (portless coasts kept) in: {states}\n"
     sys.argv = [sys.argv[0]]
     gsr.main()
+
+    import gen_third_odyssey
+    gen_third_odyssey.main(["--blankmod", bm])
 
     import gen_vanilla_derived as gvd
     gvd.BLANKMOD = bm
