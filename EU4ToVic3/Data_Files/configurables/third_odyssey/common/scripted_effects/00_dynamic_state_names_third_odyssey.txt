@@ -2,42 +2,17 @@
 # TO_assign_state_hub_dynamic_names is called from vanilla evaluate_and_assign_state_hub_dynamic_names, which
 # gen_third_odyssey.py extends in common/scripted_effects/00_dynamic_state_names.txt.
 TO_assign_state_hub_dynamic_names = {
-	if = { # Canada Region
-		limit = { region = sr:region_canada }
-		TO_assign_state_name_region_canada = yes
-	}
-	if = { # Caribbean Region
-		limit = { region = sr:region_caribbean }
-		TO_assign_state_name_region_caribbean = yes
-	}
-	if = { # Central America Region
-		limit = { region = sr:region_central_america }
-		TO_assign_state_name_region_central_america = yes
-	}
-	if = { # Dixie Region
-		limit = { region = sr:region_dixie }
-		TO_assign_state_name_region_dixie = yes
-	}
-	if = { # Great Plains Region
-		limit = { region = sr:region_great_plains }
-		TO_assign_state_name_region_great_plains = yes
-	}
-	if = { # Mexico Region
-		limit = { region = sr:region_mexico }
-		TO_assign_state_name_region_mexico = yes
-	}
-	if = { # New England Region
-		limit = { region = sr:region_new_england }
-		TO_assign_state_name_region_new_england = yes
-	}
-	if = { # Pacific Coast Region
-		limit = { region = sr:region_pacific_coast }
-		TO_assign_state_name_region_pacific_coast = yes
-	}
-	if = { # The Midwest Region
-		limit = { region = sr:region_the_midwest }
-		TO_assign_state_name_region_the_midwest = yes
-	}
+	# No strategic region pre-filter: 1.15 regrouped North America (no caribbean, dixie, mexico, new_england, the_midwest)
+	# and every state branch below checks its own state_region anyway.
+	TO_assign_state_name_region_canada = yes
+	TO_assign_state_name_region_caribbean = yes
+	TO_assign_state_name_region_central_america = yes
+	TO_assign_state_name_region_dixie = yes
+	TO_assign_state_name_region_great_plains = yes
+	TO_assign_state_name_region_mexico = yes
+	TO_assign_state_name_region_new_england = yes
+	TO_assign_state_name_region_pacific_coast = yes
+	TO_assign_state_name_region_the_midwest = yes
 	if = {
 		limit = {
 			state_region = { s:STATE_HAWAIIAN_ISLANDS ?= this }
@@ -91,12 +66,6 @@ TO_assign_state_name_region_caribbean = {
 			state_region = { s:STATE_BAHAMAS ?= this }
 		}
 		TO_STATE_BAHAMAS_state_name_assign = yes
-	}
-	if = {
-		limit = {
-			state_region = { s:STATE_CUBA ?= this }
-		}
-		TO_STATE_CUBA_state_name_assign = yes
 	}
 	if = {
 		limit = {
@@ -1530,21 +1499,6 @@ TO_STATE_WYOMING_state_name_assign = {
 		}
 
 		set_state_name = STATE_WYOMING_NORSE
-		set_hub_names = norse
-	}
-	else = { # By putting an else at the end that resets the names we ensure that the names are switched back to their defaults if anyone else takes the states
-		reset_state_name = yes
-		reset_hub_names = yes
-	}
-}
-
-TO_STATE_CUBA_state_name_assign = {
-	if = {
-		limit = {
-			owner = { TO_is_norse_primary = yes }
-		}
-
-		set_state_name = STATE_CUBA_NORSE
 		set_hub_names = norse
 	}
 	else = { # By putting an else at the end that resets the names we ensure that the names are switched back to their defaults if anyone else takes the states
