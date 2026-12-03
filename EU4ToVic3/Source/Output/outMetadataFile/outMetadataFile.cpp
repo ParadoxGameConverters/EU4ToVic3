@@ -2,16 +2,16 @@
 #include "Log.h"
 #include <fstream>
 
-namespace
+void OUT::outMetadataFile(std::ostream& output, const std::string& outName, const GameVersion& supportedVersion)
 {
-void outMetadataFile(std::ostream& output, const std::string& outName)
-{
+	// Vanilla common/history/ai, cultures, global and political_movements hold mostly 1836 per-tag setup. blankMod ships generated copies
+	// of those (vanilla minus tag-specific statements) and we replace the folders so no other vanilla file there sneaks in.
 	output << "{\n";
 	output << "\t\"name\" : \"Converted - " << outName << "\",\n";
 	output << "\t\"id\" : \"\",\n";
 	output << "\t\"version\" : \"\",\n";
 	output << "\t\"picture\" : \"thumbnail.png\",\n";
-	output << "\t\"supported_game_version\" : \"\",\n";
+	output << "\t\"supported_game_version\" : \"" << supportedVersion.toWildCard() << "\",\n"; // maxTarget from version.txt: 1.15 -> 1.15.*
 	output << "\t\"short_description\" : \"Conversion from EU4: " << outName << "\",\n";
 	output << "\t\"tags\" : [\"Alternative History\", \"Conversion\"],\n";
 	output << "\t\"relationships\" : [],\n";
@@ -20,16 +20,20 @@ void outMetadataFile(std::ostream& output, const std::string& outName)
 	output << "\t\t\"replace_paths\" : [\n";
 	output << "\t\t\t\"common/cultures\",\n";
 	output << "\t\t\t\"common/country_definitions\",\n";
+	output << "\t\t\t\"common/history/ai\",\n";
 	output << "\t\t\t\"common/history/buildings\",\n";
 	output << "\t\t\t\"common/history/characters\",\n";
 	output << "\t\t\t\"common/history/countries\",\n";
+	output << "\t\t\t\"common/history/cultures\",\n";
 	output << "\t\t\t\"common/history/diplomacy\",\n";
 	output << "\t\t\t\"common/history/diplomatic_plays\",\n";
+	output << "\t\t\t\"common/history/global\",\n";
+	output << "\t\t\t\"common/history/government_setup\",\n";
 	output << "\t\t\t\"common/history/governments\",\n";
-	output << "\t\t\t\"common/history/interests\",\n";
 	output << "\t\t\t\"common/history/lobbies\",\n";
 	output << "\t\t\t\"common/history/military_deployments\",\n";
 	output << "\t\t\t\"common/history/military_formations\",\n";
+	output << "\t\t\t\"common/history/political_movements\",\n";
 	output << "\t\t\t\"common/history/pops\",\n";
 	output << "\t\t\t\"common/history/population\",\n";
 	output << "\t\t\t\"common/history/power_blocs\",\n";
@@ -42,14 +46,13 @@ void outMetadataFile(std::ostream& output, const std::string& outName)
 	output << "\t}\n";
 	output << "}\n";
 }
-} // namespace
 
-void OUT::exportMetadataFile(const std::filesystem::path& outputName)
+void OUT::exportMetadataFile(const std::filesystem::path& outputName, const GameVersion& supportedVersion)
 {
 	std::ofstream output("output" / outputName / ".metadata/metadata.json");
 	if (!output.is_open())
 		throw std::runtime_error("Could not create " + outputName.string() + "/.metadata/metadata.json");
 	Log(LogLevel::Info) << "<< Writing to: output/" + outputName.string() + "/.metadata/metadata.json";
-	outMetadataFile(output, outputName.string());
+	outMetadataFile(output, outputName.string(), supportedVersion);
 	output.close();
 }

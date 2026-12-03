@@ -11,11 +11,15 @@ namespace
 std::string normalizeString(const std::string& input)
 {
 	auto toReturn = commonItems::normalizeUTF8Path(input);
-	std::ranges::replace(toReturn, ' ', '_');
-	std::ranges::replace(toReturn, '\'', '_');
-	std::ranges::replace(toReturn, '`', '_');
-	std::ranges::replace(toReturn, '(', '_');
-	std::ranges::replace(toReturn, ')', '_');
+	// Vic3 loc keys take letters, digits, '_', '.' and '-'. Any other ASCII (spaces, quotes, brackets, commas as in
+	// "Jasymimbi, Minuan") breaks the whole line, so it becomes '_'. Non-ASCII bytes stay as they are.
+	std::ranges::replace_if(
+		 toReturn,
+		 [](const char c) {
+			 const auto u = static_cast<unsigned char>(c);
+			 return u < 0x80 && !std::isalnum(u) && c != '_' && c != '.' && c != '-';
+		 },
+		 '_');
 	return toReturn;
 }
 } // namespace
@@ -163,7 +167,9 @@ void V3::Character::convertLeadership(const EU4::Character& character, const map
 			admiral = true;
 
 		// rank
-		const auto rank = static_cast<int>(std::round(static_cast<double>(character.fire + character.shock + character.fire + character.siege) / 4.8));
+		// Vic3 only knows commander_rank_1 to _5; modded EU4 leaders can have pips far beyond 6.
+		auto rank = static_cast<int>(std::round(static_cast<double>(character.fire + character.shock + character.maneuver + character.siege) / 4.8));
+		rank = std::min(rank, 5);
 		if (rank > 0)
 			commanderRank = "commander_rank_" + std::to_string(rank);
 

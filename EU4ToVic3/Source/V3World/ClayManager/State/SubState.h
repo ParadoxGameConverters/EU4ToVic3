@@ -54,6 +54,7 @@ class SubState
 	void setSourceProvinceData(const std::vector<std::pair<SourceProvinceData, double>>& theData) { weightedSourceProvinceData = theData; }
 
 	void setMarketCapital() { marketCapital = true; }
+	void setPortSite() { portSite = true; }
 	void setVanillaSubState() { vanillaSubState = true; }
 	void setLandshare(const double theLandshare) { landshare = theLandshare; }
 	void setResource(const std::string& theResource, const int theAmount) { resources[theResource] = theAmount; }
@@ -152,6 +153,7 @@ class SubState
 	[[nodiscard]] auto isIncorporated() const { return subStateTypes.contains("incorporated"); }
 	[[nodiscard]] auto isTreatyPort() const { return subStateTypes.contains("treaty_port"); }
 	[[nodiscard]] auto isMarketCapital() const { return marketCapital; }
+	[[nodiscard]] auto isPortSite() const { return portSite; }
 	[[nodiscard]] bool isCoastal() const;
 
 	[[nodiscard]] std::optional<std::string> getOwnerTag() const;
@@ -211,6 +213,7 @@ class SubState
 
 	bool vanillaSubState = false; // Is this substate imported from vanilla?
 	bool marketCapital = false;
+	bool portSite = false;									// Does this substate get a hardcoded port? See ClayManager::designatePortSites.
 	double landshare = 0.0;									// % of State's resources that are substate's
 	double infrastructure = 0.0;							// limits the amount of industry a substate can support
 	std::map<std::string, int> resources;				// potential for a given resource based on landshare. {building_group -> #}

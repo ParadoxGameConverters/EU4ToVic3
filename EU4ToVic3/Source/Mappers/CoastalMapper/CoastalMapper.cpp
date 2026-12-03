@@ -12,6 +12,13 @@ void mappers::CoastalMapper::loadAdjacencies(const std::filesystem::path& filePa
 	Log(LogLevel::Info) << "<> Loaded " << adjacencies.size() << " adjacencies.";
 }
 
+void mappers::CoastalMapper::loadAdjacencies(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
 void mappers::CoastalMapper::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& sourceProvince, std::istream& theStream) {

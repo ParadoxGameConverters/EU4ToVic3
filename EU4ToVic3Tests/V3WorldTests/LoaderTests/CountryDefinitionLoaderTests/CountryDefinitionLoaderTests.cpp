@@ -1,6 +1,7 @@
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "gtest/gtest.h"
+#include <sstream>
 
 namespace
 {
@@ -32,4 +33,24 @@ TEST(V3World_CountryDefinitionLoaderTests, nonTXTfilesAreIgnored)
 	countryLoader.loadCommonCountries(modFS);
 
 	EXPECT_FALSE(countryLoader.getCountries().contains("IGN"));
+}
+
+TEST(V3World_CountryDefinitionLoaderTests, vanillaCountryTypeSurvivesHsv360Colors)
+{
+	// Vic3 1.15 writes some colors as hsv360 { }. The country type stored on reload must still be read after them.
+	V3::Country country;
+	std::stringstream definition;
+	definition << "color = { 1 2 3 }\n";
+	country.initializeCountry(definition);
+
+	std::stringstream vanilla;
+	vanilla << "color = hsv360 { 205 60 60 }\n";
+	vanilla << "primary_unit_color = hsv360 { 0 0 100 }\n";
+	vanilla << "secondary_unit_color = rgb { 1 2 3 }\n";
+	vanilla << "tertiary_unit_color = hsv { 0.5 0.5 0.5 }\n";
+	vanilla << "country_type = colonial\n";
+	country.storeVanillaCountryType(vanilla);
+
+	ASSERT_TRUE(country.getVanillaData());
+	EXPECT_EQ("colonial", country.getVanillaData()->vanillaType);
 }

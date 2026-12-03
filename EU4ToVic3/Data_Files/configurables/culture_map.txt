@@ -40,10 +40,10 @@
 @region_the_midwest = "region = STATE_MINNESOTA region = STATE_WISCONSIN region = STATE_IOWA region = STATE_MISSOURI region = STATE_MICHIGAN region = STATE_INDIANA region = STATE_ILLINOIS region = STATE_WEST_VIRGINIA region = STATE_OHIO region = STATE_KENTUCKY region = STATE_TENNESSEE"
 
 ## Europe
-@region_arctic_russia = "region = STATE_GALICH region = STATE_ARKHANGELSK region = STATE_NENETSIA"
+@region_arctic_russia = "region = STATE_KOSTROMA region = STATE_VOLOGDA region = STATE_ARKHANGELSK region = STATE_NENETSIA"
 @region_balkans = "region = STATE_SLOVENIA region = STATE_CROATIA region = STATE_SLAVONIA region = STATE_DALMATIA region = STATE_BOSNIA region = STATE_MONTENEGRO region = STATE_ALBANIA region = STATE_SKOPIA region = STATE_KOSOVO region = STATE_NORTHERN_THRACE region = STATE_BULGARIA region = STATE_EASTERN_SERBIA region = STATE_WESTERN_SERBIA region = STATE_PELOPONNESE region = STATE_IONIAN_ISLANDS region = STATE_ATTICA region = STATE_THESSALIA region = STATE_MACEDONIA region = STATE_WESTERN_THRACE region = STATE_CRETE region = STATE_WEST_AEGEAN_ISLANDS"
 @region_baltic = "region = STATE_NORRLAND region = STATE_JUTLAND region = STATE_ZEALAND region = STATE_GOTALAND region = STATE_GOTLAND region = STATE_SCANIA region = STATE_SVEALAND region = STATE_EASTERN_NORWAY region = STATE_WESTERN_NORWAY region = STATE_NORTHERN_NORWAY"
-@region_baltic_states = "region = STATE_VILNIUS region = STATE_COURLAND region = STATE_TARTU region = STATE_KAUNAS region = STATE_RIGA region = STATE_TALINN"
+@region_baltic_states = "region = STATE_VILNIUS region = STATE_COURLAND region = STATE_TARTU region = STATE_LITHUANIA region = STATE_RIGA region = STATE_TALINN"
 @region_belarus = "region = STATE_VITEBSK region = STATE_BREST region = STATE_MINSK region = STATE_MOGILEV"
 @region_danubia = "region = STATE_TRANSDANUBIA region = STATE_CENTRAL_HUNGARY region = STATE_SLOVAKIA region = STATE_RUTHENIA region = STATE_BUKOVINA region = STATE_DELVIDEK region = STATE_BEKES region = STATE_BANAT region = STATE_DOBRUDJA region = STATE_WALLACHIA region = STATE_SOUTHERN_TRANSYLVANIA region = STATE_MOLDAVIA region = STATE_BESSARABIA region = STATE_NORTHERN_TRANSYLVANIA"
 @region_dnieper = "region = STATE_CRIMEA region = STATE_CHERSON region = STATE_KHARKOV region = STATE_KIEV region = STATE_TAURIDA region = STATE_VOLHYNIA region = STATE_CHERNIHIV"
@@ -57,7 +57,7 @@
 @region_occitania = "region = STATE_PROVENCE region = STATE_GUYENNE region = STATE_LANGUEDOC region = STATE_AQUITAINE region = STATE_RHONE region = STATE_SAVOY region = STATE_AUVERGNE_LIMOUSIN"
 @region_poland = "region = STATE_POSEN region = STATE_GREATER_POLAND region = STATE_LESSER_POLAND region = STATE_MAZOVIA region = STATE_WEST_GALICIA region = STATE_EAST_GALICIA region = STATE_UPPER_SILESIA region = STATE_WEST_PRUSSIA region = STATE_EAST_PRUSSIA"
 @region_rhine = "region = STATE_FLANDERS region = STATE_HOLLAND region = STATE_WALLONIA region = STATE_GELRE region = STATE_ALSACE_LORRAINE region = STATE_RHINELAND region = STATE_NORTH_RHINE region = STATE_FRIESLAND region = STATE_WESTPHALIA region = STATE_RUHR"
-@region_russia = "region = STATE_INGRIA region = STATE_KURSK region = STATE_NOVGOROD region = STATE_TVER region = STATE_MOSCOW region = STATE_SMOLENSK region = STATE_ORYOL region = STATE_PSKOV region = STATE_YAROSLAVL region = STATE_RYAZAN region = STATE_TAMBOV region = STATE_NIZHNY_NOVGOROD region = STATE_TARTARIA region = STATE_CHUVASHIA"
+@region_russia = "region = STATE_INGRIA region = STATE_KURSK region = STATE_NOVGOROD region = STATE_TVER region = STATE_MOSCOW region = STATE_SMOLENSK region = STATE_ORYOL region = STATE_PSKOV region = STATE_YAROSLAVL region = STATE_RYAZAN region = STATE_TAMBOV region = STATE_NIZHNY_NOVGOROD region = STATE_SARATOV region = STATE_CHUVASHIA"
 @region_south_germany = "region = STATE_FRANCONIA region = STATE_BOHEMIA region = STATE_MORAVIA region = STATE_BAVARIA region = STATE_WURTTEMBERG region = STATE_STYRIA region = STATE_TYROL region = STATE_AUSTRIA region = STATE_WEST_SWITZERLAND region = STATE_BADEN region = STATE_EAST_SWITZERLAND"
 @region_urals = "region = STATE_UFA region = STATE_PERM region = STATE_URAL region = STATE_CHELYABINSK region = STATE_VYATKA region = STATE_KAZAN region = STATE_SAMARA"
 
@@ -100,7 +100,7 @@ link = { vic3 = sephardic eu4 = sephardi eu4 = sephardic eu4 = hebrew eu4 = mizr
 link = { vic3 = griqua eu4 = khoisan religion_group = christian owner = NET } # Giving this the Vic2 Métis treatment, non-Bantu Africans in South Africa are only represented by 1 culture in EU4 though
 link = { vic3 = boer @benelux_cultures region = african_strategic_regions }
 link = { vic3 = boer eu4 = afrikaner }
-link = { vic3 = afro_caribbean @african_cultures region = STATE_GUYANA owner = NET } # This is what is used for Black Surinamians in-game
+link = { vic3 = afro_caribbean @african_cultures region = STATE_GUAYANA owner = NET } # This is what is used for Black Surinamians in-game
 link = { vic3 = dutch eu4 = dutch eu4 = frisian eu4 = batavian eu4 = tasmanian }
 link = { vic3 = flemish eu4 = flemish eu4 = brabantian }
 
@@ -315,7 +315,8 @@ link = { vic3 = azerbaijani eu4 = azerbadjani eu4 = azerbaijani eu4 = shirvani }
 link = { vic3 = georgian eu4 = georgian eu4 = georgian_new }
 link = { vic3 = circassian eu4 = circassian eu4 = abazin }
 link = { vic3 = chechen eu4 = chechen }
-link = { vic3 = north_caucasian eu4 = dagestani eu4 = dagestani_PER eu4 = avar eu4 = avar_culture eu4 = caucasian_albanian eu4 = ossetian }
+link = { vic3 = dagestani eu4 = dagestani eu4 = dagestani_PER eu4 = avar eu4 = avar_culture eu4 = caucasian_albanian }
+link = { vic3 = ossetian eu4 = ossetian }
 
 # Third Odissey - all cultures are neocultures already.
 link = { eu4 = romaic neoculture_override = yes }
@@ -388,8 +389,10 @@ link = { vic3 = tuvan eu4 = tuvan eu4 = uriankhai }
 
 #Siberian - Buryat, Siberian and Yakut
 link = { vic3 = buryat eu4 = buryat }
-link = { vic3 = siberian eu4 = siberian eu4 = khanty eu4 = chukchi eu4 = mansi eu4 = nenet eu4 = nivkh eu4 = selkup eu4 = kamchatkan }
-link = { vic3 = yakut eu4 = yakut eu4 = yukagyr eu4 = tungus eu4 = daur eu4 = eveni eu4 = evenki eu4 = oroqen eu4 = yukaghir eu4 = yeniseian }
+link = { vic3 = chukchi eu4 = chukchi eu4 = kamchatkan eu4 = nivkh }
+link = { vic3 = ugrian eu4 = khanty eu4 = mansi }
+link = { vic3 = evenki eu4 = siberian eu4 = nenet eu4 = selkup eu4 = eveni eu4 = evenki eu4 = tungus eu4 = oroqen }
+link = { vic3 = yakut eu4 = yakut eu4 = yukagyr eu4 = daur eu4 = yukaghir eu4 = yeniseian }
 
 
 #Turkic - Turkish, Azerbaijani, Bashkir, Chuvash, Tatar and Tuvan

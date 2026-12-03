@@ -22,6 +22,20 @@
 
 namespace
 {
+// Vic3 common/geographic_regions: geographic_region_new_world. Homesteading is only visible there (and to colonies);
+// the old world gets the same law as Peasant Proprietorship.
+const std::set<std::string> newWorldRegions = {"region_oceania",
+	 "region_canada",
+	 "region_atlantic_coast",
+	 "region_pacific_coast",
+	 "region_great_plains",
+	 "region_central_america",
+	 "region_brazil",
+	 "region_la_plata",
+	 "region_andes",
+	 "region_gran_colombia",
+	 "region_southern_africa"};
+
 std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
 {
 	std::vector<std::string> sorted;
@@ -395,7 +409,45 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::setupLaws()
+void V3::PoliticalManager::fitLawsToVic3Variants(Country& country, const ClayManager& clayManager)
+{
+	// Some Vic3 laws have a variant (a law with parent = ...) or a twin that replaces them for certain countries or parts of
+	// the world. A law the country isn't permitted to hold is swapped by the game at start, with an error. We swap it here.
+	const auto& data = country.getProcessedData();
+	auto swap = [&country, &data](const std::string& from, const std::string& to) {
+		if (!data.laws.contains(from))
+			return;
+		country.removeLaw(from);
+		country.addLaw(to);
+	};
+
+	// Homesteading is for the new world and colonies, Peasant Proprietorship for the old world.
+	if (data.laws.contains("law_homesteading") || data.laws.contains("law_peasant_proprietorship"))
+	{
+		const auto region = clayManager.getParentRegionName(data.capitalStateName);
+		if (data.type == "colonial" || (region && newWorldRegions.contains(*region)))
+			swap("law_peasant_proprietorship", "law_homesteading");
+		else
+			swap("law_homesteading", "law_peasant_proprietorship");
+	}
+
+	// Austria and the Danubian principalities have Manorialism instead of Serfdom, and Austria Crownland Diets instead of
+	// Hereditary Bureaucrats.
+	if (country.getTag() == "AUS" || data.cultures.contains("romanian"))
+		swap("law_serfdom", "law_manorialism");
+	if (country.getTag() == "AUS")
+		swap("law_hereditary_bureaucrats", "law_crownland_diets");
+
+	// Japanese countries have the Warrior Caste instead of Peasant Levies.
+	if (data.cultures.contains("japanese"))
+		swap("law_peasant_levies", "law_warrior_caste");
+
+	// Chiefdom is for decentralized countries only.
+	if (data.type != "decentralized")
+		swap("law_chiefdom", "law_monarchy");
+}
+
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
 	auto counter = 0;
@@ -409,21 +461,39 @@ void V3::PoliticalManager::setupLaws()
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
+		{
+			fitLawsToVic3Variants(*country, clayManager); // they may hold laws from elsewhere.
 			continue;
+		}
+
+		// Who we are decides whether we have castes or an edo system (Vic3 1.15), and with them, law groups for them.
+		country->determineSocialHierarchy(cultureMapper);
 
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
 		grantLawFromGroup("lawgroup_governance_principles", country);
+		fitLawsToVic3Variants(*country, clayManager);
+		// Theocracy leaves State Religion as the only church law, and State Religion rules out Public and Private Schools.
+		// Settle the church before the schools, or the country ends up with no church law and schools it can't keep.
+		if (country->getProcessedData().laws.contains("law_theocracy"))
+			grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_distribution_of_power", country);
 		grantLawFromGroup("lawgroup_slavery", country);
 		grantLawFromGroup("lawgroup_citizenship", country);
+		if (country->getProcessedData().socialHierarchy == "british_indian_caste_system")
+			grantLawFromGroup("lawgroup_caste_hegemony", country);
+		if (country->getProcessedData().socialHierarchy == "edo_system")
+			grantLawFromGroup("lawgroup_edo_social_system", country);
 		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
 		grantLawFromGroup("lawgroup_land_reform", country);
+		fitLawsToVic3Variants(*country, clayManager);
 		grantLawFromGroup("lawgroup_colonization", country);
 		grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_economic_system", country);
 		grantLawFromGroup("lawgroup_bureaucracy", country);
 		grantLawFromGroup("lawgroup_army_model", country);
+		if (country->isCoastal()) // the game hides this group from the landlocked.
+			grantLawFromGroup("lawgroup_navy_model", country);
 		grantLawFromGroup("lawgroup_taxation", country);
 		grantLawFromGroup("lawgroup_trade_policy", country);
 		grantLawFromGroup("lawgroup_internal_security", country);
@@ -432,9 +502,12 @@ void V3::PoliticalManager::setupLaws()
 		grantLawFromGroup("lawgroup_rights_of_women", country);
 		// Social LAST.
 		grantLawFromGroup("lawgroup_labor_rights", country);
+		grantLawFromGroup("lawgroup_labour_associations", country);
+		grantLawFromGroup("lawgroup_childrens_rights", country);
 		grantLawFromGroup("lawgroup_free_speech", country);
 		grantLawFromGroup("lawgroup_health_system", country);
 		grantLawFromGroup("lawgroup_welfare", country);
+		fitLawsToVic3Variants(*country, clayManager);
 		++counter;
 
 		// Laws are set, figure out which institutions our laws have
@@ -511,6 +584,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 	Log(LogLevel::Info) << "-> Transcribing diplomatic agreements.";
 
 	const std::set<std::string> subjects = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal"};
+	auto skippedSubjects = 0;
 
 	for (auto& agreement: eu4Agreements)
 	{
@@ -617,6 +691,14 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 				continue;
 		}
 
+		if (subjects.contains(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
+		{
+			// Vic3 1.15 subject types take no decentralized countries on either side, and breaks such pacts on day one.
+			// Relations keep their boost.
+			++skippedSubjects;
+			continue;
+		}
+
 		if (subjects.contains(newAgreement.type))
 		{
 			// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50.
@@ -637,7 +719,8 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			country2->second->setDeleteRulerFlag();
 		}
 	}
-	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements.";
+	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements, skipped " << skippedSubjects
+							  << " subject pacts with decentralized countries.";
 }
 
 void V3::PoliticalManager::createPowerBlocs()
@@ -723,14 +806,14 @@ void V3::PoliticalManager::createPowerBlocs()
 		if (owner->getSourceCountry()->isRevolutionary())
 		{
 			identity = "identity_ideological_union";
-			principle = "principle_aggressive_coordination_2";
+			principle = "principle_creative_legislature_1";
 			locSuffix = generatePowerBlockSuffix(overlord, identity);
 		}
 		// Or are we a native or tribal and a GP?
 		else if ((owner->getSourceCountry()->getGovernment() == "native" || owner->getSourceCountry()->getGovernment() == "tribal") && owner->getWasGP())
 		{
 			identity = "identity_military_treaty_organization";
-			principle = "principle_defensive_cooperation_2";
+			principle = "principle_defensive_cooperation_1";
 			locSuffix = generatePowerBlockSuffix(overlord, identity);
 		}
 		// Monarchies to empires
@@ -845,6 +928,12 @@ void V3::PoliticalManager::createHREPowerBloc(bool HREexists, bool decentralized
 		}
 	}
 
+	// A subject can't sit in the emperor's bloc while its overlord is outside it (Vic3 drops it with an error), so it follows the overlord.
+	std::erase_if(members, [this, &members, &emperor](const std::string& tag) {
+		const auto& overlord = countries.at(tag)->getOverlord();
+		return !overlord.empty() && overlord != emperor && !members.contains(overlord);
+	});
+
 	if (members.empty())
 	{
 		Log(LogLevel::Info) << "<> No HRE members means no HRE.";
@@ -862,12 +951,12 @@ void V3::PoliticalManager::createHREPowerBloc(bool HREexists, bool decentralized
 	if (decentralized)
 	{
 		identity = "identity_military_treaty_organization";
-		principle = "principle_defensive_cooperation_2";
+		principle = "principle_defensive_cooperation_1";
 	}
 	else
 	{
 		identity = "identity_sovereign_empire";
-		principle = "principle_vassalization_2";
+		principle = "principle_vassalization_1";
 	}
 
 	powerBlocs.emplace_back(
@@ -906,13 +995,25 @@ void V3::PoliticalManager::convertRivals()
 			r2.increaseRelations(-100);
 
 			// only create an actual rivalry if it's a same-westernization country, or it'll autobreak at game start.
-			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized)
+			// Vic3 1.15 also breaks rivalries at once when either side is decentralized or a subject (subjects can't run aggressive diplomacy).
+			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized && canHoldRivalry(*country) &&
+				 canHoldRivalry(*rivalCountry))
 				newRivals.emplace(*rivalTag);
 			++counter;
 		}
 		country->setRivals(newRivals); // rivals are one-way, but relations suck both ways.
 	}
 	Log(LogLevel::Info) << "<> Transcribed " << counter << " rivalries.";
+}
+
+bool V3::PoliticalManager::canHoldRivalry(Country& country)
+{
+	return country.getProcessedData().type != "decentralized" && country.getOverlord().empty();
+}
+
+bool V3::PoliticalManager::canHoldSubjectPact(const Country& country)
+{
+	return country.getProcessedData().type != "decentralized";
 }
 
 void V3::PoliticalManager::convertTruces(const date& lastEU4Date)

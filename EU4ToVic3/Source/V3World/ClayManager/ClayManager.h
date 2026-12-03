@@ -48,6 +48,8 @@ class ClayManager
 	void redistributeResourcesAndLandshares(int splitStatePrimeLandWeight);
 	void addSubState(const std::shared_ptr<SubState>& subState) { substates.emplace_back(subState); }
 	void loadAdjacencies(const std::filesystem::path& filePath);
+	void loadAdjacencies(std::istream& theStream) { coastalMapper.loadAdjacencies(theStream); }
+	void designatePortSites(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 
 	[[nodiscard]] const auto& getStates() const { return states; }
 	[[nodiscard]] const auto& getSuperRegions() const { return superRegions; }
@@ -65,6 +67,8 @@ class ClayManager
 	[[nodiscard]] const auto& getVNColonialMapper() const { return vnColonialMapper; }
 	[[nodiscard]] std::optional<std::string> getProvinceOwnerTag(const std::string& provinceID) const;
 	[[nodiscard]] std::set<std::string> getStateProvinceIDs(const std::string& stateName) const;
+	// Groups substates into landmasses: substates that touch over land, directly or through other substates of the same group.
+	[[nodiscard]] std::vector<std::vector<std::shared_ptr<SubState>>> getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 
 	void filterInvalidClaims(const PoliticalManager& politicalManager) const;
 

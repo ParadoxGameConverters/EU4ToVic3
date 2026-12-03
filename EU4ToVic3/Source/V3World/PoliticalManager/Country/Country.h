@@ -90,6 +90,7 @@ struct ProcessedData
 	std::set<std::string> populationEffects;
 	std::set<std::string> laws;
 	std::map<std::string, int> institutions;
+	std::string socialHierarchy; // british_indian_caste_system, edo_system, or nothing for vanilla's default.
 	bool wasGP = false;
 	double literacy = 0;
 	double civLevel = 0;
@@ -201,6 +202,7 @@ class Country: commonItems::parser
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
+	void removeLaw(const auto& lawName) { processedData.laws.erase(lawName); }
 	bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); };
 	bool humanPlayed() const;
 	void addInstitution(const auto& institutionName, const int level = 1) { processedData.institutions.emplace(institutionName, level); }
@@ -224,6 +226,7 @@ class Country: commonItems::parser
 		 const EU4::ReligionLoader& religionLoader,
 		 const date& conversionDate);
 	void setDeleteRulerFlag() { deleteRuler = true; }
+	void letElectedRulerLeadTheirIG();
 
 	void setFlags(const std::map<FlagCrafter::FLAGTYPE, std::string>& flags) { processedData.flags = flags; }
 	void addFlag(const FlagCrafter::FLAGTYPE flagType, const std::string& flag) { processedData.flags.emplace(flagType, flag); }
@@ -256,6 +259,9 @@ class Country: commonItems::parser
 	void setOverlord(const std::string& overlordTag) { processedData.overlordTag = overlordTag; }
 	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 
+	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool isCapitalSilkProducer() const;
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL& discrimination) { processedData.discriminationLevel = discrimination; }
 	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;
 	[[nodiscard]] bool isCountryDynamic() const { return dynamicCountry; }

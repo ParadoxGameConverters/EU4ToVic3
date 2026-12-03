@@ -26,6 +26,13 @@ void V3::LawEntry::registerKeys()
 		for (const auto& entry: commonItems::getStrings(theStream))
 			law.requiredLaws.emplace(entry);
 	});
+	registerKeyword("requires_law_or", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			law.requiredLawsOr.emplace(entry);
+	});
+	registerKeyword("parent", [this](std::istream& theStream) {
+		law.parent = commonItems::getString(theStream);
+	});
 	registerKeyword("disallowing_laws", [this](std::istream& theStream) {
 		for (const auto& entry: commonItems::getStrings(theStream))
 			law.blockingLaws.emplace(entry);

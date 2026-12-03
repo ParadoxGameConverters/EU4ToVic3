@@ -10,10 +10,12 @@
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
+#include "PopManager/Pops/SubStatePops.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+#include <sstream>
 
 namespace
 {
@@ -684,4 +686,117 @@ TEST(V3World_ClayManagerTests, provinceOwnershipCanBePinged)
 	EXPECT_EQ("GA9", *clayManager.getProvinceOwnerTag("x000008"));
 	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000009"));
 	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000010"));
+}
+
+namespace
+{
+// A tiny map for port tests. Mainland: x1-x2-x3 touch in a row. Island: x4 touches nothing of ours. Sea: s1.
+//   x1 (inland) - x2 (coast) - x3 (coast)      x4 (coast, island)
+std::stringstream portAdjacencies()
+{
+	std::stringstream input;
+	input << "x1 = { x2 }\n";
+	input << "x2 = { x1 x3 s1 }\n";
+	input << "x3 = { x2 s1 }\n";
+	input << "x4 = { s1 }\n";
+	return input;
+}
+
+std::shared_ptr<V3::SubState> portTestSubState(const std::string& stateName, const std::string& provinceID, bool coastal, int pops)
+{
+	auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	auto province = std::make_shared<V3::Province>();
+	province->setName(provinceID);
+	if (coastal)
+		province->setCoastal();
+	auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{{provinceID, province}});
+	V3::SubStatePops subStatePops;
+	subStatePops.addPop(V3::Pop("culture", "religion", "", pops));
+	subState->setSubStatePops(subStatePops);
+	return subState;
+}
+
+std::shared_ptr<V3::Country> portTestCountry(const std::vector<std::shared_ptr<V3::SubState>>& subStates, const std::string& capitalStateName)
+{
+	auto country = std::make_shared<V3::Country>();
+	country->setTag("TAG");
+	country->setSubStates(subStates);
+	V3::ProcessedData data;
+	data.capitalStateName = capitalStateName;
+	country->setProcessedData(data);
+	return country;
+}
+} // namespace
+
+TEST(V3World_ClayManagerTests, subStatesTouchingOverLandFormOneLandmass)
+{
+	V3::ClayManager clayManager;
+	auto adjacencies = portAdjacencies();
+	clayManager.loadAdjacencies(adjacencies);
+
+	const auto inland = portTestSubState("STATE_INLAND", "x1", false, 100);
+	const auto coastA = portTestSubState("STATE_COAST_A", "x2", true, 100);
+	const auto coastB = portTestSubState("STATE_COAST_B", "x3", true, 100);
+	const auto island = portTestSubState("STATE_ISLAND", "x4", true, 100);
+
+	const auto landmasses = clayManager.getLandmasses({inland, island, coastB, coastA});
+
+	ASSERT_EQ(2, landmasses.size());
+	EXPECT_THAT(landmasses[0], testing::UnorderedElementsAre(inland, coastA, coastB)); // x1 reaches x3 through x2.
+	EXPECT_THAT(landmasses[1], testing::ElementsAre(island));
+}
+
+TEST(V3World_ClayManagerTests, coastalCountryGetsOnePortOnItsMainlandNotOnePerCoastalState)
+{
+	V3::ClayManager clayManager;
+	auto adjacencies = portAdjacencies();
+	clayManager.loadAdjacencies(adjacencies);
+
+	const auto inland = portTestSubState("STATE_INLAND", "x1", false, 5000);
+	const auto smallCoast = portTestSubState("STATE_COAST_A", "x2", true, 100);
+	const auto bigCoast = portTestSubState("STATE_COAST_B", "x3", true, 900);
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"TAG", portTestCountry({inland, smallCoast, bigCoast}, "STATE_INLAND")}};
+
+	clayManager.designatePortSites(countries);
+
+	EXPECT_FALSE(inland->isPortSite());		 // inland capital can't have a port,
+	EXPECT_FALSE(smallCoast->isPortSite()); // and only the most populous coastal state gets one.
+	EXPECT_TRUE(bigCoast->isPortSite());
+}
+
+TEST(V3World_ClayManagerTests, coastalCapitalGetsThePortAndEveryOverseasLandmassGetsItsOwn)
+{
+	V3::ClayManager clayManager;
+	auto adjacencies = portAdjacencies();
+	clayManager.loadAdjacencies(adjacencies);
+
+	const auto capital = portTestSubState("STATE_COAST_A", "x2", true, 100);
+	const auto bigCoast = portTestSubState("STATE_COAST_B", "x3", true, 900);
+	const auto island = portTestSubState("STATE_ISLAND", "x4", true, 10);
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"TAG", portTestCountry({capital, bigCoast, island}, "STATE_COAST_A")}};
+
+	clayManager.designatePortSites(countries);
+
+	EXPECT_TRUE(capital->isPortSite()); // capital beats a more populous coastal state on the same landmass.
+	EXPECT_FALSE(bigCoast->isPortSite());
+	EXPECT_TRUE(island->isPortSite()); // the island isn't connected by land, so it needs a port of its own.
+}
+
+TEST(V3World_ClayManagerTests, landlockedCountryAndVanillaSubStatesGetNoPortSites)
+{
+	V3::ClayManager clayManager;
+	auto adjacencies = portAdjacencies();
+	clayManager.loadAdjacencies(adjacencies);
+
+	const auto inland = portTestSubState("STATE_INLAND", "x1", false, 100);
+	const auto vanillaIsland = portTestSubState("STATE_ISLAND", "x4", true, 100);
+	vanillaIsland->setVanillaBuildingElements({"create_building = { building = building_port }"});
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"AAA", portTestCountry({inland}, "STATE_INLAND")},
+		 {"BBB", portTestCountry({vanillaIsland}, "STATE_ISLAND")}};
+
+	clayManager.designatePortSites(countries);
+
+	EXPECT_FALSE(inland->isPortSite());
+	EXPECT_FALSE(vanillaIsland->isPortSite()); // vanilla imports keep their own buildings.
 }

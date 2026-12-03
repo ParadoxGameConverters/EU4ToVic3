@@ -164,7 +164,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	Log(LogLevel::Progress) << "57 %";
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
-	politicalManager.setupLaws();
+	politicalManager.setupLaws(cultureMapper, clayManager);
 	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements());
 	if (configuration.configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
 	{
@@ -224,6 +224,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager);
 	politicalManager.distributeColonialClaims(clayManager);
+	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries
 	Log(LogLevel::Progress) << "71 %";

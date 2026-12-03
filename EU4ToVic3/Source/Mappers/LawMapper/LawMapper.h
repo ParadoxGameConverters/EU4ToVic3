@@ -17,6 +17,7 @@ class LawMapper: commonItems::parser
   public:
 	LawMapper() = default;
 	void loadMappingRules(const std::filesystem::path& filePath);
+	void loadMappingRules(std::istream& theStream);
 	void loadLawDefinitions(const std::map<std::string, V3::Law>& theLaws) { laws = theLaws; }
 
 	[[nodiscard]] const auto& getLawGroups() const { return lawGroups; }
@@ -28,7 +29,7 @@ class LawMapper: commonItems::parser
 	void registerKeys();
 
 	[[nodiscard]] bool isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const;
-	[[nodiscard]] std::vector<std::string> filterLawsByAllowedProgressiveness(const std::set<std::string>& nonBlockedLaws) const;
+	[[nodiscard]] std::optional<std::string> pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const;
 
 	std::map<std::string, Laws> lawGroups;
 	std::map<std::string, V3::Law> laws;

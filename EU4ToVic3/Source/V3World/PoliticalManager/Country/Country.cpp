@@ -1,5 +1,6 @@
 #include "Country.h"
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonRegexes.h"
 #include "CountryManager/EU4Country.h"
@@ -972,7 +973,9 @@ void V3::Country::calculateBaseLiteracy(const mappers::ReligionMapper& religionM
 	if (religionMapper.getV3ReligionDefinitions().contains(processedData.religion))
 	{
 		const auto& religion = religionMapper.getV3ReligionDefinitions().at(processedData.religion);
-		if (religion.name == "protestant" || religion.heritage == "heritage_group_eastern")
+		// A religion's heritage is a trait (heritage_taoic, heritage_dharmic), never the trait group heritage_group_eastern itself,
+		// so the old comparison never matched. These two are the vanilla members of heritage_group_eastern.
+		if (religion.name == "protestant" || religion.heritage == "heritage_taoic" || religion.heritage == "heritage_dharmic")
 			literacy += 0.1;
 	}
 
@@ -1019,6 +1022,20 @@ void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, doub
 	processedData.techs.insert(productionTechs.begin(), productionTechs.end());
 	processedData.techs.insert(militaryTechs.begin(), militaryTechs.end());
 	processedData.techs.insert(societyTechs.begin(), societyTechs.end());
+
+	// Vic3 1.15 sericulture can't be researched. Vanilla hands it to silk producers, so we give it to those whose capital can grow silk.
+	if (isCapitalSilkProducer())
+		processedData.techs.emplace("sericulture");
+}
+
+bool V3::Country::isCapitalSilkProducer() const
+{
+	return std::ranges::any_of(subStates, [this](const auto& subState) {
+		if (subState->getHomeStateName() != processedData.capitalStateName || !subState->getHomeState())
+			return false;
+		return std::ranges::find(subState->getHomeState()->getArableResources(), "building_silk_plantation") !=
+				 subState->getHomeState()->getArableResources().end();
+	});
 }
 
 V3::Relation& V3::Country::getRelation(const std::string& target)
@@ -1081,6 +1098,19 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 
 		processedData.characters.emplace_back(character);
 	}
+	letElectedRulerLeadTheirIG();
+}
+
+void V3::Country::letElectedRulerLeadTheirIG()
+{
+	// Elective republics need the head of state to lead their interest group, or Vic3 swaps them out on day one.
+	// Vanilla presidents carry ig_leader = yes for the same reason.
+	if (!processedData.laws.contains("law_presidential_republic") && !processedData.laws.contains("law_parliamentary_republic"))
+		return;
+
+	for (auto& character: processedData.characters)
+		if (character.ruler && !character.interestGroup.empty())
+			character.igLeader = true;
 }
 
 int V3::Country::getPopCount() const
@@ -1207,4 +1237,32 @@ bool V3::Country::isCultureDiscriminated(const std::string& culture, const mappe
 	}
 
 	return true;
+}
+
+void V3::Country::determineSocialHierarchy(const mappers::CultureMapper& cultureMapper)
+{
+	// Vic3 1.15 social hierarchies come with their own law groups (caste hegemony, edo social system). Vanilla gives the caste system to
+	// India and the edo system to Japan. Their pop criteria say who they're really about: hindu South Asians, and Japanese and Ryukyuans.
+	// A country gets one when its state religion and a primary culture fit.
+	processedData.socialHierarchy.clear();
+	for (const auto& culture: processedData.cultures)
+	{
+		if (processedData.religion == "hindu" && cultureMapper.isCultureInHeritageGroup(culture, "heritage_group_south_asian"))
+		{
+			processedData.socialHierarchy = "british_indian_caste_system";
+			return;
+		}
+		if (culture == "japanese" || culture == "ryukyuan")
+		{
+			processedData.socialHierarchy = "edo_system";
+			return;
+		}
+	}
+}
+
+bool V3::Country::isCoastal() const
+{
+	return std::ranges::any_of(subStates, [](const auto& subState) {
+		return subState->isCoastal();
+	});
 }
