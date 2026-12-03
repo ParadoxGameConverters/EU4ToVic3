@@ -584,6 +584,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 	Log(LogLevel::Info) << "-> Transcribing diplomatic agreements.";
 
 	const std::set<std::string> subjects = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal"};
+	auto skippedSubjects = 0;
 
 	for (auto& agreement: eu4Agreements)
 	{
@@ -690,6 +691,14 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 				continue;
 		}
 
+		if (subjects.contains(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
+		{
+			// Vic3 1.15 subject types take no decentralized countries on either side, and breaks such pacts on day one.
+			// Relations keep their boost.
+			++skippedSubjects;
+			continue;
+		}
+
 		if (subjects.contains(newAgreement.type))
 		{
 			// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50.
@@ -710,7 +719,8 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			country2->second->setDeleteRulerFlag();
 		}
 	}
-	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements.";
+	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements, skipped " << skippedSubjects
+							  << " subject pacts with decentralized countries.";
 }
 
 void V3::PoliticalManager::createPowerBlocs()
@@ -999,6 +1009,11 @@ void V3::PoliticalManager::convertRivals()
 bool V3::PoliticalManager::canHoldRivalry(Country& country)
 {
 	return country.getProcessedData().type != "decentralized" && country.getOverlord().empty();
+}
+
+bool V3::PoliticalManager::canHoldSubjectPact(const Country& country)
+{
+	return country.getProcessedData().type != "decentralized";
 }
 
 void V3::PoliticalManager::convertTruces(const date& lastEU4Date)

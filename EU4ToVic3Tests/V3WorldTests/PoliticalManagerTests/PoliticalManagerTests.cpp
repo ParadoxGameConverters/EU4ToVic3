@@ -5,6 +5,7 @@
 #include "CountryMapper/CountryMapper.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
+#include "DiplomacyParser/EU4Agreement.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "LocalizationLoader/EU4LocalizationLoader.h"
 #include "PoliticalManager/Country/Country.h"
@@ -335,6 +336,40 @@ TEST(V3World_PoliticalManagerTests, SubjectsDoNotGetRivalries)
 	EXPECT_THAT(x00->getRivals(), testing::UnorderedElementsAre("GA9"));
 	EXPECT_EQ(-100, ga2->getRelation("GA9").getRelations());
 	EXPECT_EQ(-100, ga9->getRelation("GA2").getRelations());
+}
+
+TEST(V3World_PoliticalManagerTests, SubjectPactsSkipDecentralizedCountriesButKeepTheRelationsBoost)
+{
+	auto politicalManager = prepRivals("", "");
+	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+	const auto& ga2 = politicalManager.getCountries().at("GA2");
+	const auto& x00 = politicalManager.getCountries().at("X00");
+	const auto& ga9 = politicalManager.getCountries().at("GA9");
+
+	// In EU4, TA2 (GA2) holds TA3 (X00) and TA9 (GA9) as vassals, and X00 ends up decentralized in Vic3.
+	auto data = x00->getProcessedData();
+	data.type = "decentralized";
+	x00->setProcessedData(data);
+
+	EU4::EU4Agreement overX00;
+	overX00.setAgreementType("vassal");
+	overX00.setOriginTag("TA2");
+	overX00.setTargetTag("TA3");
+	EU4::EU4Agreement overGA9;
+	overGA9.setAgreementType("vassal");
+	overGA9.setOriginTag("TA2");
+	overGA9.setTargetTag("TA9");
+
+	politicalManager.convertDiplomacy({overX00, overGA9});
+
+	// Vic3 has no subject type for a decentralized country, so only GA9 stays a subject.
+	ASSERT_EQ(1, politicalManager.getAgreements().size());
+	EXPECT_EQ("GA9", politicalManager.getAgreements()[0].second);
+	EXPECT_EQ("GA2", ga9->getOverlord());
+	EXPECT_TRUE(x00->getOverlord().empty());
+	// The old ties still show in relations, both ways.
+	EXPECT_EQ(10, ga2->getRelation("X00").getRelations());
+	EXPECT_EQ(10, x00->getRelation("GA2").getRelations());
 }
 
 TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)

@@ -1103,6 +1103,19 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 
 		processedData.characters.emplace_back(character);
 	}
+	letElectedRulerLeadTheirIG();
+}
+
+void V3::Country::letElectedRulerLeadTheirIG()
+{
+	// Elective republics need the head of state to lead their interest group, or Vic3 swaps them out on day one.
+	// Vanilla presidents carry ig_leader = yes for the same reason.
+	if (!processedData.laws.contains("law_presidential_republic") && !processedData.laws.contains("law_parliamentary_republic"))
+		return;
+
+	for (auto& character: processedData.characters)
+		if (character.ruler && !character.interestGroup.empty())
+			character.igLeader = true;
 }
 
 int V3::Country::getPopCount() const

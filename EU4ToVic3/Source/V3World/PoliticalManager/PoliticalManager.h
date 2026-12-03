@@ -141,6 +141,7 @@ class PoliticalManager
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
 	[[nodiscard]] bool isEU4CountryConvertedAndLanded(const std::string& eu4Tag) const;
 	[[nodiscard]] static bool canHoldRivalry(Country& country);
+	[[nodiscard]] static bool canHoldSubjectPact(const Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);

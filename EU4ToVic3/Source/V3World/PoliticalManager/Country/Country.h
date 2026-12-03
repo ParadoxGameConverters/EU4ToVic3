@@ -226,6 +226,7 @@ class Country: commonItems::parser
 		 const EU4::ReligionLoader& religionLoader,
 		 const date& conversionDate);
 	void setDeleteRulerFlag() { deleteRuler = true; }
+	void letElectedRulerLeadTheirIG();
 
 	void setFlags(const std::map<FlagCrafter::FLAGTYPE, std::string>& flags) { processedData.flags = flags; }
 	void addFlag(const FlagCrafter::FLAGTYPE flagType, const std::string& flag) { processedData.flags.emplace(flagType, flag); }

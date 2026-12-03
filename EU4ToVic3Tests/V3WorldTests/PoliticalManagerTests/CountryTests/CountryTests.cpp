@@ -538,3 +538,42 @@ TEST(V3World_CountryTests, RelationsStayWithinVic3Bounds)
 	relation.setRelations(250);
 	EXPECT_EQ(100, relation.getRelations());
 }
+
+TEST(V3World_CountryTests, ElectedRulersLeadTheirInterestGroup)
+{
+	V3::Character president;
+	president.ruler = true;
+	president.interestGroup = "ig_landowners";
+	V3::Character general; // not the ruler, stays a plain member.
+	general.general = true;
+	general.interestGroup = "ig_armed_forces";
+	V3::Character independent; // a ruler with no IG has nothing to lead.
+	independent.ruler = true;
+
+	V3::Country republic;
+	V3::ProcessedData data;
+	data.laws = {"law_presidential_republic"};
+	data.characters = {president, general, independent};
+	republic.setProcessedData(data);
+	republic.letElectedRulerLeadTheirIG();
+
+	EXPECT_TRUE(republic.getProcessedData().characters[0].igLeader);
+	EXPECT_FALSE(republic.getProcessedData().characters[1].igLeader);
+	EXPECT_FALSE(republic.getProcessedData().characters[2].igLeader);
+}
+
+TEST(V3World_CountryTests, MonarchsDoNotLeadTheirInterestGroup)
+{
+	V3::Character king;
+	king.ruler = true;
+	king.interestGroup = "ig_landowners";
+
+	V3::Country monarchy;
+	V3::ProcessedData data;
+	data.laws = {"law_monarchy"};
+	data.characters = {king};
+	monarchy.setProcessedData(data);
+	monarchy.letElectedRulerLeadTheirIG();
+
+	EXPECT_FALSE(monarchy.getProcessedData().characters[0].igLeader);
+}
