@@ -23,7 +23,7 @@ void outCulture(std::ostream& output, const mappers::CultureDef& culture)
 			output << obsession << " ";
 		output << "}\n";
 	}
-    if (!culture.traditions.empty())
+	if (!culture.traditions.empty())
 	{
 		output << "\ttraditions = { ";
 		for (const auto& tradition: culture.traditions)
