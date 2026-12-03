@@ -51,3 +51,17 @@ TEST(V3World_CharacterTests, generalWithoutPipsGetsNoRank)
 	EXPECT_TRUE(general.general);
 	EXPECT_TRUE(general.commanderRank.empty());
 }
+
+TEST(V3World_CharacterTests, nameKeysHoldOnlyCharactersVic3Accepts)
+{
+	// A comma in a loc key breaks the whole line in Vic3 ("Invalid character ',' in key name").
+	EU4::Character eu4Leader;
+	eu4Leader.leaderName = "Jasymimbi, Minuan (the Elder)";
+
+	V3::Character leader;
+	leader.convertName(eu4Leader);
+
+	EXPECT_EQ("Jasymimbi__Minuan__the_Elder_", leader.firstName);
+	// The text players see keeps the original spelling.
+	EXPECT_EQ("Jasymimbi, Minuan (the Elder)", leader.localizations.at(leader.firstName));
+}

@@ -16,6 +16,7 @@
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+#include <ranges>
 
 namespace
 {
@@ -100,6 +101,26 @@ prepMappers()
 	politicalManager.importEU4Countries(countries);
 
 	return std::tuple{politicalManager, popManager, culMapper, relMapper, clayManager, cultureLoader, religionLoader};
+}
+
+// Three landed EU4 countries: TA2 -> GA2, TA3 -> X00, TA9 -> GA9 (TestFiles/configurables/country_mappings.txt).
+V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& ta3Data)
+{
+	auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	std::stringstream ta2Stream(ta2Data);
+	std::stringstream ta3Stream(ta3Data);
+	std::stringstream ta9Stream;
+	const std::map<std::string, std::shared_ptr<EU4::Country>> countries = {{"TA2", std::make_shared<EU4::Country>("TA2", ta2Stream)},
+		 {"TA3", std::make_shared<EU4::Country>("TA3", ta3Stream)},
+		 {"TA9", std::make_shared<EU4::Country>("TA9", ta9Stream)}};
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU4Countries(countries);
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+		country->addSubState(std::make_shared<V3::SubState>());
+	return politicalManager;
 }
 } // namespace
 
@@ -276,4 +297,72 @@ TEST(V3World_PoliticalManagerTests, MajorFormablesCanBeAltered)
 	const auto& gerFormable = politicalManager.getMajorFormables().at("GER");
 
 	EXPECT_THAT(gerFormable.getCultures(), testing::UnorderedElementsAre("north_german", "south_german", "weder_german", "some_german"));
+}
+
+TEST(V3World_PoliticalManagerTests, RivalriesSkipDecentralizedCountriesButKeepBadRelations)
+{
+	// TA2 (GA2 in Vic3) rivals TA3 (X00) and TA9 (GA9) in EU4.
+	auto politicalManager = prepRivals("rival = { country = TA3 } rival = { country = TA9 }", "");
+	const auto& ga2 = politicalManager.getCountries().at("GA2");
+	const auto& x00 = politicalManager.getCountries().at("X00");
+
+	// X00 ends up decentralized, and Vic3 breaks every rivalry with a decentralized country on day one.
+	auto data = x00->getProcessedData();
+	data.type = "decentralized";
+	x00->setProcessedData(data);
+
+	politicalManager.convertRivals();
+
+	EXPECT_THAT(ga2->getRivals(), testing::UnorderedElementsAre("GA9"));
+	// The grudge still shows in relations, both ways.
+	EXPECT_EQ(-100, ga2->getRelation("X00").getRelations());
+	EXPECT_EQ(-100, x00->getRelation("GA2").getRelations());
+}
+
+TEST(V3World_PoliticalManagerTests, SubjectsDoNotGetRivalries)
+{
+	auto politicalManager = prepRivals("rival = { country = TA9 }", "rival = { country = TA9 }");
+	const auto& ga2 = politicalManager.getCountries().at("GA2");
+	const auto& x00 = politicalManager.getCountries().at("X00");
+	const auto& ga9 = politicalManager.getCountries().at("GA9");
+
+	// GA2 is somebody's subject and can't run aggressive diplomacy, X00 is free.
+	ga2->setOverlord("XXX");
+
+	politicalManager.convertRivals();
+
+	EXPECT_TRUE(ga2->getRivals().empty());
+	EXPECT_THAT(x00->getRivals(), testing::UnorderedElementsAre("GA9"));
+	EXPECT_EQ(-100, ga2->getRelation("GA9").getRelations());
+	EXPECT_EQ(-100, ga9->getRelation("GA2").getRelations());
+}
+
+TEST(V3World_PoliticalManagerTests, LandReformLawsFollowVic3Geography)
+{
+	const V3::ClayManager clayManager; // no regions, so every capital counts as old world.
+
+	V3::Country oldWorld;
+	V3::ProcessedData data;
+	data.laws = {"law_homesteading"};
+	oldWorld.setProcessedData(data);
+	V3::PoliticalManager::fitLandReformToGeography(oldWorld, clayManager);
+	// The old world can't see Homesteading, its twin there is Peasant Proprietorship.
+	EXPECT_THAT(oldWorld.getProcessedData().laws, testing::UnorderedElementsAre("law_peasant_proprietorship"));
+
+	V3::Country colony;
+	data.type = "colonial";
+	data.laws = {"law_homesteading"};
+	colony.setProcessedData(data);
+	V3::PoliticalManager::fitLandReformToGeography(colony, clayManager);
+	// Colonies keep Homesteading wherever they are.
+	EXPECT_THAT(colony.getProcessedData().laws, testing::UnorderedElementsAre("law_homesteading"));
+
+	V3::Country austria;
+	austria.setTag("AUS");
+	data.type = "recognized";
+	data.laws = {"law_serfdom"};
+	austria.setProcessedData(data);
+	V3::PoliticalManager::fitLandReformToGeography(austria, clayManager);
+	// Austria has Manorialism instead of Serfdom.
+	EXPECT_THAT(austria.getProcessedData().laws, testing::UnorderedElementsAre("law_manorialism"));
 }

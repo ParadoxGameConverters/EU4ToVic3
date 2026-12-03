@@ -315,3 +315,34 @@ TEST(Mappers_LawMapperTests, RequiresLawOrNeedsOneOfItsLaws)
 	withPartner->setProcessedData(data);
 	EXPECT_EQ("law_needs_partner", mapper.grantLawFromGroup("lawgroup_x", *withPartner).value_or(""));
 }
+
+TEST(Mappers_LawMapperTests, ExistingLawsThatDisallowACandidateBlockItToo)
+{
+	// Public Schools disallow State Religion. State Religion's own definition doesn't say so, but Vic3 still won't let a
+	// country keep both, so once schools are in, State Religion is off the table.
+	mappers::LawMapper mapper;
+	std::stringstream rules;
+	rules << "lawgroup_church = { law_state_religion = { forms = { monarchy } } law_freedom_of_conscience = { forms = { } } }";
+	mapper.loadMappingRules(rules);
+
+	V3::Law publicSchools;
+	publicSchools.name = "law_public_schools";
+	publicSchools.group = "lawgroup_education";
+	publicSchools.blockingLaws = {"law_state_religion"};
+	V3::Law stateReligion;
+	stateReligion.name = "law_state_religion";
+	stateReligion.group = "lawgroup_church";
+	V3::Law freedom;
+	freedom.name = "law_freedom_of_conscience";
+	freedom.group = "lawgroup_church";
+	mapper.loadLawDefinitions({{"law_public_schools", publicSchools}, {"law_state_religion", stateReligion}, {"law_freedom_of_conscience", freedom}});
+
+	const auto eu4Country = std::make_shared<EU4::Country>(); // a monarchy by default, so State Religion is the match.
+	const auto country = std::make_shared<V3::Country>();
+	country->setSourceCountry(eu4Country);
+	V3::ProcessedData data;
+	data.laws.emplace("law_public_schools");
+	country->setProcessedData(data);
+
+	EXPECT_EQ("law_freedom_of_conscience", mapper.grantLawFromGroup("lawgroup_church", *country).value_or(""));
+}

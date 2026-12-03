@@ -11,11 +11,15 @@ namespace
 std::string normalizeString(const std::string& input)
 {
 	auto toReturn = commonItems::normalizeUTF8Path(input);
-	std::ranges::replace(toReturn, ' ', '_');
-	std::ranges::replace(toReturn, '\'', '_');
-	std::ranges::replace(toReturn, '`', '_');
-	std::ranges::replace(toReturn, '(', '_');
-	std::ranges::replace(toReturn, ')', '_');
+	// Vic3 loc keys take letters, digits, '_', '.' and '-'. Any other ASCII (spaces, quotes, brackets, commas as in
+	// "Jasymimbi, Minuan") breaks the whole line, so it becomes '_'. Non-ASCII bytes stay as they are.
+	std::ranges::replace_if(
+		 toReturn,
+		 [](const char c) {
+			 const auto u = static_cast<unsigned char>(c);
+			 return u < 0x80 && !std::isalnum(u) && c != '_' && c != '.' && c != '-';
+		 },
+		 '_');
 	return toReturn;
 }
 } // namespace

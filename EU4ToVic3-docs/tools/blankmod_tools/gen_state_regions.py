@@ -9,6 +9,10 @@ Vic3 patch by re-running this script.
 Why: Vic3 marks large parts of the Arctic, Sahara, Australian outback, Amazon, Siberia etc. impassable,
 but the source game has colonisable/ownable land there and the converter maps it. An impassable
 province cannot hold pops or be owned sensibly, so these states are opened up.
+Exception: a state with no vanilla port keeps the impassable provinces that touch the sea. Opening those
+makes Vic3 treat the state as coastal, and it then logs "coastal but is missing a port hub" and "should
+always have an exit region" (the Arctic coast of Yukon, Northwest Territories, Ob, Upper Yeniseysk,
+Yakutsk and Kolyma).
 The list is the one EU4ToVic3 used for Vic3 1.13 (its blankMod diffed against vanilla), re-keyed for
 1.15.3: STATE_CHUKOTKA was merged into STATE_KAMCHATKA, so KAMCHATKA covers both.
 
@@ -18,7 +22,8 @@ import os
 import re
 import sys
 
-from pdx import V3, BLANKMOD, read_text, load_state_regions
+import pdx
+from pdx import V3, BLANKMOD, read_text, load_state_regions, sea_states, get
 
 OPEN_IMPASSABLES = [
     # Scandinavia / North Atlantic
@@ -66,8 +71,31 @@ def game_version():
     return "unknown"
 
 
-def blank_impassable(text, state):
-    """Return text with STATE's impassable list emptied; raises if the state block is not found."""
+def load_adjacencies():
+    """{province: set(neighbours)} from the converter's configurables/province_adjacencies.txt."""
+    adj = {}
+    path = os.path.join(pdx.REPO, "configurables", "province_adjacencies.txt")
+    for line in read_text(path).splitlines():
+        m = re.match(r"\s*(x[0-9A-Fa-f]{6})\s*=\s*\{([^}]*)\}", line)
+        if m:
+            adj[norm_prov(m.group(1))] = {norm_prov(p) for p in m.group(2).split()}
+    return adj
+
+
+def norm_prov(p):
+    return pdx.norm_prov(p)
+
+
+def coastal_impassables(state, sea_provinces, adj):
+    """Impassable provinces of a portless STATE that touch the sea. These stay impassable."""
+    if get(state["items"], "port") is not None:
+        return []
+    return [p for p in state["impassable"] if adj.get(p, set()) & sea_provinces]
+
+
+def blank_impassable(text, state, keep=()):
+    """Return text with STATE's impassable list reduced to KEEP (empty by default).
+    Raises if the state block is not found."""
     m = re.search(r"(?m)^\s*" + re.escape(state) + r"\s*=\s*\{", text)
     if not m:
         raise KeyError(state)
@@ -86,7 +114,8 @@ def blank_impassable(text, state):
             continue
         i += 1
     block = text[m.start():i + 1]
-    new_block, n = re.subn(r"impassable\s*=\s*\{[^}]*\}", "impassable = { }", block)
+    kept = "".join(f' "{p}"' for p in keep)
+    new_block, n = re.subn(r"impassable\s*=\s*\{[^}]*\}", "impassable = {" + kept + " }", block)
     return text[:m.start()] + new_block + text[i + 1:], n
 
 
@@ -105,18 +134,23 @@ def main():
         for fn in os.listdir(OUT_DIR):
             if fn.endswith(".txt"):
                 os.remove(os.path.join(OUT_DIR, fn))
+    seas = sea_states(V3)
+    sea_provinces = {p for k, v in states.items() if k in seas for p in v["provinces"]}
+    adj = load_adjacencies()
     ver = game_version()
     total = 0
     for fn, sts in sorted(by_file.items()):
         raw = open(os.path.join(VAN_DIR, fn), encoding="utf-8-sig", newline="").read()
         text = raw
         for s in sts:
-            text, n = blank_impassable(text, s)
+            keep = coastal_impassables(states[s], sea_provinces, adj)
+            text, n = blank_impassable(text, s, keep)
             had = len(states[s]["impassable"])
             if n == 0 and had:
                 print(f"WARNING: {s} has {had} impassables but no impassable block was found")
-            total += had
-            print(f"  {fn}: {s} opens {had} impassable provinces")
+            total += had - len(keep)
+            kept = f", keeps {len(keep)} on its portless coast" if keep else ""
+            print(f"  {fn}: {s} opens {had - len(keep)} impassable provinces{kept}")
         if not check:
             with open(os.path.join(OUT_DIR, fn), "w", encoding="utf-8-sig", newline="") as f:
                 f.write(HEADER.format(ver=ver, states=" ".join(sts)))

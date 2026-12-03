@@ -22,6 +22,20 @@
 
 namespace
 {
+// Vic3 common/geographic_regions: geographic_region_new_world. Homesteading is only visible there (and to colonies);
+// the old world gets the same law as Peasant Proprietorship.
+const std::set<std::string> newWorldRegions = {"region_oceania",
+	 "region_canada",
+	 "region_atlantic_coast",
+	 "region_pacific_coast",
+	 "region_great_plains",
+	 "region_central_america",
+	 "region_brazil",
+	 "region_la_plata",
+	 "region_andes",
+	 "region_gran_colombia",
+	 "region_southern_africa"};
+
 std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
 {
 	std::vector<std::string> sorted;
@@ -395,7 +409,34 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper)
+void V3::PoliticalManager::fitLandReformToGeography(Country& country, const ClayManager& clayManager)
+{
+	// Vic3 hides some land reform laws by geography and keeps a twin law for the rest of the world. A hidden law can't be kept,
+	// so the game swaps it at start and logs an error. We swap it here instead.
+	const auto& data = country.getProcessedData();
+
+	if (data.laws.contains("law_homesteading") || data.laws.contains("law_peasant_proprietorship"))
+	{
+		const auto region = clayManager.getParentRegionName(data.capitalStateName);
+		const bool newWorld = data.type == "colonial" || (region && newWorldRegions.contains(*region));
+		const auto* hidden = newWorld ? "law_peasant_proprietorship" : "law_homesteading";
+		const auto* twin = newWorld ? "law_homesteading" : "law_peasant_proprietorship";
+		if (data.laws.contains(hidden))
+		{
+			country.removeLaw(std::string(hidden));
+			country.addLaw(std::string(twin));
+		}
+	}
+
+	// Austria and the Danubian principalities have Manorialism instead of Serfdom.
+	if (data.laws.contains("law_serfdom") && (country.getTag() == "AUS" || data.cultures.contains("romanian")))
+	{
+		country.removeLaw(std::string("law_serfdom"));
+		country.addLaw(std::string("law_manorialism"));
+	}
+}
+
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
 	auto counter = 0;
@@ -426,6 +467,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 			grantLawFromGroup("lawgroup_edo_social_system", country);
 		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
 		grantLawFromGroup("lawgroup_land_reform", country);
+		fitLandReformToGeography(*country, clayManager);
 		grantLawFromGroup("lawgroup_colonization", country);
 		grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_economic_system", country);
@@ -923,13 +965,20 @@ void V3::PoliticalManager::convertRivals()
 			r2.increaseRelations(-100);
 
 			// only create an actual rivalry if it's a same-westernization country, or it'll autobreak at game start.
-			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized)
+			// Vic3 1.15 also breaks rivalries at once when either side is decentralized or a subject (subjects can't run aggressive diplomacy).
+			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized && canHoldRivalry(*country) &&
+				 canHoldRivalry(*rivalCountry))
 				newRivals.emplace(*rivalTag);
 			++counter;
 		}
 		country->setRivals(newRivals); // rivals are one-way, but relations suck both ways.
 	}
 	Log(LogLevel::Info) << "<> Transcribed " << counter << " rivalries.";
+}
+
+bool V3::PoliticalManager::canHoldRivalry(Country& country)
+{
+	return country.getProcessedData().type != "decentralized" && country.getOverlord().empty();
 }
 
 void V3::PoliticalManager::convertTruces(const date& lastEU4Date)

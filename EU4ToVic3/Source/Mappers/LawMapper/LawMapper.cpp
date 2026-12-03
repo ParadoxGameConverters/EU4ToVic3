@@ -123,9 +123,15 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 {
 	const auto& law = laws.at(lawName);
 
+	// Blocking works both ways in Vic3: Public Schools disallow State Religion, so a country with Public Schools can't
+	// take State Religion either, even though State Religion's own definition doesn't mention schools.
 	for (const auto& existingLaw: existingLaws)
+	{
 		if (law.blockingLaws.contains(existingLaw))
 			return true;
+		if (laws.contains(existingLaw) && laws.at(existingLaw).blockingLaws.contains(lawName))
+			return true;
+	}
 
 	// unlocking_laws from our own group are about enacting a law in-game (legacy slavery only comes after the slave trade). At game start
 	// we set laws, we don't enact them, and a group holds one law only, so those can never be met and don't count. We never

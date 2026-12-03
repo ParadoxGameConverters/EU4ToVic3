@@ -164,7 +164,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	Log(LogLevel::Progress) << "57 %";
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
-	politicalManager.setupLaws(cultureMapper);
+	politicalManager.setupLaws(cultureMapper, clayManager);
 	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements());
 	if (configuration.configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
 	{

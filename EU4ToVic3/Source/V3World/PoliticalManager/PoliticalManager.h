@@ -98,7 +98,8 @@ class PoliticalManager
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
 	void setupTech();
-	void setupLaws(const mappers::CultureMapper& cultureMapper);
+	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
+	static void fitLandReformToGeography(Country& country, const ClayManager& clayManager);
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& agreements);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
@@ -139,6 +140,7 @@ class PoliticalManager
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
 	[[nodiscard]] bool isEU4CountryConvertedAndLanded(const std::string& eu4Tag) const;
+	[[nodiscard]] static bool canHoldRivalry(Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);

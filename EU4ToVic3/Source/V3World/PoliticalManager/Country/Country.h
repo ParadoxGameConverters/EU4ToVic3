@@ -202,6 +202,7 @@ class Country: commonItems::parser
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
+	void removeLaw(const auto& lawName) { processedData.laws.erase(lawName); }
 	bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); };
 	bool humanPlayed() const;
 	void addInstitution(const auto& institutionName, const int level = 1) { processedData.institutions.emplace(institutionName, level); }

@@ -5,7 +5,8 @@ Every output starts with a GENERATED header; never edit those files by hand, edi
 Reuses blankmod_tools/ (vendored from EU5ToVic3-docs) (pdx parser, gen_state_regions, gen_vanilla_derived).
 
 What it writes (all paths under blankMod/output):
- 1. map_data/state_regions/*         vanilla, impassable lists emptied in the states EU4ToVic3 always opened.
+ 1. map_data/state_regions/*         vanilla, impassable lists emptied in the states EU4ToVic3 always opened,
+                                    except sea-touching impassables of portless states.
  2. common/country_definitions/99_dynamic.txt      verbatim vanilla (country_definitions is in replace_paths).
  3. common/history/global/00_global.txt, common/history/ai/*.txt (incl. 1.15 00_behavior_variables.txt)
     vanilla minus tag-specific 1836 statements.
@@ -13,7 +14,10 @@ What it writes (all paths under blankMod/output):
  5. common/history/political_movements/00_movements.txt   vanilla with every tag-specific condition/branch removed.
  6. common/cultures/00_cultures.txt   vanilla cultures with EU4ToVic3's own name lists (dyn_/royal_/xx_ name keys) laid
     over them. common/cultures is in replace_paths, so this file is the full vanilla culture set. The name lists are
-    read from eu4_culture_names.txt (extracted once from the 1.13 blankMod copy by --extract-names).
+    read from eu4_culture_names.txt (extracted once from the 1.13 blankMod copy by --extract-names). Names with no
+    loc key in vanilla or the blankMod are dropped.
+ 6b. common/history/global/zz_converter_history_stubs.txt   a never-run branch that sets the variables and fires the
+    events vanilla 1836 history does, so Vic3 doesn't log them as never set / orphaned.
  7. common/objectives/zz_converter_objectives.txt   TRY_REPLACE of vanilla objectives with recommended_tags emptied.
  8. common/coat_of_arms/template_lists/coa_templates.txt   vanilla with `religion = {` guarded (`?=`) and the
     russian_warlord list removed (its templates reference Russian 1836 content).
@@ -235,9 +239,45 @@ def extract_names(old_copy):
     print(f"extracted name lists for {n} cultures into {NAMES_FILE}")
 
 
+def english_loc_keys(*roots):
+    """Every loc key in localization/english (subfolders included) under the given roots."""
+    keys = set()
+    key = re.compile(r"^\s*([^\s#:\"]+):\d*\s")
+    for root in roots:
+        for d, _, files in os.walk(os.path.join(root, "localization", "english")):
+            for fn in files:
+                if fn.endswith(".yml"):
+                    for line in pdx.read_text(os.path.join(d, fn)).splitlines():
+                        m = key.match(line)
+                        if m:
+                            keys.add(m.group(1))
+    return keys
+
+
+def drop_unlocalized(names, loc_keys):
+    """Drop name list entries with no loc key. 1.15 renamed or removed some 1.13 names (Chubynsky is now Chubynskyi),
+    and Vic3 logs "Missing localization key for name" for each one left."""
+    dropped = []
+    out = {}
+    for culture, fields in names.items():
+        kept = []
+        for k, op, v in fields:
+            if NAME_FIELDS.match(k or "") and isinstance(v, list):
+                bad = [x for x in v if isinstance(x, tuple) and x[0] is None and x[2] not in loc_keys]
+                dropped += [f"{culture}.{k}: {x[2]}" for x in bad]
+                if bad:
+                    v = [x for x in v if not (isinstance(x, tuple) and x[0] is None and x[2] not in loc_keys)]
+            kept.append((k, op, v))
+        out[culture] = kept
+    return out, dropped
+
+
 def gen_cultures(blankmod, ver):
     rel = "common/cultures/00_cultures.txt"
     names = {k: v for k, op, v in parse_file(NAMES_FILE)}
+    names, dropped = drop_unlocalized(names, english_loc_keys(pdx.V3, blankmod))
+    if dropped:
+        print(f"{rel}: dropped {len(dropped)} names with no loc key: " + ", ".join(dropped))
     van = parse_file(os.path.join(pdx.V3, rel))
     out = []
     used = 0
@@ -255,6 +295,36 @@ def gen_cultures(blankmod, ver):
           "# common/cultures is in replace_paths: every vanilla culture, with EU4ToVic3's name lists (eu4_culture_names.txt) laid over.\n" +
           ser(out, 0))
     print(f"{rel}: {len(out)} cultures, {used} with converter name lists")
+
+
+# ---------------------------------------------------------------- history stubs
+def gen_history_stubs(blankmod, ver):
+    """Vanilla 1836 history sets variables and fires events that vanilla events and journal entries then use. Our history
+    replaces it, so Vic3 logs "Variable 'x' is used but is never set" and "Event x is orphaned" for each. Mention every
+    such variable and event once, in a branch that never runs, so the script checker sees them set and fired."""
+    variables, globals_, events = set(), set(), set()
+    var = re.compile(r"\bset_variable\s*=\s*(?:\{\s*name\s*=\s*)?([A-Za-z_][\w]*)")
+    gvar = re.compile(r"\bset_global_variable\s*=\s*(?:\{\s*name\s*=\s*)?([A-Za-z_][\w]*)")
+    evt = re.compile(r"\btrigger_event\s*=\s*(?:\{[^}]*?\bid\s*=\s*)?([A-Za-z_][\w]*\.\d+)")
+    for d, _, files in os.walk(os.path.join(pdx.V3, "common", "history")):
+        for fn in files:
+            if fn.endswith(".txt"):
+                text = pdx.read_text(os.path.join(d, fn))
+                text = re.sub(r"#[^\n]*", "", text)
+                variables.update(var.findall(text))
+                globals_.update(gvar.findall(text))
+                events.update(evt.findall(text))
+    lines = [HDR.format(ver=ver),
+             "# Never runs (always = no). Vanilla 1836 history sets these variables and fires these events; ours doesn't,\n",
+             "# and without a mention here Vic3 logs them as never set / orphaned. See gen_history_stubs().\n",
+             "GLOBAL = {\n\tif = {\n\t\tlimit = { always = no }\n"]
+    lines += [f"\t\tset_global_variable = {v}\n" for v in sorted(globals_)]
+    lines += ["\t\tevery_country = {\n"]
+    lines += [f"\t\t\tset_variable = {v}\n" for v in sorted(variables)]
+    lines += [f"\t\t\ttrigger_event = {{ id = {e} }}\n" for e in sorted(events)]
+    lines += ["\t\t}\n\t}\n}\n"]
+    write(blankmod, os.path.join("common", "history", "global", "zz_converter_history_stubs.txt"), "".join(lines))
+    print(f"zz_converter_history_stubs.txt: {len(variables)} variables, {len(globals_)} global variables, {len(events)} events")
 
 
 # ---------------------------------------------------------------- coat of arms templates
@@ -287,7 +357,7 @@ def main():
     pdx.BLANKMOD = bm
     import gen_state_regions as gsr
     gsr.OUT_DIR = os.path.join(bm, "map_data", "state_regions")
-    gsr.HEADER = HDR.replace("{ver}", "{ver}") + "# Only change vs vanilla: impassable lists emptied in: {states}\n"
+    gsr.HEADER = HDR.replace("{ver}", "{ver}") + "# Only change vs vanilla: impassable lists emptied (portless coasts kept) in: {states}\n"
     sys.argv = [sys.argv[0]]
     gsr.main()
 
@@ -305,6 +375,7 @@ def main():
     gen_movements(bm, ver)
     gen_cultures(bm, ver)
     gen_coa_templates(bm, ver)
+    gen_history_stubs(bm, ver)
 
     for rel in OBSOLETE:
         p = os.path.join(bm, rel)
