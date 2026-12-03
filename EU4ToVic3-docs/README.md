@@ -12,7 +12,9 @@ required third-party packages. With numpy and Pillow installed, `gen_state_regio
   deletes obsolete copies. The docstring has the full list. At the end it runs `tools/gen_third_odyssey.py`.
 - `tools/gen_third_odyssey.py` writes `configurables/third_odyssey/map_data/state_regions/05_north_america.txt` from the
   blankMod copy plus the Third Odyssey state split (Elysia takes the Chesapeake). It stops when vanilla moved any of
-  the provinces or hubs involved, so the split gets a human look.
+  the provinces or hubs involved, so the split gets a human look. From the installed Vic3 it also writes the city and
+  farm locator files (moved hubs put on their new province, needs Pillow) and `00_dynamic_state_names.txt` with the
+  hook for the TO dynamic state names. `--no-game` skips those two.
 - `tools/blankmod_tools/` holds the shared helpers, vendored from EU5ToVic3-docs:
   - `pdx.py`: parser and paths
   - `gen_state_regions.py`, `gen_vanilla_derived.py`: generators that `gen_eu4_blankmod.py` uses

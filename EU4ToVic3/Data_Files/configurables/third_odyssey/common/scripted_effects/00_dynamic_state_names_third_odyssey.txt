@@ -1,30 +1,6 @@
 ﻿## Regions
-converter_evaluate_and_assign_state_hub_dynamic_names = {
-	if = {
-		limit = {
-			has_game_rule = no_dynamic_naming
-		}
-		reset_state_name = yes
-		reset_hub_names = yes
-	}
-	else_if = {
-		limit = {
-			owner = {
-				any_primary_culture = {
-					OR = {
-						TO_elysian_cultures = yes
-						TO_norse_cultures = yes
-					}
-				}
-			}
-		}
-		TO_assign_state_hub_dynamic_names = yes
-	}
-	else = {
-		evaluate_and_assign_state_hub_dynamic_names = yes
-	}
-}
-
+# TO_assign_state_hub_dynamic_names is called from vanilla evaluate_and_assign_state_hub_dynamic_names, which
+# gen_third_odyssey.py extends in common/scripted_effects/00_dynamic_state_names.txt.
 TO_assign_state_hub_dynamic_names = {
 	if = { # Canada Region
 		limit = { region = sr:region_canada }

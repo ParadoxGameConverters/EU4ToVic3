@@ -68,13 +68,20 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 		{
 			throw std::runtime_error("Error copying TO locs! Is the output/ folder writable?");
 		}
-		// if (!commonItems::CopyFolder("configurables/third_odyssey/gfx", "output/" + outputName + "/gfx"))
-		//	throw std::runtime_error("Error copying TO gfx! Is the output/ folder writable?");
-	}
-	else
-	{
-		// If not TO, let's not confuse things.
-		std::filesystem::remove("output" / outputName / "common/scripted_effects/00_dynamic_state_names_third_odyssey.txt");
+		try
+		{
+			// Locators for the hubs the TO split moves, and the TO dynamic state names hooked into vanilla's naming effect.
+			std::filesystem::copy("configurables/third_odyssey/gfx",
+				 "output" / outputName / "gfx",
+				 std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
+			std::filesystem::copy("configurables/third_odyssey/common",
+				 "output" / outputName / "common",
+				 std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
+		}
+		catch (...)
+		{
+			throw std::runtime_error("Error copying TO gfx and scripts! Is the output/ folder writable?");
+		}
 	}
 
 	Log(LogLevel::Progress) << "83 %";

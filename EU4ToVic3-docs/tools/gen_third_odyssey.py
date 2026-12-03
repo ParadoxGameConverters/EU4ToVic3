@@ -14,6 +14,17 @@ The rice farms TO added to Georgia and the Carolinas are vanilla since 1.8 and a
 
 The script stops with an error if vanilla moved any of these provinces or hubs, because the split then needs a human
 look. It also stops if a hub ends up outside its state.
+
+With the Vic3 game installed (pdx.V3, set VIC3_GAME if it isn't the Steam default) it also writes, under
+configurables/third_odyssey:
+ - gfx/map/map_object_data/generated_map_object_locators_{city,farm}.txt: vanilla, with the city and farm locators of
+   the states whose hub moved (MOVED_HUBS) put on the new hub province (its centroid in provinces.png). Without this
+   Virginia's and Maryland's city and farm would be drawn inside Elysia. Needs Pillow.
+ - common/scripted_effects/00_dynamic_state_names.txt: vanilla, with one branch added to
+   evaluate_and_assign_state_hub_dynamic_names: states of Elysian or Norse owners get the TO names
+   (TO_assign_state_hub_dynamic_names in 00_dynamic_state_names_third_odyssey.txt). Vanilla calls this effect from its
+   on_actions, so the hook needs no on_action copy. Vic3 can't patch a scripted effect, so the file is copied whole.
+Run with --no-game to skip these two (the state regions only need the blankMod copy).
 """
 import argparse
 import os
@@ -66,6 +77,31 @@ TO_EDITS = {
 }
 
 HUBS = ("city", "port", "farm", "mine", "wood")
+
+# state id: {locator type: new hub province} for the hubs TO_EDITS moves. Ids are the state ids in 05_north_america.
+MOVED_HUBS = {
+    268: {"city": "x7C5B12", "farm": "xF47C46"},  # STATE_VIRGINIA
+    296: {"city": "x708080", "farm": "x708080"},  # STATE_MARYLAND
+}
+# When city and farm share a province, the farm is drawn this many pixels east of the centroid so they don't overlap.
+SAME_PROVINCE_OFFSET = 4.0
+LOCATORS = os.path.join("gfx", "map", "map_object_data", "generated_map_object_locators_{}.txt")
+DYNAMIC_NAMES = os.path.join("common", "scripted_effects", "00_dynamic_state_names.txt")
+TO_DIR = os.path.join(DATA, "configurables", "third_odyssey")
+TO_NAMES_BRANCH = """\telse_if = {
+\t\tlimit = {
+\t\t\towner ?= {
+\t\t\t\tany_primary_culture = {
+\t\t\t\t\tOR = {
+\t\t\t\t\t\tTO_elysian_cultures = yes
+\t\t\t\t\t\tTO_norse_cultures = yes
+\t\t\t\t\t}
+\t\t\t\t}
+\t\t\t}
+\t\t}
+\t\tTO_assign_state_hub_dynamic_names = yes
+\t}
+"""
 
 
 def block_span(text, key, start=0, end=None):
@@ -190,10 +226,89 @@ def generate(blankmod):
     return HDR + text
 
 
+def centroid(img, colour, near):
+    """(x, height - y) centroid of province COLOUR (x123ABC) in the provinces.png IMG, searched in a 400 px box around
+    NEAR (a vanilla locator of the same state), since the whole map is too slow to scan without numpy."""
+    rgb = (int(colour[1:3], 16), int(colour[3:5], 16), int(colour[5:7], 16))
+    w, h = img.size
+    cx, cy = int(near[0]), int(h - near[1])
+    box = (max(cx - 200, 0), max(cy - 200, 0), min(cx + 200, w), min(cy + 200, h))
+    crop = img.crop(box)
+    cw = crop.size[0]
+    sx = sy = n = 0
+    pixels = crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata()
+    for i, px in enumerate(pixels):
+        if px == rgb:
+            sx += i % cw
+            sy += i // cw
+            n += 1
+    if not n:
+        raise SystemExit(f"province {colour} not found near {near}; recheck MOVED_HUBS")
+    return box[0] + sx / n + 0.5, h - (box[1] + sy / n + 0.5)
+
+
+def locator_instances(text):
+    """{id: (start, end, x, y, z)} of the position line of every instance in a locator file."""
+    res = {}
+    for m in re.finditer(r"id\s*=\s*(\d+)\s*position\s*=\s*\{\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\}", text):
+        res[int(m.group(1))] = (m.start(2), m.end(4), float(m.group(2)), float(m.group(3)), float(m.group(4)))
+    return res
+
+
+def gen_locators(v3):
+    from PIL import Image  # noqa: PLC0415 - only needed here
+    Image.MAX_IMAGE_PIXELS = None
+    img = Image.open(os.path.join(v3, "map_data", "provinces.png")).convert("RGB")
+    for kind in ("city", "farm"):
+        rel = LOCATORS.format(kind)
+        raw = open(os.path.join(v3, rel), encoding="utf-8-sig").read()
+        text = raw
+        # replace from the back so earlier offsets stay valid
+        inst = locator_instances(raw)
+        edits = []
+        for state_id, hubs in MOVED_HUBS.items():
+            if state_id not in inst:
+                raise SystemExit(f"{rel}: no locator for state {state_id}")
+            s, e, x, y, z = inst[state_id]
+            nx, nz = centroid(img, hubs[kind], (x, z))
+            if kind == "farm" and hubs["farm"] == hubs["city"]:
+                nx += SAME_PROVINCE_OFFSET
+            edits.append((s, e, f"{nx:.6f} {y:.6f} {nz:.6f}"))
+            print(f"  {kind} locator of state {state_id}: {x:.1f}/{z:.1f} -> {nx:.1f}/{nz:.1f} ({hubs[kind]})")
+        for s, e, new in sorted(edits, reverse=True):
+            text = text[:s] + new + text[e:]
+        write(rel, text)
+
+
+def gen_dynamic_names(v3):
+    text = open(os.path.join(v3, DYNAMIC_NAMES), encoding="utf-8-sig").read()
+    span = block_span(text, "evaluate_and_assign_state_hub_dynamic_names")
+    if not span:
+        raise SystemExit("vanilla evaluate_and_assign_state_hub_dynamic_names not found; recheck the TO names hook")
+    s, o, e = span
+    body = text[o:e + 1]
+    m = re.search(r"(?m)^[ \t]*else\s*=\s*\{", body)
+    if not m or "TO_assign_state_hub_dynamic_names" in body:
+        raise SystemExit("vanilla evaluate_and_assign_state_hub_dynamic_names has no else branch; recheck the TO names hook")
+    body = body[:m.start()] + TO_NAMES_BRANCH + body[m.start():]
+    write(DYNAMIC_NAMES, "# GENERATED by EU4ToVic3-docs/tools/gen_third_odyssey.py from vanilla - do not edit by hand.\n"
+          "# Vanilla plus the Third Odyssey branch in evaluate_and_assign_state_hub_dynamic_names.\n"
+          + text[:o] + body + text[e + 1:])
+
+
+def write(rel, text):
+    out = os.path.join(TO_DIR, rel)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8-sig", newline="") as f:
+        f.write(text)
+    print("wrote", os.path.relpath(out, DATA))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--blankmod", default=DEFAULT_BLANKMOD)
     ap.add_argument("--check", action="store_true", help="only verify, write nothing")
+    ap.add_argument("--no-game", action="store_true", help="skip the outputs that need the Vic3 install")
     args = ap.parse_args(argv)
     text = generate(args.blankmod)
     if args.check:
@@ -203,6 +318,12 @@ def main(argv=None):
     with open(OUT, "w", encoding="utf-8-sig", newline="") as f:
         f.write(text)
     print("wrote", os.path.relpath(OUT, DATA))
+    if args.no_game:
+        return
+    sys.path.insert(0, os.path.join(HERE, "blankmod_tools"))
+    import pdx  # noqa: PLC0415
+    gen_locators(pdx.V3)
+    gen_dynamic_names(pdx.V3)
 
 
 if __name__ == "__main__":
