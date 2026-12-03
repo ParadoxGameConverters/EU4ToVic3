@@ -301,11 +301,6 @@ void V3::Country::registerVanillaTypeKeys()
 	registerKeyword("country_type", [this](std::istream& theStream) {
 		vanillaData->vanillaType = commonItems::getString(theStream);
 	});
-	// ignoreItem knows rgb{} and hsv{}, but not hsv360{}, and vanilla 1.15 uses all three. A swallowed hsv360 takes the rest of the
-	// file down with it, so colors go through the color factory even though we throw them away.
-	registerRegex("color|primary_unit_color|secondary_unit_color|tertiary_unit_color", [](const std::string& unused, std::istream& theStream) {
-		[[maybe_unused]] const auto discarded = laFabricaDeColor.getColor(theStream);
-	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

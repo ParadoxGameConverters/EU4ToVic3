@@ -37,8 +37,7 @@ TEST(V3World_CountryDefinitionLoaderTests, nonTXTfilesAreIgnored)
 
 TEST(V3World_CountryDefinitionLoaderTests, vanillaCountryTypeSurvivesHsv360Colors)
 {
-	// Vic3 1.15 writes some colors as hsv360 { }. ignoreItem does not know hsv360 and used to eat the rest of the definition,
-	// so the country type stored on reload went missing for every country after the first hsv360 color.
+	// Vic3 1.15 writes some colors as hsv360 { }. The country type stored on reload must still be read after them.
 	V3::Country country;
 	std::stringstream definition;
 	definition << "color = { 1 2 3 }\n";
