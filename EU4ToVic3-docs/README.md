@@ -9,7 +9,10 @@ required third-party packages. With numpy and Pillow installed, `gen_state_regio
 - `tools/gen_eu4_blankmod.py` regenerates the blankMod files that must be derived from vanilla. These are the state
   regions, `99_dynamic`, history global/ai/cultures/political movements, `common/cultures/00_cultures.txt` (vanilla
   plus the converter's name lists from `eu4_culture_names.txt`), the objectives patch and the CoA templates. It also
-  deletes obsolete copies. The docstring has the full list.
+  deletes obsolete copies. The docstring has the full list. At the end it runs `tools/gen_third_odyssey.py`.
+- `tools/gen_third_odyssey.py` writes `configurables/third_odyssey/map_data/state_regions/05_north_america.txt` from the
+  blankMod copy plus the Third Odyssey state split (Elysia takes the Chesapeake). It stops when vanilla moved any of
+  the provinces or hubs involved, so the split gets a human look.
 - `tools/blankmod_tools/` holds the shared helpers, vendored from EU5ToVic3-docs:
   - `pdx.py`: parser and paths
   - `gen_state_regions.py`, `gen_vanilla_derived.py`: generators that `gen_eu4_blankmod.py` uses

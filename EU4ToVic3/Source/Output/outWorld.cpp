@@ -50,10 +50,16 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	if (configuration.configBlock.thirdOdyssey)
 	{
-		// Disabling TO custom mapmodding until vic3 map is stable.
-		// if (!commonItems::TryCopyFile("configurables/third_odyssey/map_data/state_regions/05_north_america.txt",
-		//		  "output/" + outputName + "/map_data/state_regions/05_north_america.txt"))
-		//	throw std::runtime_error("Error copying TO map_data! Is the output/ folder writable?");
+		try
+		{
+			std::filesystem::copy("configurables/third_odyssey/map_data/state_regions/05_north_america.txt",
+				 "output" / outputName / "map_data/state_regions/05_north_america.txt",
+				 std::filesystem::copy_options::overwrite_existing);
+		}
+		catch (...)
+		{
+			throw std::runtime_error("Error copying TO map_data! Is the output/ folder writable?");
+		}
 		try
 		{
 			std::filesystem::copy("configurables/third_odyssey/localization", "output" / outputName / "localization", std::filesystem::copy_options::recursive);
