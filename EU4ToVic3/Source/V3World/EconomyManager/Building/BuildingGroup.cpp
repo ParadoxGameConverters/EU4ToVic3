@@ -39,5 +39,8 @@ void V3::BuildingGroup::registerKeys()
 	registerKeyword("infrastructure_usage_per_level", [this](std::istream& theStream) {
 		infrastructureCost = commonItems::getDouble(theStream);
 	});
+	registerKeyword("is_government_funded", [this](std::istream& theStream) {
+		governmentFunded = (commonItems::getString(theStream) == "yes");
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

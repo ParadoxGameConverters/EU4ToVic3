@@ -145,3 +145,29 @@ TEST(V3World_EconomyManagerTests, GlobalCPScalesByPopulation)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world is 84% Centralized by population. Adjusting global CP values by: -14%)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 1245324 CP to spend on industry.)"));
 }
+
+TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
+{
+	auto politicalManager = prepWorld();
+
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(politicalManager.getCountries());
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+
+	DatingData dateData;
+	dateData.lastEU4Date = date("1650.1.1");
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	econManager.assignCountryCPBudgets(Configuration::ECONOMY::Test, Configuration::STARTDATE::Dynamic, dateData, politicalManager);
+
+	std::cout.rdbuf(cout_buffer);
+
+	// A 1650 start keeps about 31% of the CP, an 84% centralized world about 86% of that. Together that's 27% of 1451750.
+	// Added up instead (1 - 0.69 - 0.14) it would be 17%, and for a 1521 save next to nothing.
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] Altering global industry by -69% due to start date of 1650.1.1.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world is 84% Centralized by population. Adjusting global CP values by: -14%)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
+}

@@ -74,3 +74,17 @@ TEST(V3World_BuildingGroupsTests, UrbanizationLooksThroughHeirarchy)
 	EXPECT_EQ(20, buildingGroups.getUrbanization("bg_light_industry"));
 	EXPECT_EQ(30, buildingGroups.getUrbanization("bg_giga_industry"));
 }
+
+TEST(V3World_BuildingGroupsTests, GovernmentFundingIsInheritedUntilOverridden)
+{
+	V3::BuildingGroupLoader buildingGroupLoader;
+	buildingGroupLoader.loadBuildingGroups(modFS);
+	const auto buildingGroups = buildingGroupLoader.getBuildingGroups();
+
+	EXPECT_FALSE(buildingGroups.isGovernmentFunded("bg_manufacturing")); // nobody says so
+	EXPECT_FALSE(buildingGroups.isGovernmentFunded("bg_heavy_industry"));
+	EXPECT_TRUE(buildingGroups.isGovernmentFunded("bg_ultra_industry")); // says so itself
+	EXPECT_TRUE(buildingGroups.isGovernmentFunded("bg_mega_industry"));	// inherits from ultra
+	EXPECT_FALSE(buildingGroups.isGovernmentFunded("bg_giga_industry")); // overrides mega
+	EXPECT_FALSE(buildingGroups.isGovernmentFunded("bg_none"));
+}

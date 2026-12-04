@@ -113,6 +113,32 @@ bool V3::BuildingGroups::usesArableLand(const std::optional<std::string>& theGro
 	return false;
 }
 
+bool V3::BuildingGroups::isGovernmentFunded(const std::string& theGroupName) const
+{
+	// bg_government and bg_military say so, their children (bg_bureaucracy, bg_army...) just inherit it.
+	auto name = theGroupName;
+	while (!name.empty())
+	{
+		const auto& possibleGroup = buildingGroups.find(name);
+		if (possibleGroup == buildingGroups.end())
+		{
+			break;
+		}
+		if (const auto& funded = possibleGroup->second->possibleIsGovernmentFunded(); funded)
+		{
+			return funded.value();
+		}
+		const auto& parentName = possibleGroup->second->getParentName();
+		if (!parentName)
+		{
+			break;
+		}
+		name = parentName.value();
+	}
+
+	return false;
+}
+
 std::optional<std::string> V3::BuildingGroups::tryGetParentName(const std::optional<std::string>& theGroupName) const
 {
 	if (!theGroupName)
