@@ -1,5 +1,6 @@
 #include "Configuration.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
 
 TEST(ConfigurationTests, BrokenEU4PathThrowsException)
 {
@@ -103,4 +104,58 @@ TEST(ConfigurationTests, OutputNameNormalizesItselfFromOverrideName)
 	const auto configuration = Configuration(configurationInput, converterVersion);
 
 	EXPECT_EQ("ddd___something", configuration.getOutputName());
+}
+
+TEST(ConfigurationTests, PlainModPathRaisesNoWarnings)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
+	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "targetGameModPath = \"C:\Users\Ivan\Documents\Paradox Interactive\Victoria 3\mod\"\n";
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_EQ("C:\Users\Ivan\Documents\Paradox Interactive\Victoria 3\mod", configuration.getTargetGameModPath());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("[WARNING]")));
+}
+
+TEST(ConfigurationTests, CyrillicModPathRaisesWarning)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
+	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "targetGameModPath = \"C:\Users\\xD0\x98\xD0\xB2\xD0\xB0\xD0\xBD\Documents\Paradox Interactive\Victoria 3\mod\"\n"; // Иван
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("has non-English characters in it. Victoria 3 may not load the converted mod from there."));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("is in OneDrive")));
+}
+
+TEST(ConfigurationTests, OneDriveModPathRaisesWarning)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
+	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "targetGameModPath = \"C:\Users\Ivan\OneDrive\Documents\Paradox Interactive\Victoria 3\mod\"\n";
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("is in OneDrive. Victoria 3 may not load the converted mod from there."));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("non-English characters")));
 }

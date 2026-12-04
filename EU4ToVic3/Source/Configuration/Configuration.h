@@ -83,12 +83,14 @@ class Configuration: commonItems::parser
 	[[nodiscard]] const auto& getEU4Path() const { return EU4Path; }
 	[[nodiscard]] const auto& getEU4DocumentsPath() const { return EU4DocumentsPath; }
 	[[nodiscard]] const auto& getVic3Path() const { return Vic3Path; }
+	[[nodiscard]] const auto& getTargetGameModPath() const { return targetGameModPath; }
 	[[nodiscard]] const auto& getOutputName() const { return outputName; }
 
   private:
 	void registerKeys();
 	void verifyEU4Path() const;
 	void verifyVic3Path();
+	void verifyTargetGameModPath() const;
 	void setOutputName();
 	void verifyVic3Version(const commonItems::ConverterVersion& converterVersion) const;
 	void verifyEU4Version(const commonItems::ConverterVersion& converterVersion) const;
@@ -98,6 +100,7 @@ class Configuration: commonItems::parser
 	std::filesystem::path EU4Path;
 	std::filesystem::path EU4DocumentsPath;
 	std::filesystem::path Vic3Path;
+	std::string targetGameModPath; // As written, UTF-8. We only check it, the frontend copies the mod there.
 	std::filesystem::path outputName;
 };
 

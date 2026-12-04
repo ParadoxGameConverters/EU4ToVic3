@@ -5,6 +5,8 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 
 auto laFabricaDeColor = commonItems::Color::Factory();
@@ -20,6 +22,7 @@ Configuration::Configuration(const commonItems::ConverterVersion& converterVersi
 	verifyEU4Version(converterVersion);
 	verifyVic3Path();
 	verifyVic3Version(converterVersion);
+	verifyTargetGameModPath();
 	Log(LogLevel::Progress) << "3 %";
 }
 
@@ -33,6 +36,7 @@ Configuration::Configuration(std::istream& theStream, const commonItems::Convert
 	verifyEU4Version(converterVersion);
 	verifyVic3Path();
 	verifyVic3Version(converterVersion);
+	verifyTargetGameModPath();
 }
 
 void Configuration::registerKeys()
@@ -54,6 +58,10 @@ void Configuration::registerKeys()
 	registerKeyword("Vic3directory", [this](std::istream& theStream) {
 		Vic3Path = commonItems::getString(theStream);
 		Log(LogLevel::Info) << "Vic3 path: " << Vic3Path.string();
+	});
+	registerKeyword("targetGameModPath", [this](std::istream& theStream) {
+		targetGameModPath = commonItems::getString(theStream);
+		Log(LogLevel::Info) << "Vic3 mod path: " << targetGameModPath;
 	});
 
 	// ------- options
@@ -149,6 +157,28 @@ void Configuration::verifyVic3Path()
 		throw std::runtime_error(Vic3Path.string() + " does not appear to be a valid Vic3 install!");
 	Log(LogLevel::Info) << "\tVic3 install path is " << Vic3Path.string();
 	Vic3Path += "/game"; // We're adding "/game/" since all we ever need from now on is in that subdirectory.
+}
+
+void Configuration::verifyTargetGameModPath() const
+{
+	// Victoria 3 often won't load a mod from a path with non-latin letters (a cyrillic user name) or from a OneDrive folder. Nothing we
+	// can do about it, but we can tell people before they spend an evening wondering where their mod went.
+	if (targetGameModPath.empty())
+		return;
+	if (std::ranges::any_of(targetGameModPath, [](const char c) {
+			 return static_cast<unsigned char>(c) > 127;
+		 }))
+		Log(LogLevel::Warning) << "Your Vic3 mod folder " << targetGameModPath
+									  << " has non-English characters in it. Victoria 3 may not load the converted mod from there. If it doesn't show up in the "
+										  "launcher, publish it to Steam Workshop as hidden and subscribe to it.";
+	auto lowerPath = targetGameModPath;
+	std::ranges::transform(lowerPath, lowerPath.begin(), [](const unsigned char c) {
+		return static_cast<char>(std::tolower(c));
+	});
+	if (lowerPath.find("onedrive") != std::string::npos)
+		Log(LogLevel::Warning) << "Your Vic3 mod folder " << targetGameModPath
+									  << " is in OneDrive. Victoria 3 may not load the converted mod from there. If it doesn't show up in the launcher, publish "
+										  "it to Steam Workshop as hidden and subscribe to it, or move your Documents out of OneDrive.";
 }
 
 void Configuration::setOutputName()
