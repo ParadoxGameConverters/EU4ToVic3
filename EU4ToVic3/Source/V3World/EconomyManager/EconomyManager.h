@@ -106,7 +106,7 @@ class EconomyManager
 
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> prepareSubStatesByBudget(const std::shared_ptr<Country>& country,
 		 const std::map<std::string, Law>& lawsMap) const;
-	void negotiateBuilding(const std::shared_ptr<SubState>& subState,
+	[[nodiscard]] bool negotiateBuilding(const std::shared_ptr<SubState>& subState,
 		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::vector<std::shared_ptr<SubState>>& subStates,

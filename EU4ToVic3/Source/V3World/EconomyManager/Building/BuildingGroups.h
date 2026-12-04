@@ -21,6 +21,7 @@ class BuildingGroups
 	[[nodiscard]] std::optional<bool> tryGetIsCapped(const std::optional<std::string>& theGroupName) const;
 	[[nodiscard]] int getUrbanization(const std::string& theGroupName) const;
 	[[nodiscard]] bool usesArableLand(const std::optional<std::string>& theGroupName) const;
+	[[nodiscard]] bool isGovernmentFunded(const std::string& theGroupName) const;
 
   private:
 	std::map<std::string, std::shared_ptr<BuildingGroup>> buildingGroups;

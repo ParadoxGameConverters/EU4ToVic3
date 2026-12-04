@@ -283,7 +283,7 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 
 			// Enter negotiation.
 			// Pick the substate with the most budget.
-			negotiateBuilding(subStatesByBudget[0],
+			const bool built = negotiateBuilding(subStatesByBudget[0],
 				 sectors,
 				 lawsMap,
 				 subStatesByBudget,
@@ -291,7 +291,17 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 				 estimatedOwnershipFracs,
 				 defines.getWorkingAdultRatioBase(),
 				 market);
-			++counter;
+			if (built)
+				++counter;
+			else
+			{
+				// Nothing it may build: it leaves the table and hands its budget to the next in line, as finished substates do.
+				if (subStatesByBudget.size() >= 2)
+					subStatesByBudget[1]->spendCPBudget(-subStatesByBudget[0]->getCPBudget());
+				subStatesByBudget.erase(subStatesByBudget.begin());
+				if (subStatesByBudget.empty())
+					break;
+			}
 
 			// A Building has now been built, process for next round.
 			std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
@@ -370,6 +380,7 @@ std::pair<double, double> V3::EconomyManager::civLevelCountryBudgets() const
 std::pair<double, double> V3::EconomyManager::devCountryBudgets(const Configuration::ECONOMY perCapitaType) const
 {
 	double accumulatedWeight = 0;
+	std::vector<double> perCapitaDevs;
 
 	for (const auto& country: centralizedCountries)
 	{
@@ -390,6 +401,15 @@ std::pair<double, double> V3::EconomyManager::devCountryBudgets(const Configurat
 
 		country->setIndustryWeight(country->getTotalDev() * densityFactor * techFactor);
 		accumulatedWeight += country->getIndustryWeight();
+		perCapitaDevs.emplace_back(country->getProcessedData().perCapitaDev);
+	}
+
+	if (!perCapitaDevs.empty())
+	{
+		// For tuning min_dev_per_pop and max_dev_per_pop in econ_defines.txt.
+		std::ranges::sort(perCapitaDevs);
+		Log(LogLevel::Info) << std::scientific << std::setprecision(2) << "<> Development per person runs from " << perCapitaDevs.front() << " through "
+								  << perCapitaDevs[perCapitaDevs.size() / 2] << " (median) to " << perCapitaDevs.back() << ".";
 	}
 
 	return {accumulatedWeight, 0};
@@ -512,7 +532,10 @@ double V3::EconomyManager::getDensityFactor(const double perCapitaDev) const
 {
 	// Plot a line between min and max per capita dev. Return a factor between minFactor and 1 based on % position on that line.
 	constexpr double minFactor = 0.3;
-	const double p = (perCapitaDev - econDefines.getMinDevPerPop() / econDefines.getMaxDevPerPop() - econDefines.getMinDevPerPop());
+	const double span = econDefines.getMaxDevPerPop() - econDefines.getMinDevPerPop();
+	if (span <= 0)
+		return 1;
+	const double p = (perCapitaDev - econDefines.getMinDevPerPop()) / span;
 	if (p < 0)
 		return minFactor;
 	if (p > 1)
@@ -666,11 +689,18 @@ std::vector<std::shared_ptr<V3::SubState>> V3::EconomyManager::prepareSubStatesB
 	auto subStatesByBudget(country->getSubStates());
 	std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
 
+	// Only buildings some sector of the national budget pays for are up for negotiation. Ports and administrations were placed
+	// already, and whatever national_budget.txt leaves out we leave to the player.
+	std::map<std::string, Building> negotiableBuildings;
+	for (const auto& [buildingName, building]: buildings)
+		if (nationalBudgets.getSectorName(buildingName))
+			negotiableBuildings.emplace(buildingName, building);
+
 	// Make buildings from template buildings
 	// Only valid building will be added to the vector
 	for (const auto& subState: subStatesByBudget)
 	{
-		subState->gatherPossibleBuildings(buildings,
+		subState->gatherPossibleBuildings(negotiableBuildings,
 			 buildingGroups,
 			 buildingTerrainModifiers,
 			 buildingMapper,
@@ -700,7 +730,7 @@ std::vector<std::shared_ptr<V3::SubState>> V3::EconomyManager::prepareSubStatesB
 	return subStatesByBudget;
 }
 
-void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subState,
+bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subState,
 	 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
 	 const std::map<std::string, Law>& lawsMap,
 	 const std::vector<std::shared_ptr<SubState>>& subStates,
@@ -709,10 +739,7 @@ void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	 const double defaultRatio,
 	 MarketTracker& market) const
 {
-	// Whether or not the negotiation succeeds, a building MUST be built.
-
-	// Flag to see if negotiation was successful
-	bool talksFail = true;
+	// Whether or not the negotiation succeeds, a building MUST be built, unless the state has nothing left it may build. Returns whether one was.
 
 	// Find the building the state wants most that is in the country budget
 	subState->weightBuildings(buildingGroups,
@@ -724,6 +751,9 @@ void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 		 econDefines.getStateTraitStrength());
 	for (const auto& building: subState->getBuildings())
 	{
+		if (building->getWeight() < 0)
+			continue; // invalid by now, no room left.
+
 		const int baseCost = building->getConstructionCost();
 		const auto& sector = nationalBudgets.getSectorName(building->getName());
 		if (!sector)
@@ -742,24 +772,38 @@ void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 
 		// So we're a valid building in a valid sector and there is budget for us. Great!
 		buildBuilding(building, subState, sectors.at(sector.value()), lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
-		talksFail = false;
-		break;
+		return true;
 	}
 
-	if (talksFail)
+	// Negotiation failed: the state picks its favorite of the buildings the biggest sector pays for, or its favorite of all if it has none,
+	// and the biggest sector pays. Never one the treasury pays for: a sliver of a state with no land to farm would otherwise sink a whole
+	// budget into construction sectors and barracks. Picking from the biggest sector first keeps the leftovers in their sectors,
+	// instead of piling them all into everyone's favorite.
+	if (sectors.empty())
+		return false;
+	const auto& biggestSector = getSectorWithMostBudget(sectors);
+	std::shared_ptr<Building> favorite;
+	for (const auto& building: subState->getBuildings())
 	{
-		// Negotiation failed
-		// State picks its favorite building, takes from biggest sector
-		buildBuilding(subState->getBuildings()[0],
-			 subState,
-			 getSectorWithMostBudget(sectors),
-			 lawsMap,
-			 subStates,
-			 estimatedPMs,
-			 estimatedOwnershipFracs,
-			 defaultRatio,
-			 market);
+		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
+			continue;
+		if (!favorite)
+			favorite = building;
+		if (nationalBudgets.getSectorName(building->getName()) == biggestSector->getName())
+		{
+			favorite = building;
+			break;
+		}
 	}
+
+	if (favorite)
+	{
+		buildBuilding(favorite, subState, biggestSector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
+		return true;
+	}
+
+	// Only buildings the treasury pays for left? Then nothing gets built here.
+	return false;
 }
 
 std::shared_ptr<V3::Sector> V3::EconomyManager::getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors)
@@ -796,7 +840,7 @@ void V3::EconomyManager::buildBuilding(const std::shared_ptr<Building>& building
 
 	// If arable, decrease arable land. This does have a side effect of no arable building being able to use more than 50% of the arable land
 	const auto& arables = subState->getHomeState()->getArableResources();
-	if (const auto& isArable = std::ranges::find(arables, building->getBuildingGroup()); isArable != arables.end())
+	if (const auto& isArable = std::ranges::find(arables, building->getName()); isArable != arables.end())
 	{
 		subState->setResource("bg_agriculture", subState->getResource("bg_agriculture") - p);
 	}

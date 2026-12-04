@@ -21,6 +21,7 @@ class BuildingGroup: commonItems::parser
 	[[nodiscard]] const auto& usesArableLand() const { return arableCapped; }
 	[[nodiscard]] const auto& isSubsistence() const { return subsistence; }
 	[[nodiscard]] const auto& getUrbanization() const { return urbanization; }
+	[[nodiscard]] const auto& possibleIsGovernmentFunded() const { return governmentFunded; }
 
   private:
 	void registerKeys();
@@ -32,6 +33,7 @@ class BuildingGroup: commonItems::parser
 	std::optional<bool> arableCapped;
 	bool subsistence;
 	int urbanization = 0;
+	std::optional<bool> governmentFunded; // the treasury pays wages and inputs. Inherited from parents if unset.
 };
 } // namespace V3
 
