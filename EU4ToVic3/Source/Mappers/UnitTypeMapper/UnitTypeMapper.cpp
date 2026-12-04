@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <ranges>
 
 void mappers::UnitTypeMapper::loadMappingRules(const std::filesystem::path& filePath)
