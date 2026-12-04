@@ -1,17 +1,22 @@
-AI AND LLM ARE FORBIDDEN
-========================
+AI-ASSISTED CONTRIBUTIONS
+=========================
 
-This project doesn't accept code or documentation generated
-by LLMs or any other forms of generative AI.
+This project does not accept low-effort, AI-generated pull requests.
 
-Please don't submit pull requests based on generative AI
-output, and don't use AI auto completion when you write
-pull requests.
+You may use AI tools (LLMs, code assistants, autocompletion) as a
+helper, but you are the author of everything you submit:
 
-Additionally, don't use LLMs to create pull requests or issues.
-Write them yourself, in English, even if you think your English 
-is bad. Trust us, we prefer your writing to the LLM's voice.
+- You must understand, review and test every line of your pull
+  request, and be able to explain it without the AI's help.
+- Follow the existing code style and architecture. Don't submit
+  large rewrites, unrelated changes, or code you haven't read.
+- Pull requests that look like unreviewed AI output will be closed
+  without further discussion.
 
-Note: Exceptions may apply for individual ParadoxGameConverters 
-projects at discretion of team leaders - consult with them first. 
-This project is not one of them.
+Pull request and issue text must be written by you, not by an LLM.
+Write it yourself, in English, even if you think your English is bad.
+Trust us, we prefer your writing to the LLM's voice.
+
+Note: This project allows supervised AI assistance at the discretion
+of its team leader. Other ParadoxGameConverters projects may still
+forbid AI entirely, so check their rules before contributing there.
