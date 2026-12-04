@@ -5,7 +5,7 @@
 
 # The national budget forms the country's opinion of what should be built, but still must face the realities of technology/resource availability and the desire of the states.
 # When a state asks to build logging camps, the nation will check if there still is an extraction budget left before giving its assent.
-# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it wants and takes the cost out of the largest budget remaining.
+# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it likes best of what the largest remaining budget pays for (or else what it likes best at all), and that budget pays. Never a building the treasury pays for.
 # This happens most often when there is budget for a resource that just does not exist in a state.
 
 # State: "I'd like to build a farm."
@@ -30,23 +30,29 @@
 #}
 
 construction = {
-	weight = 0.15
+	weight = 0.3
 
 	building_construction_sector
 }
 
 trade = {
-	weight = 0.3
+	weight = 0.15
 
 	building_trade_center
 }
 
 infrastructure = {
-	weight = 3.5
+	weight = 0 # Railways need the railways tech, without it this budget would only spill into other sectors.
 
-	building_port
 	building_railway
+
+	add = {
+		value = 2
+		vic3_tech = railways
+	}
 }
+
+# No building_port in any sector: ports are placed separately (see EconomyManager::hardcodePorts), one per land-connected part of a country.
 
 military = {
 	weight = 8
@@ -71,7 +77,7 @@ naval = {
 }
 
 farming = {
-	weight = 30 # This is not a mistake. It's just unfortunate.
+	weight = 20 # This is not a mistake. It's just unfortunate.
 
 	building_rye_farm
 	building_wheat_farm
@@ -82,13 +88,13 @@ farming = {
 }
 
 farming_livestock = {
-	weight = 15
+	weight = 7.5
 
 	building_livestock_ranch
 }
 
 extraction = {
-	weight = 6
+	weight = 2.2
 
 	building_logging_camp
 	building_fishing_wharf
@@ -102,7 +108,7 @@ extraction = {
 industrial_mining = {
 	industrial = yes
 
-	weight = 9
+	weight = 15
 
 	building_iron_mine
 	building_coal_mine
@@ -113,7 +119,7 @@ industrial_mining = {
 military_mining = {
 	industrial = yes
 
-	weight = 2
+	weight = 4
 
 	building_lead_mine
 	building_sulfur_mine
@@ -129,7 +135,7 @@ military_mining = {
 }
 
 plantation = {
-	weight = 15
+	weight = 25
 
 	building_coffee_plantation
 	building_cotton_plantation
@@ -152,14 +158,14 @@ plantation = {
 }
 
 whaling = {
-	weight = 0.4
+	weight = 0.8
 
 	building_whaling_station
 
 }
 
 shipwrights = {
-	weight = 6
+	weight = 16
 
 	industrial = yes
 
@@ -167,23 +173,23 @@ shipwrights = {
 }
 
 paper_industry = {
-	weight = 8
+	weight = 4
 
 	building_paper_mill
 
 	add = {
-		value = 7
+		value = 4
 		vic3_tech = centralization
 	}
 
 	add = {
-		value = 7
+		value = 4
 		vic3_tech = central_archives
 	}
 }
 
 light_industry = {
-	weight = 16
+	weight = 20
 
 	building_textile_mill
 	building_furniture_manufactory
@@ -200,7 +206,7 @@ light_industry = {
 western_industry = {
 	industrial = yes
 
-	weight = 10
+	weight = 13
 
 	building_food_industry
 	building_chemical_plant
@@ -221,7 +227,7 @@ tooling_industry = {
 
 	building_tooling_workshop
 
-	weight = 2
+	weight = 3.5
 
 	add = {
 		value = 5
@@ -232,7 +238,7 @@ tooling_industry = {
 scholarly = {
 	industrial = yes
 
-	weight = 2.5
+	weight = 3.5
 
 	building_art_academy
 	building_university
