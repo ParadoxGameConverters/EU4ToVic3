@@ -11,6 +11,7 @@
 #include "outFlagDefinitions/outFlagDefinitions.h"
 #include "outLocalizations/outLocalizations.h"
 #include "outMetadataFile/outMetadataFile.h"
+#include "outMilitary/outMilitary.h"
 #include "outPops/outPops.h"
 #include "outReligions/outReligions.h"
 #include "outSecretGoals/outSecretGoals.h"
@@ -160,6 +161,9 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	Log(LogLevel::Info) << "<- Writing Buildings";
 	exportBuildings(outputName, world.getClayManager().getStates());
+
+	Log(LogLevel::Info) << "<- Writing Military Formations";
+	exportMilitaryFormations(outputName, world.getMilitaryManager().getFormations());
 	Log(LogLevel::Progress) << "99 %";
 }
 

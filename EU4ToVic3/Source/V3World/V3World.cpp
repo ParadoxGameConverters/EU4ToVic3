@@ -90,6 +90,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
 	definesLoader.loadDefines(allFS);
+	unitTypeMapper.loadMappingRules("configurables/unit_map.txt");
+	unitTypeMapper.loadVic3UnitTypes(allFS);
+	militaryManager.countVanillaForces(vanillaFS);
 
 
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
@@ -243,6 +246,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	Log(LogLevel::Progress) << "76 %";
 	economyManager.investCapital(politicalManager.getCountries());
 	economyManager.setPMs();
+
+	Log(LogLevel::Progress) << "77 %";
+	militaryManager.convertForces(politicalManager.getCountries(), clayManager, provinceMapper, unitTypeMapper, politicalManager.getLawsMap());
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }
