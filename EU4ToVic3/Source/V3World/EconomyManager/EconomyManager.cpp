@@ -161,8 +161,9 @@ void V3::EconomyManager::assignCountryCPBudgets(const Configuration::ECONOMY eco
 	// Each country figures out its CP budget weight and reports back
 	auto [totalIndustryWeight, specialFactors] = countryBudgetCalcs(economyType);
 
-	// distribute each country its budget
-	globalCP *= (1 + dateFactor + globalPopFactor + specialFactors);
+	// distribute each country its budget. The factors are independent and compound: an early start with a sparsely centralized
+	// world gets both cuts. Adding them up would wipe out nearly everything for early saves (1521: 1 - 0.79 - 0.08 - 0.12 = 0.01).
+	globalCP *= (1 + dateFactor) * (1 + globalPopFactor) * (1 + specialFactors);
 	distributeBudget(globalCP, totalIndustryWeight);
 	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << globalCP << " CP to spend on industry.";
 }
