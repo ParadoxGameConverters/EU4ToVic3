@@ -78,7 +78,7 @@ extern "C"
 	size_t rakaly_melt_write_data(const struct MeltedBuffer* res, char* buffer, size_t length);
 
 	/**
-	 * Consume a result and return the underyling error. If the result does not
+	 * Consume a result and return the underlying error. If the result does not
 	 * encompass an error, the result is not consumed.
 	 *
 	 * # Safety
@@ -137,7 +137,7 @@ extern "C"
 	void rakaly_free_file(struct PdsFile* res);
 
 	/**
-	 * Consume a result and return the underyling value. If the result does not
+	 * Consume a result and return the underlying value. If the result does not
 	 * encompass a value, the result is not consumed.
 	 *
 	 * # Safety
@@ -150,11 +150,24 @@ extern "C"
 	 * Returns a pointer to data that can decode a save's metadata. If a save does
 	 * not have easily extractable metadata, then a null pointer is returned.
 	 *
+	 * Free the returned pointer with `rakaly_free_meta`.
+	 *
 	 * # Safety
 	 *
 	 * - Must pass in a valid pointer to a `PdsFile`
+	 * - The save data is assumed to exist for the duration while the result of
+	 *   this function lives
 	 */
 	struct PdsMeta* rakaly_file_meta(const struct PdsFile* ptr);
+
+	/**
+	 * Destroys a `PdsMeta`
+	 *
+	 * # Safety
+	 *
+	 * Must pass in a valid pointer to a `PdsMeta`
+	 */
+	void rakaly_free_meta(struct PdsMeta* res);
 
 	/**
 	 * Return the result of converting the metadata of a save to plaintext
@@ -184,7 +197,7 @@ extern "C"
 	bool rakaly_file_is_binary(const struct PdsFile* res);
 
 	/**
-	 * Consume a result and return the underyling error. If the result does not
+	 * Consume a result and return the underlying error. If the result does not
 	 * encompass an error, the result is not consumed.
 	 *
 	 * # Safety
@@ -194,7 +207,7 @@ extern "C"
 	struct PdsError* rakaly_melt_error(struct MeltedBufferResult* ptr);
 
 	/**
-	 * Consume a result and return the underyling value. If the result does not
+	 * Consume a result and return the underlying value. If the result does not
 	 * encompass a value, the result is not consumed.
 	 *
 	 * # Safety
@@ -257,6 +270,17 @@ extern "C"
 	 * function lives.
 	 */
 	struct PdsFileResult* rakaly_vic3_file(const char* data_ptr, size_t data_len);
+
+	/**
+	 * Initializes an EU5 save from a pointer the save data bytes and a number of
+	 * those bytes.
+	 *
+	 * # Safety
+	 *
+	 * The data is assumed to exist for the duration while the result of this
+	 * function lives.
+	 */
+	struct PdsFileResult* rakaly_eu5_file(const char* data_ptr, size_t data_len);
 
 #ifdef __cplusplus
 } // extern "C"
@@ -341,6 +365,7 @@ class GameFile
 		}
 
 		MeltedBufferResult* melt_result = rakaly_file_meta_melt(meta);
+		rakaly_free_meta(meta);
 		unwrapError(rakaly_melt_error(melt_result));
 		return std::make_optional(rakaly_melt_value(melt_result));
 	}
@@ -390,6 +415,14 @@ GameFile parseHoi4(const std::string& data)
 GameFile parseVic3(const std::string& data)
 {
 	PdsFileResult* file_result = rakaly_vic3_file(data.c_str(), data.length());
+	unwrapError(rakaly_file_error(file_result));
+	PdsFile* file = rakaly_file_value(file_result);
+	return GameFile(file);
+}
+
+GameFile parseEu5(const std::string& data)
+{
+	PdsFileResult* file_result = rakaly_eu5_file(data.c_str(), data.length());
 	unwrapError(rakaly_file_error(file_result));
 	PdsFile* file = rakaly_file_value(file_result);
 	return GameFile(file);
