@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU4Country.h"
 #include "CountryMapper/CountryMapper.h"
@@ -12,7 +13,9 @@
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
+#include <algorithm>
 #include <gmock/gmock-matchers.h>
+#include <set>
 
 
 namespace
@@ -170,4 +173,82 @@ TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] Altering global industry by -69% due to start date of 1650.1.1.)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world is 84% Centralized by population. Adjusting global CP values by: -14%)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
+}
+
+namespace
+{
+std::shared_ptr<V3::SubState> makeSubStateWithMine(const std::string& stateName, const int mineLevels)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+	subState->addPop(V3::Pop("culture1", "catholic", "peasants", 1000));
+	const auto mine = std::make_shared<V3::Building>();
+	mine->setName("building_iron_mine");
+	mine->setLevel(mineLevels);
+	subState->addBuilding(mine);
+	return subState;
+}
+
+// Shareholders that share type, owner and state are one investor written out more than once.
+int countRepeatedInvestors(const V3::Building& building)
+{
+	std::set<std::tuple<std::string, std::string, std::string>> investors;
+	int repeated = 0;
+	for (const auto& shareholder: building.getShareholders())
+		if (!investors.emplace(shareholder.type, shareholder.tag, shareholder.state).second)
+			++repeated;
+	return repeated;
+}
+
+int countLevels(const V3::Building& building)
+{
+	int levels = 0;
+	for (const auto& shareholder: building.getShareholders())
+		levels += shareholder.level;
+	return levels;
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, CapitalInvestorsInTheCapitalAreOneInvestor)
+{
+	// Iron mines are partly owned by financial districts, and 10% of those sit in the capital (TestFiles ownership.txt).
+	// 44 levels give the financial districts 12, enough to send one to the capital.
+	const auto capital = makeSubStateWithMine("STATE_CAPITAL", 44);
+	const auto province = makeSubStateWithMine("STATE_PROVINCE", 44);
+
+	std::stringstream countryStream;
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag("TAG");
+	country->setSourceCountry(std::make_shared<EU4::Country>("TAG", countryStream));
+	V3::ProcessedData data;
+	data.type = "recognized";
+	data.capitalStateName = "STATE_CAPITAL";
+	country->setProcessedData(data);
+	for (const auto& subState: {capital, province})
+	{
+		country->addSubState(subState);
+		subState->setOwner(country);
+	}
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"TAG", country}};
+
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(countries);
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	econManager.investCapital(countries);
+
+	// The mine in the capital has no one to send to the capital: each investor shows up once, and all of them own a share in the capital.
+	const auto& capitalMine = *capital->getBuildings()[0];
+	EXPECT_EQ(0, countRepeatedInvestors(capitalMine));
+	EXPECT_EQ(44, countLevels(capitalMine));
+	for (const auto& shareholder: capitalMine.getShareholders())
+		EXPECT_EQ("STATE_CAPITAL", shareholder.state);
+
+	// Elsewhere a financial district still sends a share to the capital.
+	const auto& provinceMine = *province->getBuildings()[0];
+	EXPECT_EQ(0, countRepeatedInvestors(provinceMine));
+	EXPECT_EQ(44, countLevels(provinceMine));
+	EXPECT_TRUE(std::ranges::any_of(provinceMine.getShareholders(), [](const V3::Shareholders& shareholder) {
+		return shareholder.type == "building_financial_district" && shareholder.state == "STATE_CAPITAL";
+	}));
 }
