@@ -1,0 +1,12 @@
+# EU4 unit types (common/units, by their type = ...) to Vic3 combat unit and ship types, best first.
+# A country gets the first type it has the technology for. Vic3's own files say which technologies those are, so the last type
+# of each link should need none.
+# Cavalry and artillery without their technologies end up as irregulars, same as vanilla's 1836 armies.
+
+link = { eu4 = infantry vic3 = combat_unit_type_line_infantry vic3 = combat_unit_type_irregular_infantry }
+link = { eu4 = cavalry vic3 = combat_unit_type_hussars vic3 = combat_unit_type_dragoons vic3 = combat_unit_type_irregular_infantry }
+link = { eu4 = artillery vic3 = combat_unit_type_mobile_artillery vic3 = combat_unit_type_cannon_artillery vic3 = combat_unit_type_irregular_infantry }
+
+link = { eu4 = heavy_ship vic3 = ship_type_ship_of_the_line vic3 = ship_type_frigate }
+link = { eu4 = light_ship eu4 = galley vic3 = ship_type_frigate }
+link = { eu4 = transport vic3 = ship_type_early_troop_ship }

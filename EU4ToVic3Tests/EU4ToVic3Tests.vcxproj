@@ -279,6 +279,9 @@
     <ClCompile Include="V3WorldTests\PopManagerTests\StatePopsTests.cpp" />
     <ClCompile Include="V3WorldTests\PopManagerTests\SubStatePopsTests.cpp" />
     <ClCompile Include="V3WorldTests\PopManagerTests\PopTests\PopTypeTests.cpp" />
+    <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
+    <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
+    <ClCompile Include="OutputTests\outMilitaryTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\eu4installation\eu4">
@@ -385,6 +388,9 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\configurables\province_mappings_chunks.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\province_mappings_military.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

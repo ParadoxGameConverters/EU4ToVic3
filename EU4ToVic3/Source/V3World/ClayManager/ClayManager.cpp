@@ -831,6 +831,13 @@ std::set<std::string> V3::ClayManager::getStateNamesForRegion(const std::string&
 	return stateNames;
 }
 
+std::optional<std::string> V3::ClayManager::getProvinceStateName(const std::string& provinceID) const
+{
+	if (const auto& stateItr = provincesToStates.find(provinceID); stateItr != provincesToStates.end())
+		return stateItr->second->getName();
+	return std::nullopt;
+}
+
 std::optional<std::string> V3::ClayManager::getProvinceOwnerTag(const std::string& provinceID) const
 {
 	for (const auto& state: states | std::views::values)

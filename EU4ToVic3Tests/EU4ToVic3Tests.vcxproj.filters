@@ -628,6 +628,15 @@
     <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\MarketTrackerTests.cpp">
       <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp">
+      <Filter>MapperTests\UnitTypeMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp">
+      <Filter>V3WorldTests\MilitaryManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outMilitaryTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU4WorldTests">
@@ -1104,6 +1113,12 @@
     <Filter Include="TestFiles\vic3installation\game\common\pop_types">
       <UniqueIdentifier>{5297c675-631a-4ae8-a3e7-dd5815b73a35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\UnitTypeMapperTests">
+      <UniqueIdentifier>{c93fd597-d946-4d7e-a9b6-eafc7f4be150}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\MilitaryManagerTests">
+      <UniqueIdentifier>{a4b58177-ffa0-4d87-af06-f5b1d1685cc8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\eu4installation\eu4">
@@ -1167,6 +1182,9 @@
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\province_mappings_chunks.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\province_mappings_military.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu4installation\map\default.map">

@@ -8,11 +8,13 @@
 #include "FlagCrafter/FlagCrafter.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
+#include "MilitaryManager/MilitaryManager.h"
 #include "NamedColors/NamedColors.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include "UnitTypeMapper/UnitTypeMapper.h"
 
 namespace EU4
 {
@@ -32,6 +34,7 @@ class World
 	[[nodiscard]] const auto& getReligionMapper() const { return religionMapper; }
 	[[nodiscard]] const auto& getDatingData() const { return datingData; }
 	[[nodiscard]] const auto& getVanillaLocalizations() const { return vanillaLocalizationLoader; }
+	[[nodiscard]] const auto& getMilitaryManager() const { return militaryManager; }
 
   private:
 	void primeLaFabricaDeColor(const Configuration& configuration);
@@ -44,6 +47,7 @@ class World
 	PoliticalManager politicalManager;
 	PopManager popManager;
 	EconomyManager economyManager;
+	MilitaryManager militaryManager;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;
 	Vic3DefinesLoader definesLoader;
@@ -52,6 +56,7 @@ class World
 	mappers::ReligionMapper religionMapper;
 	mappers::CultureMapper cultureMapper;
 	mappers::NamedColors namedColors;
+	mappers::UnitTypeMapper unitTypeMapper;
 	std::shared_ptr<mappers::CountryMapper> countryMapper;
 	FlagCrafter flagCrafter;
 };

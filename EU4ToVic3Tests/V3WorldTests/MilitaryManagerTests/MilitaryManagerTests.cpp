@@ -1,0 +1,232 @@
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/SubState.h"
+#include "CountryManager/EU4Country.h"
+#include "MilitaryManager/MilitaryManager.h"
+#include "PoliticalManager/Country/Country.h"
+#include "ProvinceMapper/ProvinceMapper.h"
+#include "UnitTypeMapper/UnitTypeMapper.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+namespace
+{
+const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+V3::ClayManager prepClay()
+{
+	// STATE_TEST_1 is in region_a, STATE_TEST_3 in region_b, STATE_TEST_4 in region_c.
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+	return clayManager;
+}
+
+mappers::UnitTypeMapper prepMapper()
+{
+	std::stringstream rules;
+	rules << "link = { eu4 = infantry vic3 = combat_unit_type_line_infantry vic3 = combat_unit_type_irregular_infantry }\n";
+	rules << "link = { eu4 = light_ship vic3 = ship_type_frigate }\n";
+	std::stringstream vic3Types;
+	vic3Types << "combat_unit_type_line_infantry = { unlocking_technologies = { line_infantry } }\n";
+	vic3Types << "combat_unit_type_irregular_infantry = { }\n";
+	vic3Types << "ship_type_frigate = { }\n";
+	mappers::UnitTypeMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadVic3UnitTypes(vic3Types);
+	return mapper;
+}
+
+std::shared_ptr<V3::Country> prepCountry(const V3::ClayManager& clayManager,
+	 const std::string& tag,
+	 const std::vector<std::string>& stateNames,
+	 const std::set<std::string>& techs)
+{
+	auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	for (const auto& stateName: stateNames)
+		country->addSubState(std::make_shared<V3::SubState>(clayManager.getStates().at(stateName), V3::ProvinceMap{}));
+	V3::ProcessedData data;
+	if (!stateNames.empty())
+		data.capitalStateName = stateNames.front();
+	data.techs = techs;
+	country->setProcessedData(data);
+	return country;
+}
+} // namespace
+
+TEST(V3World_MilitaryManagerTests, VanillaForcesAreCountedFromHistory)
+{
+	std::stringstream input;
+	input << "MILITARY_FORMATIONS = {\n";
+	input << "\tc:PRU ?= {\n";
+	input << "\t\tcreate_military_formation = {\n";
+	input << "\t\t\ttype = army\n";
+	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_line_infantry state_region = s:STATE_POMERANIA count = 9 }\n";
+	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_hussars state_region = s:STATE_POMERANIA }\n"; // one
+	input << "\t\t\t# combat_unit = { count = 100 }\n";
+	input << "\t\t}\n";
+	input << "\t\tcreate_military_formation = {\n";
+	input << "\t\t\ttype = fleet save_scope_as = fleet_scope_prussian_navy\n";
+	input << "\t\t\tship = { type = ship_type:ship_type_frigate count = 5 }\n";
+	input << "\t\t}\n";
+	input << "\t\tcreate_ship = { type = ship_type:ship_type_frigate fleet = scope:fleet_scope_prussian_navy }\n";
+	input << "\t}\n";
+	input << "}\n";
+	V3::MilitaryManager manager;
+	manager.countVanillaForces(input);
+
+	EXPECT_EQ(10, manager.getVanillaBattalions());
+	EXPECT_EQ(6, manager.getVanillaShips());
+}
+
+TEST(V3World_MilitaryManagerTests, ForcesAreScaledToVanillaAndStationedAtHome)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_4"}, {"line_infantry"});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(10, 4);
+
+	// 40 regiments for 10 battalions: 5, 2.5 and 2.5. The leftover goes to the first in line, the troops from STATE_TEST_3, which
+	// we no longer hold. They muster at the capital.
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 20);
+	manager.addRegiments("GBR", "STATE_TEST_3", "infantry", false, 10);
+	manager.addRegiments("GBR", "STATE_TEST_4", "infantry", true, 10);
+	// 8 ships for 4.
+	manager.addShips("GBR", "STATE_TEST_4", "light_ship", 6);
+	manager.addShips("GBR", "STATE_TEST_1", "light_ship", 2);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {});
+
+	ASSERT_TRUE(manager.getFormations().contains("GBR"));
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(3, formations.size());
+
+	EXPECT_FALSE(formations[0].fleet);
+	EXPECT_EQ("region_a", formations[0].hqRegion);
+	EXPECT_THAT(formations[0].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 8}));
+
+	EXPECT_FALSE(formations[1].fleet);
+	EXPECT_EQ("region_c", formations[1].hqRegion);
+	EXPECT_THAT(formations[1].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", true, 2}));
+
+	// The fleet sits where most of its ships came from.
+	EXPECT_TRUE(formations[2].fleet);
+	EXPECT_EQ("region_c", formations[2].hqRegion);
+	EXPECT_EQ(4, formations[2].ships.at("ship_type_frigate"));
+}
+
+TEST(V3World_MilitaryManagerTests, TechPicksTheUnitType)
+{
+	const auto clayManager = prepClay();
+	const auto tribe = prepCountry(clayManager, "TRI", {"STATE_TEST_1"}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(1, 0);
+	manager.addRegiments("TRI", "STATE_TEST_1", "infantry", false, 1);
+	manager.raiseForces({{"TRI", tribe}}, clayManager, prepMapper(), {});
+
+	ASSERT_TRUE(manager.getFormations().contains("TRI"));
+	EXPECT_THAT(manager.getFormations().at("TRI")[0].combatUnits,
+		 testing::ElementsAre(V3::CombatUnit{"combat_unit_type_irregular_infantry", "STATE_TEST_1", false, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, LandlessCountriesAndUnmappedUnitsRaiseNothing)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {});
+	const auto exiles = prepCountry(clayManager, "EXI", {}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(2, 0);
+	manager.addRegiments("GBR", "STATE_TEST_1", "marines", false, 1);
+	manager.addRegiments("EXI", "STATE_TEST_1", "infantry", false, 1);
+	manager.raiseForces({{"GBR", gbr}, {"EXI", exiles}}, clayManager, prepMapper(), {});
+
+	EXPECT_TRUE(manager.getFormations().empty());
+}
+
+TEST(V3World_MilitaryManagerTests, FullBarracksSendTroopsToOtherStatesThenToConscription)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_2", "STATE_TEST_4"}, {"line_infantry"});
+	gbr->addLaw("law_national_militia");
+	V3::Law militia;
+	militia.maxBuildingLevels = {{"building_barrack", 5}, {"building_conscription_center", 3}};
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(22, 0);
+
+	// 20 regulars and 2 levies in STATE_TEST_1, which has room for 5 and 3. The regulars fill STATE_TEST_2 next door (region_a),
+	// then STATE_TEST_4 further away (region_c). The last 5 are conscripted the same way: 1 at home, 3 next door, 1 further away.
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 20);
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", true, 2);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {{"law_national_militia", militia}});
+
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(2, formations.size());
+	EXPECT_EQ("region_a", formations[0].hqRegion);
+	EXPECT_THAT(formations[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", true, 3},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_2", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_2", true, 3}));
+	EXPECT_EQ("region_c", formations[1].hqRegion);
+	EXPECT_THAT(formations[1].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", true, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, WhatFitsNowhereIsDisbanded)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {"line_infantry"});
+	gbr->addLaw("law_national_militia");
+	V3::Law militia;
+	militia.maxBuildingLevels = {{"building_barrack", 1}, {"building_conscription_center", 1}};
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(5, 0);
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 5);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {{"law_national_militia", militia}});
+
+	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 1},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", true, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, EU4RegimentsAndShipsAreRaisedWhereTheirHomeIs)
+{
+	const auto clayManager = prepClay();
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings_military.txt");
+
+	// Types are what EU4's units folder calls them (infantry, light_ship...), as the EU4 country manager sets them after loading.
+	std::stringstream eu4Input;
+	eu4Input << "army = {\n";
+	eu4Input << "\tregiment = { home = 1 type = infantry }\n"; // STATE_TEST_1
+	eu4Input << "\tregiment = { home = 1 type = infantry }\n";
+	eu4Input << "\tregiment = { home = 4 type = infantry }\n";	// STATE_TEST_3, not ours anymore: musters at the capital
+	eu4Input << "\tregiment = { home = 3 type = marines }\n";	// nothing in unit_map, dropped
+	eu4Input << "\tregiment = { home = 99 type = infantry }\n"; // a home we can't map: musters at the capital
+	eu4Input << "}\n";
+	eu4Input << "navy = {\n";
+	eu4Input << "\tship = { home = 3 type = light_ship }\n"; // STATE_TEST_4, region_c
+	eu4Input << "\tship = { home = 3 type = light_ship }\n";
+	eu4Input << "\tship = { home = 1 type = light_ship }\n";
+	eu4Input << "}\n";
+	const auto eu4Country = std::make_shared<EU4::Country>("GBR", eu4Input);
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_4"}, {"line_infantry"});
+	gbr->setSourceCountry(eu4Country);
+
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(4, 3); // 1 battalion per regiment, 1 ship per ship
+	manager.convertForces({{"GBR", gbr}}, clayManager, provinceMapper, prepMapper(), {});
+
+	ASSERT_TRUE(manager.getFormations().contains("GBR"));
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(2, formations.size());
+
+	EXPECT_FALSE(formations[0].fleet);
+	EXPECT_EQ("region_a", formations[0].hqRegion);
+	EXPECT_THAT(formations[0].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 4}));
+
+	EXPECT_TRUE(formations[1].fleet);
+	EXPECT_EQ("region_c", formations[1].hqRegion);
+	EXPECT_EQ(3, formations[1].ships.at("ship_type_frigate"));
+}

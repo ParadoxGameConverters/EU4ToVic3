@@ -367,6 +367,15 @@
     <Filter Include="Mappers\NamedColors">
       <UniqueIdentifier>{a33c2d2d-fa43-47ef-82e6-df790fb60bed}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\UnitTypeMapper">
+      <UniqueIdentifier>{3eccc0dc-0495-4cdb-a645-9d9665406d63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\MilitaryManager">
+      <UniqueIdentifier>{0e545623-5a2a-4536-ac13-8f2fa4ab37c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outMilitary">
+      <UniqueIdentifier>{c032012e-5db5-4bea-a055-e2a15fb871bf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU4ToVic3\Source\EU4World\World.cpp">
@@ -1062,6 +1071,15 @@
     </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\Mappers\NamedColors\NamedColors.cpp">
       <Filter>Mappers\NamedColors</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp">
+      <Filter>Mappers\UnitTypeMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp">
+      <Filter>Vic3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\Output\outMilitary\outMilitary.cpp">
+      <Filter>Output\outMilitary</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1833,6 +1851,15 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\Mappers\NamedColors\NamedColors.h">
       <Filter>Mappers\NamedColors</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h">
+      <Filter>Mappers\UnitTypeMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h">
+      <Filter>Vic3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Output\outMilitary\outMilitary.h">
+      <Filter>Output\outMilitary</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
