@@ -111,7 +111,7 @@ TEST(ConfigurationTests, PlainModPathRaisesNoWarnings)
 	std::stringstream configurationInput;
 	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
 	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
-	configurationInput << "targetGameModPath = \"C:\Users\Ivan\Documents\Paradox Interactive\Victoria 3\mod\"\n";
+	configurationInput << "targetGameModPath = \"C:/Users/Ivan/Documents/Paradox Interactive/Victoria 3/mod\"\n";
 	const commonItems::ConverterVersion converterVersion;
 
 	std::stringstream log;
@@ -120,7 +120,7 @@ TEST(ConfigurationTests, PlainModPathRaisesNoWarnings)
 	const auto configuration = Configuration(configurationInput, converterVersion);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_EQ("C:\Users\Ivan\Documents\Paradox Interactive\Victoria 3\mod", configuration.getTargetGameModPath());
+	EXPECT_EQ("C:/Users/Ivan/Documents/Paradox Interactive/Victoria 3/mod", configuration.getTargetGameModPath());
 	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("[WARNING]")));
 }
 
@@ -129,7 +129,7 @@ TEST(ConfigurationTests, CyrillicModPathRaisesWarning)
 	std::stringstream configurationInput;
 	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
 	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
-	configurationInput << "targetGameModPath = \"C:\Users\\xD0\x98\xD0\xB2\xD0\xB0\xD0\xBD\Documents\Paradox Interactive\Victoria 3\mod\"\n"; // Иван
+	configurationInput << "targetGameModPath = \"C:/Users/\xD0\x98\xD0\xB2\xD0\xB0\xD0\xBD/Documents/Paradox Interactive/Victoria 3/mod\"\n"; // Иван
 	const commonItems::ConverterVersion converterVersion;
 
 	std::stringstream log;
@@ -147,7 +147,7 @@ TEST(ConfigurationTests, OneDriveModPathRaisesWarning)
 	std::stringstream configurationInput;
 	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
 	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
-	configurationInput << "targetGameModPath = \"C:\Users\Ivan\OneDrive\Documents\Paradox Interactive\Victoria 3\mod\"\n";
+	configurationInput << "targetGameModPath = \"C:/Users/Ivan/OneDrive/Documents/Paradox Interactive/Victoria 3/mod\"\n";
 	const commonItems::ConverterVersion converterVersion;
 
 	std::stringstream log;
