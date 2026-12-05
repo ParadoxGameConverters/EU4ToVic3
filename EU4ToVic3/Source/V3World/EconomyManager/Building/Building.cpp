@@ -65,6 +65,14 @@ void V3::Building::registerKeys(const std::map<std::string, int>& costTiers)
 
 void V3::Building::addInvestor(const int theLevel, const std::string& type, const std::string& theState, const std::string& theNation)
 {
+	for (auto& existing: shareholders)
+	{
+		if (existing.type == type && existing.tag == theNation && existing.state == theState)
+		{
+			existing.level += theLevel;
+			return;
+		}
+	}
 	shareholders.push_back({type, theNation, theState, theLevel});
 }
 
