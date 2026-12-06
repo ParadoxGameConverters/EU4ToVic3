@@ -44,20 +44,24 @@ void Configuration::registerKeys()
 	// ------ config stuff
 
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
-		EU4SaveGamePath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU4 savegame path: " << EU4SaveGamePath.string();
+		const auto path = commonItems::getString(theStream);
+		EU4SaveGamePath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU4 savegame path: " << path;
 	});
 	registerKeyword("EU4directory", [this](std::istream& theStream) {
-		EU4Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU4 path: " << EU4Path.string();
+		const auto path = commonItems::getString(theStream);
+		EU4Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU4 path: " << path;
 	});
 	registerKeyword("EU4DocumentsDirectory", [this](std::istream& theStream) {
-		EU4DocumentsPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU4 documents path: " << EU4DocumentsPath.string();
+		const auto path = commonItems::getString(theStream);
+		EU4DocumentsPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU4 documents path: " << path;
 	});
 	registerKeyword("Vic3directory", [this](std::istream& theStream) {
-		Vic3Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Vic3 path: " << Vic3Path.string();
+		const auto path = commonItems::getString(theStream);
+		Vic3Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "Vic3 path: " << path;
 	});
 	registerKeyword("targetGameModPath", [this](std::istream& theStream) {
 		targetGameModPath = commonItems::getString(theStream);
@@ -127,8 +131,9 @@ void Configuration::registerKeys()
 		Log(LogLevel::Info) << "Form Blocs: " << formBlocsString;
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
-		outputName = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Output Name: " << outputName.string();
+		const auto nameString = commonItems::getString(theStream);
+		outputName = std::filesystem::u8path(nameString);
+		Log(LogLevel::Info) << "Output Name: " << nameString;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -186,11 +191,13 @@ void Configuration::setOutputName()
 	std::string outputNameString;
 	if (outputName.empty())
 	{
-		outputNameString = EU4SaveGamePath.filename().stem().string();
+		const auto& u8Name = EU4SaveGamePath.filename().stem().u8string();
+		outputNameString = std::string(u8Name.begin(), u8Name.end());
 	}
 	else
 	{
-		outputNameString = outputName.string();
+		const auto& u8Name = outputName.u8string();
+		outputNameString = std::string(u8Name.begin(), u8Name.end());
 	}
 
 	outputNameString = replaceCharacter(outputNameString, '-');
