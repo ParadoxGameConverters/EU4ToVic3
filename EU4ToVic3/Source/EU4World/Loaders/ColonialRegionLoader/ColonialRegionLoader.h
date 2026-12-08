@@ -3,6 +3,7 @@
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
 #include <map>
+#include <set>
 
 namespace EU4
 {
@@ -15,11 +16,13 @@ class ColonialRegionLoader: commonItems::parser
 	void loadColonialRegions(const commonItems::ModFilesystem& modFS);
 
 	[[nodiscard]] std::optional<std::string> getColonialRegionForProvince(int province) const;
+	[[nodiscard]] const auto& getColonialNameKeys() const { return colonialNameKeys; } // every region's, all in one bag.
 
   private:
 	void registerKeys();
 
 	std::map<int, std::string> provinceToColonialRegions;
+	std::set<std::string> colonialNameKeys;
 };
 } // namespace EU4
 

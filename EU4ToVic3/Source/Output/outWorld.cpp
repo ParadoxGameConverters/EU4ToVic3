@@ -121,6 +121,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportCultureLocs(outputName, world.getCultureMapper().getV3CultureDefinitions(), knownLocs);
 	exportCharacterLocs(outputName, world.getPoliticalManager().getCountries(), knownLocs);
 	exportPowerBlocLocs(outputName, world.getPoliticalManager().getPowerBlocs());
+	exportColonialRenameLocs(outputName, world.getPoliticalManager().getColonialRenames());
 	Log(LogLevel::Progress) << "91 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
@@ -129,6 +130,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportHistoryPopulations(outputName, world.getPoliticalManager().getCountries());
 	exportReleasables(outputName, world.getPoliticalManager().getCountries());
 	exportMajorFormables(outputName, world.getPoliticalManager().getMajorFormables());
+	exportColonialRenameDecisions(outputName, world.getPoliticalManager().getColonialRenames());
 	Log(LogLevel::Progress) << "92 %";
 
 	Log(LogLevel::Info) << "<- Writing Diplomacy";

@@ -25,6 +25,29 @@ void OUT::exportPowerBlocLocs(const std::filesystem::path& outputName, const std
 	}
 }
 
+void OUT::exportColonialRenameLocs(const std::filesystem::path& outputName, const std::map<std::string, std::string>& colonialRenames)
+{
+	const std::set<std::string> knownVic3Localizations =
+		 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
+
+	for (const auto& language: knownVic3Localizations)
+	{
+		std::ofstream output("output" / outputName / "localization" / language / ("replace/converted_colonial_renames_l_" + language + ".yml"));
+		if (!output.is_open())
+			throw std::runtime_error("output/" + outputName.string() + "/localization/" + language + "/replace/converted_colonial_renames_l_" + language + ".yml");
+
+		output << commonItems::utf8BOM << "l_" << language << ":\n";
+		for (const auto& [tag, colonialTag]: colonialRenames)
+		{
+			const auto key = "converted_" + tag + "_becomes_" + colonialTag + "_decision";
+			output << " " << key << ": \"Become $" << colonialTag << "$\"\n";
+			output << " " << key << "_desc: \"We kept the name our founders gave us while we answered to an overlord. Now that we are free, we may "
+					 << "take up the name the world knows our land by.\"\n";
+		}
+		output.close();
+	}
+}
+
 void OUT::exportCountryNamesAdjectivesAndFlavor(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
 	 const V3::LocalizationLoader& knownLocs)

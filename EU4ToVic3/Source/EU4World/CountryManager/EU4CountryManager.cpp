@@ -4,6 +4,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "RegionManager/RegionManager.h"
+#include <algorithm>
 #include <iomanip>
 #include <ranges>
 
@@ -238,6 +239,76 @@ void EU4::CountryManager::injectLocalizations()
 			}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
+}
+
+void EU4::CountryManager::flagCustomColonialNames(const RegionManager& regionManager)
+{
+	// When a colony forms, EU4 offers a name from colonial_regions - "Thirteen Colonies", "[Root.GetAdjective] Brazil" and such, in
+	// whatever language the game is in - and the player can type in anything else. The save keeps either as plain text, with no
+	// word on which it was, so we look for names that fit none of EU4's.
+	std::set<std::string> nameTemplates;
+	for (const auto& key: regionManager.getColonialNameKeys())
+		if (const auto& localizations = localizationLoader.getTextInEachLanguage(key); localizations)
+			for (const auto& text: *localizations | std::views::values)
+				nameTemplates.emplace(text);
+	if (nameTemplates.empty())
+	{
+		Log(LogLevel::Warning) << "No colonial names to compare colonies against. Assuming none was renamed.";
+		return;
+	}
+
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		// Colonies that formed a nation (USA) go by their tag's localization. Only names from the save (C01's) can be the player's.
+		if (!country->isColony() || country->getName().empty() || !country->getAllNameLocalizations().empty())
+			continue;
+		const auto& name = country->getName();
+		if (std::ranges::any_of(nameTemplates, [&name](const std::string& nameTemplate) {
+				 return nameFitsColonialTemplate(name, nameTemplate);
+			 }))
+			continue;
+
+		country->setCustomName();
+		Log(LogLevel::Debug) << "Colony " << country->getTag() << " was named " << name << " by its player.";
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " colonies were named by their players.";
+}
+
+bool EU4::CountryManager::nameFitsColonialTemplate(const std::string& name, const std::string& nameTemplate)
+{
+	// "[Root.GetAdjective] Brazil" fits "Portuguese Brazil" and "Navarra's Brazil": whatever is in brackets can be anything (but not
+	// nothing), and the rest must be there as it is, in that order.
+	std::vector<std::string> pieces; // the literal text around the brackets. One more piece than brackets, even if it's empty.
+	std::string::size_type start = 0;
+	while (true)
+	{
+		const auto open = nameTemplate.find('[', start);
+		const auto close = open == std::string::npos ? std::string::npos : nameTemplate.find(']', open);
+		if (close == std::string::npos)
+		{
+			pieces.emplace_back(nameTemplate.substr(start));
+			break;
+		}
+		pieces.emplace_back(nameTemplate.substr(start, open - start));
+		start = close + 1;
+	}
+
+	if (pieces.size() == 1)
+		return name == nameTemplate;
+	if (!name.starts_with(pieces.front()))
+		return false;
+
+	auto position = pieces.front().size();
+	for (auto piece = std::next(pieces.begin()); piece != std::prev(pieces.end()); ++piece)
+	{
+		const auto found = name.find(*piece, position + 1);
+		if (found == std::string::npos)
+			return false;
+		position = found + piece->size();
+	}
+	return name.size() >= position + 1 + pieces.back().size() && name.ends_with(pieces.back());
 }
 
 void EU4::CountryManager::filterDeadNations(Configuration::DEADCORES toggle)

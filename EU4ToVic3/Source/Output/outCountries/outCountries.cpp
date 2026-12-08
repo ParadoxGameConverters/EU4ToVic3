@@ -210,3 +210,37 @@ void OUT::exportMajorFormables(const std::filesystem::path& outputName, const st
 		outMajorFormable(output, tag, formable);
 	output.close();
 }
+
+void OUT::outColonialRenameDecision(std::ostream& output, const std::string& tag, const std::string& colonialTag)
+{
+	// A renamed colony kept its name and tag under its overlord. Once free, it may take up the colonial tag that was set aside for it.
+	output << "converted_" << tag << "_becomes_" << colonialTag << "_decision = {\n";
+	output << "\tis_shown = {\n";
+	output << "\t\texists = c:" << tag << "\n";
+	output << "\t\tc:" << tag << " ?= THIS\n";
+	output << "\t\tNOT = { exists = c:" << colonialTag << " }\n"; // someone else got there first.
+	output << "\t}\n";
+	output << "\tpossible = {\n";
+	output << "\t\tis_subject = no\n";
+	output << "\t}\n";
+	output << "\twhen_taken = {\n";
+	output << "\t\tchange_tag = " << colonialTag << "\n";
+	output << "\t}\n";
+	output << "\tai_chance = {\n";
+	output << "\t\tvalue = 1\n"; // AI colonies too: historical tags bring vanilla flavor, and HoI4 converters know them.
+	output << "\t}\n";
+	output << "}\n\n";
+}
+
+void OUT::exportColonialRenameDecisions(const std::filesystem::path& outputName, const std::map<std::string, std::string>& colonialRenames)
+{
+	std::filesystem::create_directories("output" / outputName / "common/decisions");
+	std::ofstream output("output" / outputName / "common/decisions/converted_colonial_renames.txt");
+	if (!output.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/decisions/converted_colonial_renames.txt");
+
+	output << commonItems::utf8BOM;
+	for (const auto& [tag, colonialTag]: colonialRenames)
+		outColonialRenameDecision(output, tag, colonialTag);
+	output.close();
+}

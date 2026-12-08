@@ -99,6 +99,8 @@ EU4::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Injecting Localizations into Countries";
 	countryManager.injectLocalizations();
+	Log(LogLevel::Info) << "-> Spotting Colonies Their Players Named";
+	countryManager.flagCustomColonialNames(regionManager);
 	Log(LogLevel::Progress) << "25 %";
 
 	Log(LogLevel::Info) << "-> Viva la revolution?";
