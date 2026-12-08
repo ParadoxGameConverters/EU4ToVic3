@@ -26,7 +26,13 @@ void outSubState(std::ostream& output, const V3::SubState& substate)
 void outState(std::ostream& output, const V3::State& state)
 {
 	output << "\ts:" << state.getName() << " = {\n";
-	for (const auto& substate: state.getSubStates())
+	// Smallest first, as vanilla does. Every create_state fires on_state_created, whose naming scripts look up the state of
+	// small places like islands (p:x902089.state for Fernando Po), and those must already have one.
+	auto substates = state.getSubStates();
+	std::ranges::stable_sort(substates, {}, [](const auto& substate) {
+		return substate->getProvinces().size();
+	});
+	for (const auto& substate: substates)
 		outSubState(output, *substate);
 	for (const auto& homeLand: state.getHomelands())
 		output << "\t\tadd_homeland = cu:" << homeLand << "\n";
