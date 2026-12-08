@@ -1,6 +1,7 @@
 #include "outCommonHistoryStates.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
+#include <algorithm>
 #include <fstream>
 #include <ranges>
 
