@@ -93,7 +93,7 @@ class Country: commonItems::parser
 	// dependent stuff
 	[[nodiscard]] auto isColony() const { return colony; }
 	void setColony(bool isColony) { colony = isColony; }
-	// The player named this colony when it formed, instead of taking the name EU4 offered. It keeps its tag and name.
+	// The player named this colony when it formed, instead of taking the name EU4 offered.
 	[[nodiscard]] auto hasCustomName() const { return customName; }
 	void setCustomName() { customName = true; }
 	[[nodiscard]] auto isTradeCompany() const { return tradeCompany; }

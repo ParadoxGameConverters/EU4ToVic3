@@ -1092,15 +1092,13 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	Log(LogLevel::Info) << "-> Attempting colonial tag replacement.";
 
 	std::map<std::string, std::string> tagsToUpdate; // new->old
+	std::set<std::string> reservedTags;					 // set aside for renamed colonies, see below.
 
 	for (const auto& [tag, country]: countries)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
 			continue;
 		if (!country->getSourceCountry()->isColony())
-			continue;
-		// A colony its player named is no longer Mexico or Peru, but whatever they called it. It keeps its tag and its name.
-		if (country->getSourceCountry()->hasCustomName())
 			continue;
 
 		// focus only on CXX countries. On vic3 side as well! We don't want to delete canonical vic3 countries!
@@ -1110,15 +1108,27 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 
 		if (const auto replacement = colonialTagMapper.matchColonialTag(*country, colonialRegionMapper, clayManager); replacement)
 		{
-			if (isValidForColonialReplacement(*replacement) && !tagsToUpdate.contains(*replacement))
-				tagsToUpdate.emplace(*replacement, tag);
+			if (!isValidForColonialReplacement(*replacement) || tagsToUpdate.contains(*replacement) || reservedTags.contains(*replacement))
+				continue;
+
+			// A colony its player named, still under its overlord, is no longer Mexico or Peru, but whatever they called it. It keeps
+			// its tag and its name, and Mexico waits for it: should it break free, a decision lets it become Mexico. Colonies that are
+			// free already get Mexico right away, whatever they were called.
+			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverLord().empty())
+			{
+				reservedTags.emplace(*replacement);
+				colonialRenames.emplace(tag, *replacement);
+				continue;
+			}
+			tagsToUpdate.emplace(*replacement, tag);
 		}
 	}
 
 	for (const auto& [replacement, tag]: tagsToUpdate)
 		changeTag(replacement, tag);
 
-	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags.";
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags, and set " << colonialRenames.size()
+							  << " aside for renamed colonies.";
 }
 
 bool V3::PoliticalManager::isValidForColonialReplacement(const std::string& tag) const

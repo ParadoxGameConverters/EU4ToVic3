@@ -91,6 +91,8 @@ class PoliticalManager
 	[[nodiscard]] bool isTagDecentralized(const std::string& v3Tag) const;
 	[[nodiscard]] std::map<std::string, Law> getLawsMap() const { return lawMapper.getLaws(); }
 	[[nodiscard]] const auto& getMajorFormables() const { return majorFormablesLoader.getMajorFormables(); }
+	// Renamed colonies that keep their names: our tag -> the colonial tag set aside for us, should we break free.
+	[[nodiscard]] const auto& getColonialRenames() const { return colonialRenames; }
 
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper,
 		 const mappers::ReligionMapper& religionMapper,
@@ -169,6 +171,8 @@ class PoliticalManager
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
 	MajorFormablesLoader majorFormablesLoader;
+
+	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };
 } // namespace V3
 #endif // POLITICAL_MANAGER_H
