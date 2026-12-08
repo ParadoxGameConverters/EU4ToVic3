@@ -1277,7 +1277,10 @@ void V3::PoliticalManager::injectDynamicCulturesIntoFormables(mappers::CultureMa
 			{
 				// We need its Vic3 equivalent, related stuff are eu4.
 				const auto& cultureMatch = cultureMapper.cultureMatch(clayManager, cultureLoader, religionLoader, relatedCulture, "", "", "", false, false);
-				if (cultureMatch)
+				// A culture nobody speaks anymore has no religion from the census, and Vic3 takes a country's religion from its
+				// first culture, so it would leave the formable without one.
+				const auto& definitions = cultureMapper.getV3CultureDefinitions();
+				if (cultureMatch && definitions.contains(*cultureMatch) && !definitions.at(*cultureMatch).religion.empty())
 				{
 					data.cultures.insert(*cultureMatch);
 				}
