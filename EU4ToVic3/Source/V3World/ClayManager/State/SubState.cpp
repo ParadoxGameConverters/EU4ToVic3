@@ -447,10 +447,10 @@ bool V3::SubState::hasCapacity(const Building& building,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap) const
 {
-	// Check building cap first.
+	// Check building cap first. The cap is the most levels a state may hold, not how many more we may add.
 	if (building.isCappedByGov())
 	{
-		return getGovCapacity(building.getName(), lawsMap, techMap, traitMap) > 0;
+		return getGovCapacity(building.getName(), lawsMap, techMap, traitMap) > building.getLevel();
 	}
 
 	// If no cap on building, return true.
