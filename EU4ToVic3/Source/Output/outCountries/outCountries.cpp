@@ -218,16 +218,16 @@ void OUT::outColonialRenameDecision(std::ostream& output, const std::string& tag
 	output << "\tis_shown = {\n";
 	output << "\t\texists = c:" << tag << "\n";
 	output << "\t\tc:" << tag << " ?= THIS\n";
+	output << "\t\tNOT = { exists = c:" << colonialTag << " }\n"; // someone else got there first.
 	output << "\t}\n";
 	output << "\tpossible = {\n";
 	output << "\t\tis_subject = no\n";
-	output << "\t\tNOT = { exists = c:" << colonialTag << " }\n";
 	output << "\t}\n";
 	output << "\twhen_taken = {\n";
 	output << "\t\tchange_tag = " << colonialTag << "\n";
 	output << "\t}\n";
 	output << "\tai_chance = {\n";
-	output << "\t\tvalue = 0\n";
+	output << "\t\tvalue = 1\n"; // AI colonies too: historical tags bring vanilla flavor, and HoI4 converters know them.
 	output << "\t}\n";
 	output << "}\n\n";
 }
