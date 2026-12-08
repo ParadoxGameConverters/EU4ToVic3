@@ -42,6 +42,7 @@ class CountryManager: public commonItems::parser
 	void buildManufactoryCounts() const;
 	void injectColorsIntoCountries();
 	void injectLocalizations();
+	void flagCustomColonialNames(const RegionManager& regionManager);
 	void mergeNations();
 	void filterDeadNations(Configuration::DEADCORES toggle);
 	void assignGPStatuses();
@@ -72,6 +73,7 @@ class CountryManager: public commonItems::parser
 		 DiplomacyParser& diplomacyParser);
 
 	[[nodiscard]] std::string generateNewTag();
+	[[nodiscard]] static bool nameFitsColonialTemplate(const std::string& name, const std::string& nameTemplate);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
 

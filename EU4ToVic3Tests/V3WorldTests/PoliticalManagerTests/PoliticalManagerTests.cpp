@@ -409,3 +409,35 @@ TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
 	// Japanese countries have the Warrior Caste, and only decentralized countries may be chiefdoms.
 	EXPECT_THAT(japan.getProcessedData().laws, testing::UnorderedElementsAre("law_warrior_caste", "law_monarchy"));
 }
+
+TEST(V3World_PoliticalManagerTests, ColoniesTheirPlayersNamedKeepTheirTagsAndLeaveColonialTagsToOthers)
+{
+	// Two British colonies sit in British Columbia, and there's one Columbia (COL) to go around. The player named C01 Vinland, so it
+	// stays Vinland under its generated tag, and British Columbia gets COL.
+	std::stringstream vinlandInput("colonial_parent = GBR name = \"Vinland\"");
+	const auto vinland = std::make_shared<EU4::Country>("C01", vinlandInput);
+	vinland->setCustomName();
+	std::stringstream britishColumbiaInput("colonial_parent = GBR name = \"British Columbia\"");
+	const auto britishColumbia = std::make_shared<EU4::Country>("C02", britishColumbiaInput);
+
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU4Countries({{"C01", vinland}, {"C02", britishColumbia}});
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = "STATE_BRITISH_COLUMBIA";
+		country->setProcessedData(data);
+		country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto vinlandTag = *countryMapper->getV3Tag("C01");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	ASSERT_TRUE(politicalManager.getCountry(vinlandTag));
+	EXPECT_EQ("C01", politicalManager.getCountry(vinlandTag)->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("COL"));
+	EXPECT_EQ("C02", politicalManager.getCountry("COL")->getSourceCountry()->getTag());
+}

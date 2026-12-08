@@ -93,6 +93,9 @@ class Country: commonItems::parser
 	// dependent stuff
 	[[nodiscard]] auto isColony() const { return colony; }
 	void setColony(bool isColony) { colony = isColony; }
+	// The player named this colony when it formed, instead of taking the name EU4 offered. It keeps its tag and name.
+	[[nodiscard]] auto hasCustomName() const { return customName; }
+	void setCustomName() { customName = true; }
 	[[nodiscard]] auto isTradeCompany() const { return tradeCompany; }
 	void setTradeCompany() { tradeCompany = true; }
 	[[nodiscard]] const auto& getOverLord() const { return overlord; }
@@ -203,6 +206,7 @@ class Country: commonItems::parser
 	double armyProfessionalism = 0;
 
 	bool colony = false;
+	bool customName = false;
 	bool tradeCompany = false;
 	bool isHuman = false;
 	std::string overlord;

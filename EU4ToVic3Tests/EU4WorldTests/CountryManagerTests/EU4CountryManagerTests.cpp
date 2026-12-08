@@ -1,5 +1,6 @@
 #include "CommonFunctions.h"
 #include "CountryManager/EU4CountryManager.h"
+#include "RegionManager/RegionManager.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 using testing::UnorderedElementsAre;
@@ -318,6 +319,69 @@ TEST(EU4World_CountryManagerTests, LocalizationsCanBeInjected)
 	EXPECT_EQ("le default c adj", manager.getCountry("CCC")->getAdjective("english"));
 	EXPECT_EQ("le default c adj", manager.getCountry("CCC")->getAdjective("french"));
 	EXPECT_EQ("le default c adj", manager.getCountry("CCC")->getAdjective("nonsense"));
+}
+
+TEST(EU4World_CountryManagerTests, ColoniesTheirPlayersNamedAreTellableFromTheOnesEU4Named)
+{
+	// The names EU4 offers new colonies, in English and in French.
+	std::stringstream regionInput;
+	regionInput << "colonial_brazil = { names = { name = \"COLONIAL_BRAZIL_Brazil\" } names = { name = \"COLONIAL_REGION_New_Root_GetName\" } }\n";
+	regionInput << "colonial_eastern_america = { names = { name = \"COLONIAL_EASTERN_AMERICA_Thirteen_Colonies\" } }\n";
+	EU4::ColonialRegionLoader colonialRegionLoader;
+	colonialRegionLoader.loadColonialRegions(regionInput);
+	EU4::RegionManager regionManager;
+	regionManager.loadColonialRegions(colonialRegionLoader);
+
+	std::stringstream english;
+	english << commonItems::utf8BOM << "l_english:\n";
+	english << " COLONIAL_BRAZIL_Brazil: \"[Root.GetAdjective] Brazil\"\n";
+	english << " COLONIAL_REGION_New_Root_GetName: \"New [Root.GetName]\"\n";
+	english << " COLONIAL_EASTERN_AMERICA_Thirteen_Colonies: \"Thirteen Colonies\"\n";
+	english << " USA: \"United States\"\n";
+	std::stringstream french;
+	french << commonItems::utf8BOM << "l_french:\n";
+	french << " COLONIAL_BRAZIL_Brazil: \"Br\xc3\xa9sil [Root.GetAdjective]\"\n"; // localizations are UTF-8.
+	EU4::EU4LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(english);
+	localizationLoader.loadLocalizations(french);
+
+	std::stringstream countryInput;
+	countryInput << "C01 = { colonial_parent = POR name = \"Portuguese Brazil\" }\n"; // EU4's name, with the adjective filled in.
+	countryInput << "C02 = { colonial_parent = GBR name = \"Thirteen Colonies\" }\n"; // EU4's name, as it is.
+	countryInput << "C03 = { colonial_parent = FRA name = \"Br\xe9sil fran\xe7"
+						 "ais\" }\n";																  // EU4's name, from a game played in French. Saves are in 1252.
+	countryInput << "C04 = { colonial_parent = NOR name = \"Vinland\" }\n";		  // the player's.
+	countryInput << "C05 = { colonial_parent = VEN name = \"New Dalmatia\" }\n"; // the player's, but it fits "New [Root.GetName]".
+	countryInput << "USA = { colonial_parent = GBR }\n";								  // formed a nation, goes by the tag's name.
+	countryInput << "FRA = { name = \"Gaul\" }\n";										  // no colony, not our business.
+	EU4::CountryManager manager;
+	manager.loadCountries(countryInput);
+	manager.loadLocalizations(localizationLoader);
+	manager.injectLocalizations();
+
+	manager.flagCustomColonialNames(regionManager);
+
+	EXPECT_FALSE(manager.getCountry("C01")->hasCustomName());
+	EXPECT_FALSE(manager.getCountry("C02")->hasCustomName());
+	EXPECT_FALSE(manager.getCountry("C03")->hasCustomName());
+	EXPECT_TRUE(manager.getCountry("C04")->hasCustomName());
+	EXPECT_FALSE(manager.getCountry("C05")->hasCustomName()); // can't tell these apart, so the colonial tag gets it.
+	EXPECT_FALSE(manager.getCountry("USA")->hasCustomName());
+	EXPECT_FALSE(manager.getCountry("FRA")->hasCustomName());
+}
+
+TEST(EU4World_CountryManagerTests, WithoutColonialNamesToCompareToNoColonyCountsAsRenamed)
+{
+	// A mod with colonial regions but no names (or a broken install) mustn't make every colony keep its C01 tag.
+	EU4::RegionManager regionManager;
+	std::stringstream countryInput;
+	countryInput << "C01 = { colonial_parent = POR name = \"Portuguese Brazil\" }\n";
+	EU4::CountryManager manager;
+	manager.loadCountries(countryInput);
+
+	manager.flagCustomColonialNames(regionManager);
+
+	EXPECT_FALSE(manager.getCountry("C01")->hasCustomName());
 }
 
 TEST(EU4World_CountryManagerTests, EmptyNationsAreDeleted)

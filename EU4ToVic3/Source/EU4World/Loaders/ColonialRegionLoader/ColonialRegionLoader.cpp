@@ -37,6 +37,7 @@ void EU4::ColonialRegionLoader::registerKeys()
 		const ColonialRegion newRegion(theStream);
 		for (const auto& provinceID: newRegion.getProvinces())
 			provinceToColonialRegions.emplace(provinceID, regionName);
+		colonialNameKeys.insert(newRegion.getNameKeys().begin(), newRegion.getNameKeys().end());
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -1099,6 +1099,9 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 			continue;
 		if (!country->getSourceCountry()->isColony())
 			continue;
+		// A colony its player named is no longer Mexico or Peru, but whatever they called it. It keeps its tag and its name.
+		if (country->getSourceCountry()->hasCustomName())
+			continue;
 
 		// focus only on CXX countries. On vic3 side as well! We don't want to delete canonical vic3 countries!
 		const auto& eu4tag = country->getSourceCountry()->getTag();

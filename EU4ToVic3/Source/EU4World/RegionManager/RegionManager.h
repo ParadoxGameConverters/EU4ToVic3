@@ -20,6 +20,7 @@ class RegionManager: commonItems::parser
 
 	void loadColonialRegions(const commonItems::ModFilesystem& modFS) { colonialRegionLoader.loadColonialRegions(modFS); }
 	void loadColonialRegions(const ColonialRegionLoader& loader) { colonialRegionLoader = loader; } // testing
+	[[nodiscard]] const auto& getColonialNameKeys() const { return colonialRegionLoader.getColonialNameKeys(); }
 
 	void loadTradeCompanies(const commonItems::ModFilesystem& modFS) { tradeCompanyLoader.loadTradeCompanies(modFS); }
 	void loadExcludedTradeCompanies(const std::filesystem::path& filePath) { tradeCompanyLoader.loadExcludedTradeCompanies(filePath); }
