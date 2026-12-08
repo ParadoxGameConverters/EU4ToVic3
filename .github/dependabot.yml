@@ -11,4 +11,7 @@ updates:
   - package-ecosystem: "gitsubmodule"
     directory: "/"
     schedule:
-      interval: "monthly"
+      # Staggered so updates land in dependency order: commonItems on the 1st,
+      # Fronter on the 4th, converters on the 7th (06:00 UTC).
+      interval: "cron"
+      cronjob: "0 6 7 * *"
