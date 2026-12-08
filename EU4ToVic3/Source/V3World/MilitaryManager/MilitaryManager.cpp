@@ -221,13 +221,28 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	auto movedCounter = 0;
 	auto conscriptedCounter = 0;
 	auto droppedCounter = 0;
+	auto landlockedCounter = 0;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!regiments.contains(tag) && !ships.contains(tag))
 			continue;
 		std::set<std::string> ownedStates;
+		std::set<std::string> coastalStates; // Vic3 only bases a fleet in a region where we hold a coastal state.
+		// Vic3 adds a level of barracks (or conscription center) for every battalion, on top of what our economy already built there,
+		// so those levels count against the law cap too.
+		std::map<std::pair<std::string, bool>, int> used; // (state, conscript) -> levels taken
 		for (const auto& subState: country->getSubStates())
-			ownedStates.emplace(subState->getHomeStateName());
+		{
+			const auto& stateName = subState->getHomeStateName();
+			ownedStates.emplace(stateName);
+			if (subState->isCoastal())
+				coastalStates.emplace(stateName);
+			for (const auto& building: subState->getBuildings())
+				if (building->getName() == "building_barrack")
+					used[{stateName, false}] += building->getLevel();
+				else if (building->getName() == "building_conscription_center")
+					used[{stateName, true}] += building->getLevel();
+		}
 		const auto& capital = country->getProcessedData().capitalStateName;
 		const auto& techs = country->getProcessedData().techs;
 		// Troops from land we no longer hold muster at the capital.
@@ -244,7 +259,6 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 		// into the conscript pool.
 		const auto barrackCap = getLawCap(*country, "building_barrack", lawsMap);
 		const auto conscriptCap = getLawCap(*country, "building_conscription_center", lawsMap);
-		std::map<std::pair<std::string, bool>, int> used; // (state, conscript) -> battalions
 		std::vector<CombatUnit> placed;
 		const auto place = [&](const CombatUnit& unit) -> int {
 			const auto& cap = unit.conscript ? conscriptCap : barrackCap;
@@ -328,6 +342,17 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 		for (const auto& army: armies | std::views::values)
 			formations[tag].emplace_back(army);
 
+		// Ships berth at the nearest coast we hold, same region first. A fleet from an inland state (or an inland capital, for
+		// ships of lost ports) would have no HQ and Vic3 would drop it.
+		const auto berthedIn = [&](const std::string& stateName) -> std::string {
+			if (stateName.empty())
+				return {};
+			for (const auto& candidate: nearestStates(stateName))
+				if (coastalStates.contains(candidate))
+					return candidate;
+			return {};
+		};
+
 		if (ships.contains(tag))
 		{
 			MilitaryFormation fleet;
@@ -337,9 +362,14 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 			{
 				const auto& [homeState, category] = key;
 				const auto& type = unitTypeMapper.matchUnitType(category, techs);
-				const auto stateName = stationedIn(homeState);
-				if (!type || stateName.empty())
+				const auto stateName = berthedIn(stationedIn(homeState));
+				if (!type)
 					continue;
+				if (stateName.empty())
+				{
+					landlockedCounter += count;
+					continue;
+				}
 				fleet.ships[*type] += count;
 				shipsByState[stateName] += count;
 				shipCounter += count;
@@ -360,4 +390,6 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	Log(LogLevel::Info) << "<> Raised " << battalionCounter << " battalions and " << shipCounter << " ships for " << formations.size() << " countries.";
 	Log(LogLevel::Info) << "<> Barracks were full for " << movedCounter + conscriptedCounter + droppedCounter << " battalions: " << movedCounter
 							  << " moved to other states, " << conscriptedCounter << " made conscripts, " << droppedCounter << " fit nowhere.";
+	if (landlockedCounter > 0)
+		Log(LogLevel::Info) << "<> " << landlockedCounter << " ships were disbanded, their countries hold no coast.";
 }
