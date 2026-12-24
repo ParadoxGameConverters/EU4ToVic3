@@ -1,6 +1,7 @@
 #include "LocalizationLoader.h"
 #include "Log.h"
 #include <fstream>
+#include <ranges>
 
 void V3::LocalizationLoader::scrapeLocalizations(const commonItems::ModFilesystem& modFS)
 {
@@ -12,6 +13,12 @@ void V3::LocalizationLoader::scrapeLocalizations(const commonItems::ModFilesyste
 		scrapeLanguage(lang, modFS);
 
 	Log(LogLevel::Info) << ">> " << localizations.size() << " words read.";
+}
+
+void V3::LocalizationLoader::registerKeys(helpers::LocKeyRegistry& registry) const
+{
+	for (const auto& key: localizations | std::views::keys)
+		registry.addKey(key);
 }
 
 void V3::LocalizationLoader::scrapeLanguage(const std::string& language, const commonItems::ModFilesystem& modFS)

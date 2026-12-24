@@ -88,6 +88,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	vanillaLocalizationLoader.registerKeys(*locKeyRegistry); // the game's texts, and blankMod's
+	countryMapper->setLocKeyRegistry(locKeyRegistry);
+	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
