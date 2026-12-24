@@ -74,6 +74,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadLawMapperRules("configurables/law_map.txt");
 	politicalManager.loadLawDefinitions(dwFS);
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	politicalManager.loadSubjectTypes(allFS);
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");

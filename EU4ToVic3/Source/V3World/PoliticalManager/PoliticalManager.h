@@ -15,6 +15,7 @@
 #include "LawMapper/LawMapper.h"
 #include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -65,6 +66,8 @@ class PoliticalManager
 	void loadLawMapperRules(const std::filesystem::path& filePath);
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
+	void loadSubjectTypes(const commonItems::ModFilesystem& modFS);
+	void loadSubjectTypes(std::istream& theStream);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadPoliticalDefines(const std::filesystem::path& filePath);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
@@ -176,6 +179,7 @@ class PoliticalManager
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
 	MajorFormablesLoader majorFormablesLoader;
+	SubjectTypeLoader subjectTypeLoader;
 
 	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };

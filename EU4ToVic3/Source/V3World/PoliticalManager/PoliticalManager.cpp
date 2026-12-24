@@ -144,6 +144,16 @@ void V3::PoliticalManager::loadDiplomaticMapperRules(const std::filesystem::path
 	diplomaticMapper.loadMappingRules(filePath);
 }
 
+void V3::PoliticalManager::loadSubjectTypes(const commonItems::ModFilesystem& modFS)
+{
+	subjectTypeLoader.loadSubjectTypes(modFS);
+}
+
+void V3::PoliticalManager::loadSubjectTypes(std::istream& theStream)
+{
+	subjectTypeLoader.loadSubjectTypes(theStream);
+}
+
 void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::path& filePath)
 {
 	characterTraitMapper.loadMappingRules(filePath);
@@ -597,7 +607,6 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 {
 	Log(LogLevel::Info) << "-> Transcribing diplomatic agreements.";
 
-	const std::set<std::string> subjects = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal"};
 	auto skippedSubjects = 0;
 
 	for (auto& agreement: eu4Agreements)
@@ -705,7 +714,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 				continue;
 		}
 
-		if (subjects.contains(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
+		if (subjectTypeLoader.isSubjectType(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
 		{
 			// Vic3 1.15 subject types take no decentralized countries on either side, and breaks such pacts on day one.
 			// Relations keep their boost.
@@ -713,7 +722,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			continue;
 		}
 
-		if (subjects.contains(newAgreement.type))
+		if (subjectTypeLoader.isSubjectType(newAgreement.type))
 		{
 			// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50.
 			newAgreement.libertyDesire = country2->second->getSourceCountry()->getLibertyDesire() - 50;
@@ -748,7 +757,8 @@ void V3::PoliticalManager::createPowerBlocs()
 	std::map<std::string, std::set<std::string>> ownerSubjects;
 	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
 	std::map<std::string, std::string> subjectOwner;
-	std::set<std::string> subjectTypes = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "power_bloc"};
+	auto subjectTypes = subjectTypeLoader.getSubjectTypes();
+	subjectTypes.emplace("power_bloc");
 	std::map<std::string, date> blocStartDates;
 
 	for (const auto& agreement: agreements)
@@ -782,7 +792,7 @@ void V3::PoliticalManager::createPowerBlocs()
 	// For subject chains, we need to throw everything under the overlord, including the owners.
 	for (const auto& [owner, subjects]: ownerSubjects)
 	{
-		if (subjects.contains(owner))
+		if (subjectOwner.contains(owner))
 		{
 			// This nation is both a subject and an owner, possibly a colonial nation or PU having own vassals.
 			auto overlord = subjectOwner.at(owner);
@@ -800,7 +810,7 @@ void V3::PoliticalManager::createPowerBlocs()
 		}
 		else
 		{
-			mergedOwnerSubjects.emplace(owner, subjects);
+			mergedOwnerSubjects[owner].insert(subjects.begin(), subjects.end());
 		}
 		// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
 	}
@@ -813,8 +823,8 @@ void V3::PoliticalManager::createPowerBlocs()
 		std::string locSuffix;
 
 		auto owner = countries.at(overlord);
-		// Ignore dead people.
-		if (owner->getSubStates().empty())
+		// Ignore dead people, and those somebody else leads. Their chain went to the top already.
+		if (owner->getSubStates().empty() || subjectOwner.contains(overlord))
 			continue;
 
 		// Are we, perchance, a revolutionary target?

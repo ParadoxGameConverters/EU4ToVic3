@@ -123,6 +123,22 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 		country->addSubState(std::make_shared<V3::SubState>());
 	return politicalManager;
 }
+
+void prepSubjectTypes(V3::PoliticalManager& politicalManager)
+{
+	std::stringstream subjectTypes;
+	subjectTypes << "subject_type_vassal = {} subject_type_puppet = {} subject_type_colony = {} subject_type_chartered_company = {}";
+	politicalManager.loadSubjectTypes(subjectTypes);
+}
+
+EU4::EU4Agreement agreement(const std::string& type, const std::string& origin, const std::string& target)
+{
+	EU4::EU4Agreement theAgreement;
+	theAgreement.setAgreementType(type);
+	theAgreement.setOriginTag(origin);
+	theAgreement.setTargetTag(target);
+	return theAgreement;
+}
 } // namespace
 
 TEST(V3World_PoliticalManagerTests, PoliticalManagerCanInitializeVanillaCountries)
@@ -342,6 +358,7 @@ TEST(V3World_PoliticalManagerTests, SubjectPactsSkipDecentralizedCountriesButKee
 {
 	auto politicalManager = prepRivals("", "");
 	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+	prepSubjectTypes(politicalManager);
 	const auto& ga2 = politicalManager.getCountries().at("GA2");
 	const auto& x00 = politicalManager.getCountries().at("X00");
 	const auto& ga9 = politicalManager.getCountries().at("GA9");
@@ -370,6 +387,45 @@ TEST(V3World_PoliticalManagerTests, SubjectPactsSkipDecentralizedCountriesButKee
 	// The old ties still show in relations, both ways.
 	EXPECT_EQ(10, ga2->getRelation("X00").getRelations());
 	EXPECT_EQ(10, x00->getRelation("GA2").getRelations());
+}
+
+TEST(V3World_PoliticalManagerTests, ColoniesAreSubjectsToo)
+{
+	auto politicalManager = prepRivals("", "cached_liberty_desire = 70");
+	prepSubjectTypes(politicalManager);
+	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+
+	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("commercial_enterprise", "TA2", "TA9")});
+
+	const auto& agreements = politicalManager.getAgreements();
+	ASSERT_EQ(2, agreements.size());
+	EXPECT_EQ("colony", agreements[0].type);
+	EXPECT_EQ(20, agreements[0].libertyDesire); // Vic3 starts from 50.
+	EXPECT_EQ("chartered_company", agreements[1].type);
+	EXPECT_EQ("GA2", politicalManager.getCountries().at("X00")->getOverlord());
+	EXPECT_EQ("GA2", politicalManager.getCountries().at("GA9")->getOverlord());
+}
+
+TEST(V3World_PoliticalManagerTests, ColoniesAndTheirSubjectsJoinTheirOverlordsPowerBloc)
+{
+	auto politicalManager = prepRivals("government = { government = monarchy }", "government = { government = monarchy }");
+	prepSubjectTypes(politicalManager);
+	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		auto data = country->getProcessedData();
+		data.wasGP = true;
+		country->setProcessedData(data);
+	}
+
+	// GA9 answers to X00, and X00 is a colony of GA2.
+	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("vassal", "TA3", "TA9")});
+	politicalManager.createPowerBlocs();
+
+	// X00 leads no bloc of its own, however great.
+	ASSERT_EQ(1, politicalManager.getPowerBlocs().size());
+	EXPECT_EQ("GA2", politicalManager.getPowerBlocs()[0].owner);
+	EXPECT_THAT(politicalManager.getPowerBlocs()[0].members, testing::UnorderedElementsAre("X00", "GA9"));
 }
 
 TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
