@@ -45,6 +45,7 @@ struct VanillaCommonCountryData
 {
 	std::string type;
 	std::string vanillaType;
+	std::string vanillaTier;
 	std::string tier;
 	std::set<std::string> cultures;
 	std::string religion;

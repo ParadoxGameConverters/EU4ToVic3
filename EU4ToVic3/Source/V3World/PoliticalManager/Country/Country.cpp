@@ -301,6 +301,9 @@ void V3::Country::registerVanillaTypeKeys()
 	registerKeyword("country_type", [this](std::istream& theStream) {
 		vanillaData->vanillaType = commonItems::getString(theStream);
 	});
+	registerKeyword("tier", [this](std::istream& theStream) {
+		vanillaData->vanillaTier = commonItems::getString(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
@@ -445,7 +448,8 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 {
 	if (downTiers && vanillaData && !vanillaData->tier.empty())
 	{
-		processedData.tier = vanillaData->tier;
+		// Decentralized World makes tribal principalities out of the likes of France and China. A country from EU4 is no such tribe.
+		processedData.tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
 		return;
 	}
 

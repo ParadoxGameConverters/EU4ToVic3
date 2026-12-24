@@ -138,6 +138,29 @@ TEST(V3World_CountryTests, CountryWillNotOverrideVic3colorWithEU4ColorIfNone)
 	EXPECT_EQ(commonItems::Color(std::array{4, 5, 6}), country.getProcessedData().color);
 }
 
+TEST(V3World_CountryTests, EU4CountriesTakeVic3TierAndNotTheOneOfTheirDecentralizedVersion)
+{
+	const V3::ClayManager clayManager;
+
+	V3::Country country;
+	std::stringstream decentralized;
+	decentralized << "country_type = decentralized tier = principality";
+	country.initializeCountry(decentralized);
+	std::stringstream vanilla;
+	vanilla << "country_type = recognized tier = empire";
+	country.storeVanillaCountryType(vanilla);
+	country.setTag("FRA");
+
+	const auto srcCountry = std::make_shared<EU4::Country>();
+	srcCountry->setTag("FRA");
+	country.setSourceCountry(srcCountry);
+
+	mappers::CultureMapper culMapper;
+	country.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, {}, true);
+
+	EXPECT_EQ("empire", country.getProcessedData().tier);
+}
+
 TEST(V3World_CountryTests, LocalizationsAreAvailable)
 {
 	const V3::ClayManager clayManager;
