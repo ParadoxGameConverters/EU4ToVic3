@@ -738,8 +738,7 @@ void V3::Country::determineWesternizationWealthAndLiteracy(double topTech,
 
 	calculateBaseLiteracy(religionMapper);
 	calculateWesternization(topTech, topInstitutions, cultureMapper, eurocentrism);
-	if (startDate != Configuration::STARTDATE::Vanilla)
-		adjustLiteracy(datingData, cultureMapper, eurocentrism);
+	adjustLiteracy(datingData, cultureMapper, eurocentrism, startDate);
 	applyLiteracyAndWealthEffects(populationSetupMapper);
 	determineCountryType();
 }
@@ -885,16 +884,23 @@ void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMa
 		processedData.populationEffects.emplace(wealthEffect);
 }
 
-void V3::Country::adjustLiteracy(const DatingData& datingData, const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
+void V3::Country::adjustLiteracy(const DatingData& datingData,
+	 const mappers::CultureMapper& cultureMapper,
+	 const Configuration::EUROCENTRISM eurocentrism,
+	 const Configuration::STARTDATE startDate)
 {
-	auto lastDate = datingData.lastEU4Date;
-	if (lastDate > datingData.hardEndingDate)
-		lastDate = datingData.hardEndingDate;
+	// Only an earlier start is less literate than 1836. Who people are and how far they got matters at any date.
+	if (startDate != Configuration::STARTDATE::Vanilla)
+	{
+		auto lastDate = datingData.lastEU4Date;
+		if (lastDate > datingData.hardEndingDate)
+			lastDate = datingData.hardEndingDate;
 
-	processedData.literacy *= yearCapFactor(lastDate);
+		processedData.literacy *= yearCapFactor(lastDate);
+	}
 
 	// Apply cultural mod.
-	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)
+	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric && !processedData.cultures.empty())
 		processedData.literacy *= 1 + (static_cast<double>(cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin())) - 5.0) * 10.0 / 100.0;
 
 	// Reduce the literacy for non-westernized nations according to their civLevel score.
