@@ -16,3 +16,8 @@ tribal_governments = { tribal native }
 
 # Hordes have a tribal government in EU4, but they're states as well (the Kazakh hordes in Vic3), so tribes with these reforms are too.
 tribal_state_reforms = { steppe_horde great_mongol_state_reform tribe_becomes_horde_reform }
+
+# How many decentralized countries may fill the land nobody in EU4 owns. Decentralized World has hundreds of small ones, and before the new
+# world is colonized they nearly all make it in: a 1521 save had 476, and Vic3 1.15 took over 3 seconds for a day, against a tenth of
+# that with 111. Above this number, natives of the same culture become a single country.
+most_natives = 250

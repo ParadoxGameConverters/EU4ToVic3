@@ -212,6 +212,56 @@ void V3::PoliticalManager::generateDecentralizedCountries(const ClayManager& cla
 	}
 
 	Log(LogLevel::Info) << "<> Generated " << sortedSubstates.size() << " decentralized countries.";
+
+	mergeNatives();
+}
+
+void V3::PoliticalManager::mergeNatives()
+{
+	// Natives are those who fill the land nobody in EU4 owns: Decentralized World's, vanilla's, and the ones we've just generated.
+	std::map<std::string, std::vector<std::shared_ptr<Country>>> nativesByCulture;
+	auto natives = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (country->getSourceCountry() || country->getSubStates().empty())
+			continue;
+		const auto& vanillaData = country->getVanillaData();
+		const auto& type = vanillaData ? vanillaData->type : country->getProcessedData().type;
+		const auto& cultures = vanillaData ? vanillaData->cultures : country->getProcessedData().cultures;
+		if (type != "decentralized" || cultures.empty())
+			continue;
+		nativesByCulture[*cultures.begin()].push_back(country);
+		++natives;
+	}
+
+	if (natives <= politicalDefines.getMostNatives())
+		return;
+
+	const auto countProvinces = [](const std::shared_ptr<Country>& country) {
+		size_t provinces = 0;
+		for (const auto& subState: country->getSubStates())
+			provinces += subState->getProvinces().size();
+		return provinces;
+	};
+
+	for (const auto& kin: nativesByCulture | std::views::values)
+	{
+		const auto largest = *std::ranges::max_element(kin, {}, countProvinces);
+		for (const auto& country: kin)
+		{
+			if (country == largest)
+				continue;
+			for (const auto& subState: country->getSubStates())
+			{
+				subState->setOwner(largest);
+				largest->addSubState(subState);
+			}
+			country->setSubStates({});
+			if (!country->getVanillaData())
+				countries.erase(country->getTag()); // Generated for that land alone, nobody else knows them.
+		}
+	}
+	Log(LogLevel::Info) << "<> Merged " << natives << " decentralized countries into " << nativesByCulture.size() << ", one per culture.";
 }
 
 void V3::PoliticalManager::generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates)

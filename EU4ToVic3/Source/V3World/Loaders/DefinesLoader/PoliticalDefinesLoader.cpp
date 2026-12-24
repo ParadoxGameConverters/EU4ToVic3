@@ -39,5 +39,8 @@ void V3::PoliticalDefinesLoader::registerKeys()
 		const auto& reforms = commonItems::getStrings(theStream);
 		tribalStateReforms = {reforms.begin(), reforms.end()};
 	});
+	registerKeyword("most_natives", [this](std::istream& theStream) {
+		mostNatives = commonItems::getInt(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

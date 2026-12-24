@@ -22,6 +22,7 @@ class PoliticalDefinesLoader: commonItems::parser
 	[[nodiscard]] const auto& getElectedRulerInterestGroup() const { return electedRulerInterestGroup; }
 	[[nodiscard]] const auto& getTribalGovernments() const { return tribalGovernments; }
 	[[nodiscard]] const auto& getTribalStateReforms() const { return tribalStateReforms; }
+	[[nodiscard]] auto getMostNatives() const { return mostNatives; }
 
   private:
 	void registerKeys();
@@ -32,6 +33,7 @@ class PoliticalDefinesLoader: commonItems::parser
 	std::string electedRulerInterestGroup = "ig_landowners";
 	std::set<std::string> tribalGovernments = {"tribal", "native"};
 	std::set<std::string> tribalStateReforms = {"steppe_horde", "great_mongol_state_reform", "tribe_becomes_horde_reform"};
+	int mostNatives = 250;
 };
 } // namespace V3
 

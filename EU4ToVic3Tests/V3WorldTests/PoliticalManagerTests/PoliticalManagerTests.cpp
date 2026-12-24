@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU4Country.h"
@@ -121,6 +122,23 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 	politicalManager.importEU4Countries(countries);
 	for (const auto& country: politicalManager.getCountries() | std::views::values)
 		country->addSubState(std::make_shared<V3::SubState>());
+	return politicalManager;
+}
+
+// The countries of TestFiles/natives, each on a piece of land with one province, and the Wiradjuri (WIR) on two such.
+V3::PoliticalManager prepNatives()
+{
+	const auto nativesFS = commonItems::ModFilesystem("TestFiles/natives", {});
+	V3::PoliticalManager politicalManager;
+	politicalManager.initializeVanillaCountries(nativesFS, nativesFS);
+	politicalManager.loadCountryMapper(std::make_shared<mappers::CountryMapper>());
+	for (const auto& tag: {"KOO", "WIR", "WIR", "YOL", "MAO", "NAT"})
+	{
+		const auto subState = std::make_shared<V3::SubState>();
+		subState->setProvinces({{"x000001", std::make_shared<V3::Province>()}});
+		subState->setOwner(politicalManager.getCountry(tag));
+		politicalManager.getCountry(tag)->addSubState(subState);
+	}
 	return politicalManager;
 }
 } // namespace
@@ -257,6 +275,35 @@ TEST(V3World_PoliticalManagerTests, PoliticalManagerCanGenerateDecentralizedCoun
 
 	// culture is based on original population of STATE_TEST_LAND3 in vanilla installation, thus, swedish.
 	EXPECT_TRUE(x01->getProcessedData().cultures.contains("swedish"));
+}
+
+TEST(V3World_PoliticalManagerTests, TooManyNativesMergeByCulture)
+{
+	auto politicalManager = prepNatives();
+	politicalManager.loadPoliticalDefines("TestFiles/natives/few_natives.txt"); // at most 3, and there are 4
+
+	politicalManager.generateDecentralizedCountries({}, {});
+
+	// Aborigines gather under the Wiradjuri, who have the most land. A settled nation isn't one of them, nor are the Maori.
+	const auto& wiradjuri = politicalManager.getCountry("WIR");
+	ASSERT_EQ(4, wiradjuri->getSubStates().size());
+	for (const auto& subState: wiradjuri->getSubStates())
+		EXPECT_EQ("WIR", subState->getOwnerTag());
+	EXPECT_TRUE(politicalManager.getCountry("KOO")->getSubStates().empty());
+	EXPECT_TRUE(politicalManager.getCountry("YOL")->getSubStates().empty());
+	EXPECT_EQ(1, politicalManager.getCountry("NAT")->getSubStates().size());
+	EXPECT_EQ(1, politicalManager.getCountry("MAO")->getSubStates().size());
+}
+
+TEST(V3World_PoliticalManagerTests, FewNativesStayApart)
+{
+	auto politicalManager = prepNatives(); // the default limit is far above 4
+
+	politicalManager.generateDecentralizedCountries({}, {});
+
+	EXPECT_EQ(1, politicalManager.getCountry("KOO")->getSubStates().size());
+	EXPECT_EQ(2, politicalManager.getCountry("WIR")->getSubStates().size());
+	EXPECT_EQ(1, politicalManager.getCountry("YOL")->getSubStates().size());
 }
 
 TEST(V3World_PoliticalManagerTests, DecentralizedCountriesCanBeFilled)

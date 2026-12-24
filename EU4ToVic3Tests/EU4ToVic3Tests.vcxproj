@@ -431,6 +431,12 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\natives\common\country_definitions\natives.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/natives/common/country_definitions</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\natives\few_natives.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/natives</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_definitions\test_countries.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/country_definitions</DestinationFolders>
     </CopyFileToFolders>

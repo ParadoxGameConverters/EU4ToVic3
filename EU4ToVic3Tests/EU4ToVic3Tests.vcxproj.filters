@@ -801,6 +801,15 @@
     <Filter Include="TestFiles\configurables">
       <UniqueIdentifier>{c6468281-ce5e-4d89-b7f7-b9568d1bc471}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\natives">
+      <UniqueIdentifier>{0206e2bd-928a-4c57-b8ea-be804f65698e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\natives\common">
+      <UniqueIdentifier>{e92cd948-e235-4d4a-a14c-b5a888d2031d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\natives\common\country_definitions">
+      <UniqueIdentifier>{0ba844b8-8754-43f4-a593-07b9ef6e1355}</UniqueIdentifier>
+    </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\country_definitions">
       <UniqueIdentifier>{271da9b9-e451-4e20-8585-a9f9e2f1c32c}</UniqueIdentifier>
     </Filter>
@@ -1210,6 +1219,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\map_data\state_regions\chunks_region.txt">
       <Filter>TestFiles\vic3installation\game\map_data\state_regions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\natives\common\country_definitions\natives.txt">
+      <Filter>TestFiles\natives\common\country_definitions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\natives\few_natives.txt">
+      <Filter>TestFiles\natives</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_definitions\test_countries.txt">
       <Filter>TestFiles\vic3installation\game\common\country_definitions</Filter>
