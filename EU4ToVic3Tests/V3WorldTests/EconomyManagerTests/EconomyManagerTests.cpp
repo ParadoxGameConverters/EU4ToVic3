@@ -175,6 +175,26 @@ TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
 }
 
+TEST(V3World_EconomyManagerTests, BetterTechBuildsMoreIndustry)
+{
+	auto politicalManager = prepWorld();
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(politicalManager.getCountries());
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	const auto& country = econManager.getCentralizedCountries().front();
+
+	const auto weightAtPercentile = [&](const double percentile) {
+		country->setProductionTechPercentile(percentile);
+		econManager.assignCountryCPBudgets(Configuration::ECONOMY::DevPopActual, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
+		return country->getIndustryWeight();
+	};
+	const auto bestWeight = weightAtPercentile(100);
+
+	ASSERT_GT(bestWeight, 0);
+	EXPECT_NEAR(bestWeight * 0.7 / 1.2, weightAtPercentile(50), 0.0001);
+	EXPECT_NEAR(bestWeight / 6, weightAtPercentile(0), 0.0001);
+}
+
 namespace
 {
 std::shared_ptr<V3::SubState> makeSubStateWithMine(const std::string& stateName, const int mineLevels)
