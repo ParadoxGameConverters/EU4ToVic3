@@ -125,21 +125,46 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 	return politicalManager;
 }
 
-// The countries of TestFiles/natives, each on a piece of land with one province, and the Wiradjuri (WIR) on two such.
-V3::PoliticalManager prepNatives()
+void settleNation(V3::PoliticalManager& politicalManager, const std::string& tag, const std::string& type, const std::string& culture, const int provinces)
 {
-	const auto nativesFS = commonItems::ModFilesystem("TestFiles/natives", {});
+	auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	V3::ProcessedData data;
+	data.type = type;
+	data.cultures = {culture};
+	data.capitalStateName = "STATE_TEST_1";
+	country->setProcessedData(data);
+	V3::ProvinceMap land;
+	for (auto province = 0; province < provinces; ++province)
+		land.emplace(tag + std::to_string(province), std::make_shared<V3::Province>());
+	const auto subState = std::make_shared<V3::SubState>();
+	subState->setProvinces(land);
+	subState->setOwner(country);
+	country->addSubState(subState);
+	politicalManager.addCountry({tag, country});
+}
+
+// Three Aborigine tribes, the Wiradjuri (WIR) with the most land, a Maori one, and a settled Aborigine nation.
+V3::PoliticalManager prepAustralia(const int mostCountries)
+{
 	V3::PoliticalManager politicalManager;
-	politicalManager.initializeVanillaCountries(nativesFS, nativesFS);
-	politicalManager.loadCountryMapper(std::make_shared<mappers::CountryMapper>());
-	for (const auto& tag: {"KOO", "WIR", "WIR", "YOL", "MAO", "NAT"})
-	{
-		const auto subState = std::make_shared<V3::SubState>();
-		subState->setProvinces({{"x000001", std::make_shared<V3::Province>()}});
-		subState->setOwner(politicalManager.getCountry(tag));
-		politicalManager.getCountry(tag)->addSubState(subState);
-	}
+	std::stringstream defines("most_countries = " + std::to_string(mostCountries));
+	politicalManager.loadPoliticalDefines(defines);
+	settleNation(politicalManager, "KOO", "decentralized", "aborigine", 1);
+	settleNation(politicalManager, "WIR", "decentralized", "aborigine", 3);
+	settleNation(politicalManager, "YOL", "decentralized", "aborigine", 2);
+	settleNation(politicalManager, "MAO", "decentralized", "maori", 1);
+	settleNation(politicalManager, "NAT", "unrecognized", "aborigine", 1);
 	return politicalManager;
+}
+
+std::vector<std::string> getLandedTags(const V3::PoliticalManager& politicalManager)
+{
+	std::vector<std::string> tags;
+	for (const auto& [tag, country]: politicalManager.getCountries())
+		if (!country->getSubStates().empty())
+			tags.push_back(tag);
+	return tags;
 }
 } // namespace
 
@@ -277,33 +302,66 @@ TEST(V3World_PoliticalManagerTests, PoliticalManagerCanGenerateDecentralizedCoun
 	EXPECT_TRUE(x01->getProcessedData().cultures.contains("swedish"));
 }
 
-TEST(V3World_PoliticalManagerTests, TooManyNativesMergeByCulture)
+TEST(V3World_PoliticalManagerTests, CountriesWithinLimitStayApart)
 {
-	auto politicalManager = prepNatives();
-	politicalManager.loadPoliticalDefines("TestFiles/natives/few_natives.txt"); // at most 3, and there are 4
+	auto politicalManager = prepAustralia(5);
 
-	politicalManager.generateDecentralizedCountries({}, {});
+	politicalManager.limitCountries({});
 
-	// Aborigines gather under the Wiradjuri, who have the most land. A settled nation isn't one of them, nor are the Maori.
-	const auto& wiradjuri = politicalManager.getCountry("WIR");
-	ASSERT_EQ(4, wiradjuri->getSubStates().size());
-	for (const auto& subState: wiradjuri->getSubStates())
-		EXPECT_EQ("WIR", subState->getOwnerTag());
-	EXPECT_TRUE(politicalManager.getCountry("KOO")->getSubStates().empty());
-	EXPECT_TRUE(politicalManager.getCountry("YOL")->getSubStates().empty());
-	EXPECT_EQ(1, politicalManager.getCountry("NAT")->getSubStates().size());
-	EXPECT_EQ(1, politicalManager.getCountry("MAO")->getSubStates().size());
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT", "WIR", "YOL"));
 }
 
-TEST(V3World_PoliticalManagerTests, FewNativesStayApart)
+TEST(V3World_PoliticalManagerTests, OnlySurplusCountriesMergeSmallestFirst)
 {
-	auto politicalManager = prepNatives(); // the default limit is far above 4
+	auto politicalManager = prepAustralia(4);
 
-	politicalManager.generateDecentralizedCountries({}, {});
+	politicalManager.limitCountries({});
 
-	EXPECT_EQ(1, politicalManager.getCountry("KOO")->getSubStates().size());
-	EXPECT_EQ(2, politicalManager.getCountry("WIR")->getSubStates().size());
-	EXPECT_EQ(1, politicalManager.getCountry("YOL")->getSubStates().size());
+	// The Koori have the least land of those with kin, and the Wiradjuri take them in.
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("MAO", "NAT", "WIR", "YOL"));
+	const auto& wiradjuri = politicalManager.getCountry("WIR");
+	ASSERT_EQ(2, wiradjuri->getSubStates().size());
+	EXPECT_EQ("WIR", wiradjuri->getSubStates()[1]->getOwnerTag());
+	EXPECT_TRUE(wiradjuri->getSubStates()[1]->getProvinces().contains("KOO0"));
+}
+
+TEST(V3World_PoliticalManagerTests, SurplusCountriesWithoutKinMergeByRegion)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+	auto politicalManager = prepAustralia(1);
+
+	politicalManager.limitCountries(clayManager);
+
+	// The Maori have no kin and join their neighbors. A settled nation never merges, even if we're still over the limit.
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("NAT", "WIR"));
+	EXPECT_EQ(4, politicalManager.getCountry("WIR")->getSubStates().size());
+}
+
+TEST(V3World_PoliticalManagerTests, EU4TribesLeadTheirKin)
+{
+	auto politicalManager = prepAustralia(3);
+	politicalManager.getCountry("KOO")->setSourceCountry(std::make_shared<EU4::Country>());
+
+	politicalManager.limitCountries({});
+
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT"));
+}
+
+TEST(V3World_PoliticalManagerTests, PlayersNeverMerge)
+{
+	auto politicalManager = prepAustralia(1);
+	for (const auto& tag: {"KOO", "YOL"})
+	{
+		std::stringstream input("human = yes");
+		politicalManager.getCountry(tag)->setSourceCountry(std::make_shared<EU4::Country>(tag, input));
+	}
+
+	politicalManager.limitCountries({});
+
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT", "YOL"));
 }
 
 TEST(V3World_PoliticalManagerTests, DecentralizedCountriesCanBeFilled)

@@ -23,8 +23,10 @@
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
+#include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -67,6 +69,7 @@ class PoliticalManager
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadPoliticalDefines(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(std::istream& theStream);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -101,6 +104,7 @@ class PoliticalManager
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
+	void limitCountries(const ClayManager& clayManager); // once westernization settles who is decentralized
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
@@ -140,7 +144,7 @@ class PoliticalManager
 
   private:
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
-	void mergeNatives();
+	int mergeDecentralizedCountries(int surplus, const std::function<std::optional<std::string>(const Country&)>& getGroup) const;
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;

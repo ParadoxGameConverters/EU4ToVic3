@@ -16,6 +16,7 @@
 #include "Mappers/CountryMapper/CountryMapper.h"
 #include "PopManager/PopManager.h"
 #include "TechValues/TechValues.h"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -154,6 +155,11 @@ void V3::PoliticalManager::loadPoliticalDefines(const std::filesystem::path& fil
 	politicalDefines.loadPoliticalDefines(filePath);
 }
 
+void V3::PoliticalManager::loadPoliticalDefines(std::istream& theStream)
+{
+	politicalDefines.loadPoliticalDefines(theStream);
+}
+
 void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
 {
 	colonialTagMapper.loadMappingRules(filePath);
@@ -212,56 +218,6 @@ void V3::PoliticalManager::generateDecentralizedCountries(const ClayManager& cla
 	}
 
 	Log(LogLevel::Info) << "<> Generated " << sortedSubstates.size() << " decentralized countries.";
-
-	mergeNatives();
-}
-
-void V3::PoliticalManager::mergeNatives()
-{
-	// Natives are those who fill the land nobody in EU4 owns: Decentralized World's, vanilla's, and the ones we've just generated.
-	std::map<std::string, std::vector<std::shared_ptr<Country>>> nativesByCulture;
-	auto natives = 0;
-	for (const auto& country: countries | std::views::values)
-	{
-		if (country->getSourceCountry() || country->getSubStates().empty())
-			continue;
-		const auto& vanillaData = country->getVanillaData();
-		const auto& type = vanillaData ? vanillaData->type : country->getProcessedData().type;
-		const auto& cultures = vanillaData ? vanillaData->cultures : country->getProcessedData().cultures;
-		if (type != "decentralized" || cultures.empty())
-			continue;
-		nativesByCulture[*cultures.begin()].push_back(country);
-		++natives;
-	}
-
-	if (natives <= politicalDefines.getMostNatives())
-		return;
-
-	const auto countProvinces = [](const std::shared_ptr<Country>& country) {
-		size_t provinces = 0;
-		for (const auto& subState: country->getSubStates())
-			provinces += subState->getProvinces().size();
-		return provinces;
-	};
-
-	for (const auto& kin: nativesByCulture | std::views::values)
-	{
-		const auto largest = *std::ranges::max_element(kin, {}, countProvinces);
-		for (const auto& country: kin)
-		{
-			if (country == largest)
-				continue;
-			for (const auto& subState: country->getSubStates())
-			{
-				subState->setOwner(largest);
-				largest->addSubState(subState);
-			}
-			country->setSubStates({});
-			if (!country->getVanillaData())
-				countries.erase(country->getTag()); // Generated for that land alone, nobody else knows them.
-		}
-	}
-	Log(LogLevel::Info) << "<> Merged " << natives << " decentralized countries into " << nativesByCulture.size() << ", one per culture.";
 }
 
 void V3::PoliticalManager::generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates)
@@ -441,6 +397,74 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		}
 	}
 	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
+}
+
+void V3::PoliticalManager::limitCountries(const ClayManager& clayManager)
+{
+	const auto landed = std::ranges::count_if(countries | std::views::values, [](const auto& country) {
+		return !country->getSubStates().empty();
+	});
+	const auto surplus = static_cast<int>(landed) - politicalDefines.getMostCountries();
+	if (surplus <= 0)
+		return;
+
+	Log(LogLevel::Info) << "-> Merging decentralized countries, as Vic3 slows down with " << landed << " countries.";
+	const auto byCulture = mergeDecentralizedCountries(surplus, [](const Country& country) -> std::optional<std::string> {
+		const auto& cultures = country.getProcessedData().cultures;
+		return cultures.empty() ? std::nullopt : std::optional(*cultures.begin());
+	});
+	const auto byRegion = mergeDecentralizedCountries(surplus - byCulture, [&clayManager](const Country& country) {
+		return clayManager.getParentRegionName(country.getProcessedData().capitalStateName);
+	});
+	Log(LogLevel::Info) << "<> Merged " << byCulture << " countries by culture and " << byRegion << " by region, " << landed - byCulture - byRegion
+							  << " remain.";
+}
+
+int V3::PoliticalManager::mergeDecentralizedCountries(const int surplus, const std::function<std::optional<std::string>(const Country&)>& getGroup) const
+{
+	std::map<std::string, std::vector<std::shared_ptr<Country>>> groups;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (country->getSubStates().empty() || country->getProcessedData().type != "decentralized")
+			continue;
+		if (const auto& group = getGroup(*country); group)
+			groups[*group].push_back(country);
+	}
+
+	// Players lead their group, then EU4's own tribes, who have a history, and then whoever has the most land.
+	const auto getStanding = [](const std::shared_ptr<Country>& country) {
+		size_t provinces = 0;
+		for (const auto& subState: country->getSubStates())
+			provinces += subState->getProvinces().size();
+		return std::tuple(country->humanPlayed(), country->getSourceCountry() != nullptr, provinces);
+	};
+
+	std::vector<std::pair<std::shared_ptr<Country>, std::shared_ptr<Country>>> followers; // follower, leader
+	for (const auto& group: groups | std::views::values)
+	{
+		const auto leader = *std::ranges::max_element(group, {}, getStanding);
+		for (const auto& country: group)
+			if (country != leader && !country->humanPlayed())
+				followers.emplace_back(country, leader);
+	}
+	std::ranges::stable_sort(followers, {}, [&getStanding](const auto& follower) {
+		return getStanding(follower.first);
+	});
+
+	auto merged = 0;
+	for (const auto& [follower, leader]: followers)
+	{
+		if (merged >= surplus)
+			break;
+		for (const auto& subState: follower->getSubStates())
+		{
+			subState->setOwner(leader);
+			leader->addSubState(subState);
+		}
+		follower->setSubStates({});
+		++merged;
+	}
+	return merged;
 }
 
 void V3::PoliticalManager::setupTech()

@@ -13,7 +13,7 @@ TEST(V3World_PoliticalDefinesLoaderTests, PoliticalDefinesCanBeLoaded)
 	input << "elected_ruler_interest_group = ig_rural_folk\n";
 	input << "tribal_governments = { clan }\n";
 	input << "tribal_state_reforms = { khanate great_khanate }\n";
-	input << "most_natives = 7\n";
+	input << "most_countries = 7\n";
 	V3::PoliticalDefinesLoader defines;
 	defines.loadPoliticalDefines(input);
 
@@ -22,7 +22,7 @@ TEST(V3World_PoliticalDefinesLoaderTests, PoliticalDefinesCanBeLoaded)
 	EXPECT_EQ("ig_rural_folk", defines.getElectedRulerInterestGroup());
 	EXPECT_THAT(defines.getTribalGovernments(), ElementsAre("clan"));
 	EXPECT_THAT(defines.getTribalStateReforms(), ElementsAre("great_khanate", "khanate"));
-	EXPECT_EQ(7, defines.getMostNatives());
+	EXPECT_EQ(7, defines.getMostCountries());
 }
 
 TEST(V3World_PoliticalDefinesLoaderTests, MissingDefinesKeepTheirDefaults)
@@ -35,5 +35,5 @@ TEST(V3World_PoliticalDefinesLoaderTests, MissingDefinesKeepTheirDefaults)
 	EXPECT_TRUE(defines.getElectingParliamentCultures().contains("yankee"));
 	EXPECT_TRUE(defines.getTribalGovernments().contains("native"));
 	EXPECT_TRUE(defines.getTribalStateReforms().contains("steppe_horde"));
-	EXPECT_EQ(250, defines.getMostNatives());
+	EXPECT_EQ(440, defines.getMostCountries());
 }
