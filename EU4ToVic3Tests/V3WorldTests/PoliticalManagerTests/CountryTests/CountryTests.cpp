@@ -6,6 +6,7 @@
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
 #include "Loaders/CultureLoader/CultureLoader.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/LocalizationLoader/EU4LocalizationLoader.h"
@@ -539,41 +540,69 @@ TEST(V3World_CountryTests, RelationsStayWithinVic3Bounds)
 	EXPECT_EQ(100, relation.getRelations());
 }
 
-TEST(V3World_CountryTests, ElectedRulersLeadTheirInterestGroup)
+TEST(V3World_CountryTests, OnlyElectedRulersLeadTheirInterestGroup)
 {
-	V3::Character president;
-	president.ruler = true;
-	president.interestGroup = "ig_landowners";
-	V3::Character general; // not the ruler, stays a plain member.
-	general.general = true;
-	general.interestGroup = "ig_armed_forces";
-	V3::Character independent; // a ruler with no IG has nothing to lead.
-	independent.ruler = true;
+	// Vic3 1.15 at start: "The ruler of Haiti is scripted to be Francisco Xavier de Sequeira but that character does not lead the interest
+	// group of Intelligentsia that they belong to, which is required under Presidential Elective", and under Parliamentary Elective the
+	// ruler "should actually be" the leader of the strongest governing group.
+	const V3::PoliticalDefinesLoader defines; // franchise laws and electing cultures as political_defines.txt has them
+	const auto rulerFor = [&defines](const std::set<std::string>& laws, const std::string& interestGroup, const std::string& culture = "swedish") {
+		V3::Character ruler;
+		ruler.ruler = true;
+		ruler.interestGroup = interestGroup;
+		V3::Character general; // not the ruler, stays a plain member.
+		general.general = true;
+		general.interestGroup = "ig_armed_forces";
+		V3::ProcessedData data;
+		data.laws = laws;
+		data.cultures = {culture};
+		data.characters = {ruler, general};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.electRuler(defines);
+		EXPECT_FALSE(country.getProcessedData().characters.at(1).igLeader);
+		return country.getProcessedData().characters.at(0);
+	};
 
-	V3::Country republic;
-	V3::ProcessedData data;
-	data.laws = {"law_presidential_republic"};
-	data.characters = {president, general, independent};
-	republic.setProcessedData(data);
-	republic.letElectedRulerLeadTheirIG();
-
-	EXPECT_TRUE(republic.getProcessedData().characters[0].igLeader);
-	EXPECT_FALSE(republic.getProcessedData().characters[1].igLeader);
-	EXPECT_FALSE(republic.getProcessedData().characters[2].igLeader);
+	const auto king = rulerFor({"law_monarchy", "law_census_voting"}, "ig_devout");
+	EXPECT_TRUE(king.ruler);
+	EXPECT_FALSE(king.igLeader);
+	const auto president = rulerFor({"law_presidential_republic", "law_wealth_voting"}, "ig_industrialists");
+	EXPECT_TRUE(president.ruler);
+	EXPECT_TRUE(president.igLeader);
+	EXPECT_EQ("ig_industrialists", president.interestGroup);
+	const auto oligarch = rulerFor({"law_presidential_republic", "law_oligarchy"}, "ig_industrialists"); // no votes, a presidential oligarchy
+	EXPECT_TRUE(oligarch.ruler);
+	EXPECT_FALSE(oligarch.igLeader);
+	const auto candidate = rulerFor({"law_parliamentary_republic", "law_landed_voting"}, "ig_devout"); // the game seats the strongest leader
+	EXPECT_FALSE(candidate.ruler);
+	EXPECT_TRUE(candidate.igLeader);
+	const auto doge = rulerFor({"law_parliamentary_republic", "law_oligarchy"}, "ig_devout");
+	EXPECT_TRUE(doge.ruler);
+	EXPECT_FALSE(doge.igLeader);
+	const auto american = rulerFor({"law_parliamentary_republic", "law_oligarchy"}, "ig_devout", "yankee"); // they elect anyway
+	EXPECT_FALSE(american.ruler);
+	EXPECT_TRUE(american.igLeader);
 }
 
-TEST(V3World_CountryTests, MonarchsDoNotLeadTheirInterestGroup)
+TEST(V3World_CountryTests, ElectedRulersWithoutAnInterestGroupLeadTheDefaultOne)
 {
-	V3::Character king;
-	king.ruler = true;
-	king.interestGroup = "ig_landowners";
+	V3::PoliticalDefinesLoader defines;
+	std::stringstream input("elected_ruler_interest_group = ig_petty_bourgeoisie");
+	defines.loadPoliticalDefines(input);
+	const auto groupFor = [&defines](const std::string& governance) {
+		V3::Character ruler;
+		ruler.ruler = true;
+		V3::ProcessedData data;
+		data.laws = {governance, "law_landed_voting"};
+		data.characters = {ruler};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.electRuler(defines);
+		return country.getProcessedData().characters.at(0).interestGroup;
+	};
 
-	V3::Country monarchy;
-	V3::ProcessedData data;
-	data.laws = {"law_monarchy"};
-	data.characters = {king};
-	monarchy.setProcessedData(data);
-	monarchy.letElectedRulerLeadTheirIG();
-
-	EXPECT_FALSE(monarchy.getProcessedData().characters[0].igLeader);
+	EXPECT_EQ("ig_petty_bourgeoisie", groupFor("law_presidential_republic"));
+	EXPECT_EQ("ig_petty_bourgeoisie", groupFor("law_parliamentary_republic"));
+	EXPECT_EQ("", groupFor("law_monarchy")); // the game picks one for kings.
 }

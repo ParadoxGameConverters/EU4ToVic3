@@ -39,6 +39,7 @@ namespace V3
 {
 class ClayManager;
 class LocalizationLoader;
+class PoliticalDefinesLoader;
 class SubState;
 struct Law;
 struct VanillaCommonCountryData
@@ -226,7 +227,7 @@ class Country: commonItems::parser
 		 const EU4::ReligionLoader& religionLoader,
 		 const date& conversionDate);
 	void setDeleteRulerFlag() { deleteRuler = true; }
-	void letElectedRulerLeadTheirIG();
+	void electRuler(const PoliticalDefinesLoader& politicalDefines); // once characters and laws are known
 
 	void setFlags(const std::map<FlagCrafter::FLAGTYPE, std::string>& flags) { processedData.flags = flags; }
 	void addFlag(const FlagCrafter::FLAGTYPE flagType, const std::string& flag) { processedData.flags.emplace(flagType, flag); }

@@ -149,6 +149,11 @@ void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::
 	characterTraitMapper.loadMappingRules(filePath);
 }
 
+void V3::PoliticalManager::loadPoliticalDefines(const std::filesystem::path& filePath)
+{
+	politicalDefines.loadPoliticalDefines(filePath);
+}
+
 void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
 {
 	colonialTagMapper.loadMappingRules(filePath);
@@ -1081,6 +1086,7 @@ void V3::PoliticalManager::convertCharacters(const date& conversionDate,
 		if (!TechValues::isValidCountryForTechConversion(*country))
 			continue;
 		country->convertCharacters(characterTraitMapper, ageShift, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, conversionDate);
+		country->electRuler(politicalDefines);
 		counter += static_cast<int>(country->getProcessedData().characters.size());
 	}
 	Log(LogLevel::Info) << "<> Imported " << counter << " Characters. Some died along the way. We buried those.";
