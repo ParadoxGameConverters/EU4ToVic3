@@ -445,6 +445,42 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesUnderTheirOverlordsKeepTheirT
 	EXPECT_EQ("COL", politicalManager.getColonialRenames().at(vinlandTag));
 }
 
+TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthersTakeTheNextFit)
+{
+	// Three colonies around Lima. North Peru (NPU) is the first rule for it and Peru (PEU) the second. The biggest gets NPU, the next PEU,
+	// and the smallest keeps its generated tag - whatever the order of their tags.
+	const std::map<std::string, int> sizes = {{"C01", 1}, {"C02", 3}, {"C03", 2}};
+	std::map<std::string, std::shared_ptr<EU4::Country>> colonies;
+	for (const auto& tag: sizes | std::views::keys)
+	{
+		std::stringstream input("colonial_parent = CAS overlord = CAS");
+		colonies.emplace(tag, std::make_shared<EU4::Country>(tag, input));
+	}
+
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU4Countries(colonies);
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = "STATE_LIMA";
+		country->setProcessedData(data);
+		for (auto i = 0; i < sizes.at(country->getSourceCountry()->getTag()); ++i)
+			country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto smallTag = *countryMapper->getV3Tag("C01");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	ASSERT_TRUE(politicalManager.getCountry("NPU"));
+	EXPECT_EQ("C02", politicalManager.getCountry("NPU")->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("PEU"));
+	EXPECT_EQ("C03", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+	EXPECT_EQ("C01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
+}
+
 TEST(V3World_PoliticalManagerTests, RenamedColoniesThatBrokeFreeTakeTheirColonialTags)
 {
 	// Vinland is free of Britain already. The name its player gave it doesn't stop it from becoming Columbia.
