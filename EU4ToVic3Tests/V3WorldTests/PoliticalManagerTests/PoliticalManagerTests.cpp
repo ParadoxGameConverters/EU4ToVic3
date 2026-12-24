@@ -410,6 +410,25 @@ TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
 	EXPECT_THAT(japan.getProcessedData().laws, testing::UnorderedElementsAre("law_warrior_caste", "law_monarchy"));
 }
 
+TEST(V3World_PoliticalManagerTests, RomanianSubjectsHaveTheOrganicRegulationInsteadOfOligarchy)
+{
+	// Vic3 1.15 at start: "Country MOL is not permitted to retain law Oligarchy, fix this or consider Autocracy instead".
+	const auto lawsFor = [](const std::string& culture, const std::string& overlord) {
+		V3::ProcessedData data;
+		data.cultures = {culture};
+		data.laws = {"law_oligarchy", "law_monarchy"};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.setOverlord(overlord);
+		V3::PoliticalManager::fitLawsToSubjects(country);
+		return country.getProcessedData().laws;
+	};
+
+	EXPECT_THAT(lawsFor("romanian", "TUR"), testing::UnorderedElementsAre("law_organic_regulation", "law_monarchy"));
+	EXPECT_THAT(lawsFor("romanian", ""), testing::UnorderedElementsAre("law_oligarchy", "law_monarchy"));
+	EXPECT_THAT(lawsFor("serbian", "TUR"), testing::UnorderedElementsAre("law_oligarchy", "law_monarchy"));
+}
+
 TEST(V3World_PoliticalManagerTests, RenamedColoniesUnderTheirOverlordsKeepTheirTagsAndColonialTagsWaitForThem)
 {
 	// Two British colonies sit in British Columbia, and there's one Columbia (COL) to go around. The player named C01 Vinland, and it

@@ -447,6 +447,15 @@ void V3::PoliticalManager::fitLawsToVic3Variants(Country& country, const ClayMan
 		swap("law_chiefdom", "law_monarchy");
 }
 
+void V3::PoliticalManager::fitLawsToSubjects(Country& country)
+{
+	// The Danubian principalities under an overlord have the Organic Regulation instead of Oligarchy.
+	if (country.getOverlord().empty() || !country.getProcessedData().cultures.contains("romanian") || !country.getProcessedData().laws.contains("law_oligarchy"))
+		return;
+	country.removeLaw("law_oligarchy");
+	country.addLaw("law_organic_regulation");
+}
+
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
@@ -705,6 +714,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			newAgreement.libertyDesire = country2->second->getSourceCountry()->getLibertyDesire() - 50;
 			// and record overlordship locally for further use.
 			country2->second->setOverlord(V3Tag1);
+			fitLawsToSubjects(*country2->second);
 		}
 
 		// store agreement
