@@ -33,7 +33,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	}
 	else
 	{
-		clayManager.initializeVanillaStates(dwFS);
+		clayManager.initializeVanillaStates(allFS); // blankMod opens up impassable wastelands.
 	}
 
 	clayManager.loadTerrainsIntoProvinces(dwFS);
