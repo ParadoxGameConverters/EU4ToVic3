@@ -18,7 +18,7 @@ required third-party packages. With numpy and Pillow installed, `gen_state_regio
 - `tools/blankmod_tools/` holds the shared helpers, vendored from EU5ToVic3-docs:
   - `pdx.py`: parser and paths
   - `gen_state_regions.py`, `gen_vanilla_derived.py`: generators that `gen_eu4_blankmod.py` uses
-  - `gen_dw.py` with `dwlib.py` and `dw_curated/`: Decentralized World generator
+  - `loc_key_collisions.py`: finds blankMod loc keys whose hash collides with one of the game's
   - `check_refs.py`: reference checker for the blankMod and DW
   - `check_output.py`: checker for a finished conversion
 - `tools/edit_culture_map.py`, `culturefields.py`, `namecheck.py`, `objdiff.py` and `textdiff.py` are small one-off
@@ -37,10 +37,8 @@ python blankmod_tools/check_refs.py
 python blankmod_tools/check_output.py <path to a converted mod folder>
 ```
 
-To regenerate the Decentralized World, run `gen_dw.py` with `GEN_DW_OUT` set to a scratch copy of
-`configurables/decentralized_world`. Copy back only the pops, states and the two country definition files. EU4ToVic3
-keeps its own `99_decentralized_cultures.txt`, because the donor cultures live in the blankMod's
-`01_converter_cultures.txt`.
+`configurables/decentralized_world` is maintained by hand. States and pops are split by map region, same file names for
+both, and its cultures are in the blankMod's `02_decentralized_cultures.txt`.
 
 `eu4_culture_names.txt` was extracted once with `--extract-names` from the 1.13 blankMod
 `common/cultures/00_cultures.txt` (commit 9d9b223f).
