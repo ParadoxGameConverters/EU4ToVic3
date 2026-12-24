@@ -71,6 +71,8 @@ class ClayManager
 	// Groups substates into landmasses: substates that touch over land, directly or through other substates of the same group.
 	[[nodiscard]] std::vector<std::vector<std::shared_ptr<SubState>>> getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 
+	// Splits what's left of a vanilla substate where something else cuts through it. Its islands were always apart and stay together.
+	[[nodiscard]] std::vector<ProvinceMap> splitSeveredProvinces(const std::set<std::string>& originalProvinceIDs, const ProvinceMap& availableProvinces) const;
 	[[nodiscard]] std::set<std::string> getProvinceNeighbors(const std::string& provinceID) const { return coastalMapper.getAdjacencies(provinceID); }
 
 	void filterInvalidClaims(const PoliticalManager& politicalManager) const;
@@ -85,6 +87,7 @@ class ClayManager
 		 const PoliticalManager& politicalManager,
 		 const PopManager& popManager,
 		 bool vn);
+	[[nodiscard]] std::vector<std::set<std::string>> getContiguousProvinces(std::set<std::string> provinceIDs) const;
 	void makeSubStateFromProvinces(const std::string& stateName, const ProvinceMap& unassignedProvinces);
 	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState, double subStateRatio, const PopManager& popManager) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
