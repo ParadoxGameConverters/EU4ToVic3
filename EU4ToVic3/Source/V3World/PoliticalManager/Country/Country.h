@@ -261,6 +261,7 @@ class Country: commonItems::parser
 
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	[[nodiscard]] bool isCapitalSilkProducer() const;
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL& discrimination) { processedData.discriminationLevel = discrimination; }
 	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;

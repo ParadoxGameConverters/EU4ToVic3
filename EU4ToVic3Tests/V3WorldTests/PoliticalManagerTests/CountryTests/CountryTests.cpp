@@ -21,7 +21,35 @@
 namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	return std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
 }
+
+// Tibet, whose EU4 capital was in Lhasa.
+V3::Country prepTibet(V3::ClayManager& clayManager)
+{
+	const auto lhasa = makeSubState("STATE_LHASA");
+	lhasa->addHistoricalCapitals({"TIB"});
+	clayManager.addSubState(lhasa);
+
+	const auto eu4Tibet = std::make_shared<EU4::Country>();
+	eu4Tibet->setTag("TIB");
+	V3::Country tibet;
+	tibet.setTag("TIB");
+	tibet.setSourceCountry(eu4Tibet);
+	return tibet;
+}
+
+void convert(V3::Country& country, const V3::ClayManager& clayManager)
+{
+	mappers::CultureMapper cultureMapper;
+	country.convertFromEU4Country(clayManager, cultureMapper, {}, {}, {}, {}, {}, false);
+}
+} // namespace
 
 TEST(V3World_CountryTests, DefaultsDefaultToDefaults)
 {
@@ -237,6 +265,54 @@ TEST(V3World_CountryTests, CountryCanSpeedCopyVanillaData)
 	EXPECT_TRUE(country.getProcessedData().is_named_from_capital);
 	EXPECT_EQ("The country", country.getProcessedData().namesByLanguage.at("english"));
 	EXPECT_EQ("The adjective", country.getProcessedData().adjectivesByLanguage.at("english"));
+}
+
+TEST(V3World_CountryTests, VanillaCapitalWeLostMovesToStateWeHold)
+{
+	std::stringstream input;
+	input << "country_type = decentralized capital = STATE_TEST_1 is_named_from_capital = yes";
+	V3::Country country;
+	country.setTag("AAA");
+	country.initializeCountry(input);
+	country.addSubState(makeSubState("STATE_TEST_2"));
+
+	country.copyVanillaData(V3::LocalizationLoader(), EU4::EU4LocalizationLoader());
+
+	EXPECT_EQ("STATE_TEST_2", country.getProcessedData().capitalStateName);
+	EXPECT_FALSE(country.getProcessedData().is_named_from_capital);
+}
+
+TEST(V3World_CountryTests, LostCapitalMovesToStateWeHold)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+	tibet.addSubState(makeSubState("STATE_NGARI")); // someone took Lhasa
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_NGARI", tibet.getProcessedData().capitalStateName);
+}
+
+TEST(V3World_CountryTests, SplitStateKeepsItsHistoricalCapital)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+	tibet.addSubState(makeSubState("STATE_NGARI"));
+	tibet.addSubState(makeSubState("STATE_LHASA")); // the capital's province is gone, but the rest of Lhasa is ours
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_LHASA", tibet.getProcessedData().capitalStateName);
+}
+
+TEST(V3World_CountryTests, LandlessCountryKeepsItsHistoricalCapital)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_LHASA", tibet.getProcessedData().capitalStateName);
 }
 
 TEST(V3World_CountryTests, CountryWontSpeedCopyMissingVanillaData)
