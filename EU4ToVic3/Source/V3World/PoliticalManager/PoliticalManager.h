@@ -23,10 +23,8 @@
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
-#include <functional>
 #include <map>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -144,7 +142,8 @@ class PoliticalManager
 
   private:
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
-	int mergeDecentralizedCountries(int surplus, const std::function<std::optional<std::string>(const Country&)>& getGroup) const;
+	[[nodiscard]] int mergeNeighboringTribes(int surplus, const ClayManager& clayManager) const;
+	static void mergeCountry(Country& follower, const std::shared_ptr<Country>& leader);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;

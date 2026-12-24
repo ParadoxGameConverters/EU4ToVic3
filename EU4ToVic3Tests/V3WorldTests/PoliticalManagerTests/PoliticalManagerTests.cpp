@@ -158,6 +158,15 @@ V3::PoliticalManager prepAustralia(const int mostCountries)
 	return politicalManager;
 }
 
+// The Koori (KOO) touch the Maori and the Wiradjuri, who also touch the Yolngu (YOL) and the settled nation (NAT).
+V3::ClayManager prepBorders()
+{
+	V3::ClayManager clayManager;
+	std::stringstream adjacencies("KOO0 = { MAO0 WIR0 } MAO0 = { KOO0 } WIR0 = { KOO0 } WIR2 = { YOL0 NAT0 } YOL0 = { WIR2 } NAT0 = { WIR2 }");
+	clayManager.loadAdjacencies(adjacencies);
+	return clayManager;
+}
+
 std::vector<std::string> getLandedTags(const V3::PoliticalManager& politicalManager)
 {
 	std::vector<std::string> tags;
@@ -306,18 +315,18 @@ TEST(V3World_PoliticalManagerTests, CountriesWithinLimitStayApart)
 {
 	auto politicalManager = prepAustralia(5);
 
-	politicalManager.limitCountries({});
+	politicalManager.limitCountries(prepBorders());
 
 	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT", "WIR", "YOL"));
 }
 
-TEST(V3World_PoliticalManagerTests, OnlySurplusCountriesMergeSmallestFirst)
+TEST(V3World_PoliticalManagerTests, SmallestSurplusTribeJoinsNeighboringKin)
 {
 	auto politicalManager = prepAustralia(4);
 
-	politicalManager.limitCountries({});
+	politicalManager.limitCountries(prepBorders());
 
-	// The Koori have the least land of those with kin, and the Wiradjuri take them in.
+	// The Koori have the least land. They touch the Maori as well, but the Wiradjuri are kin.
 	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("MAO", "NAT", "WIR", "YOL"));
 	const auto& wiradjuri = politicalManager.getCountry("WIR");
 	ASSERT_EQ(2, wiradjuri->getSubStates().size());
@@ -325,32 +334,31 @@ TEST(V3World_PoliticalManagerTests, OnlySurplusCountriesMergeSmallestFirst)
 	EXPECT_TRUE(wiradjuri->getSubStates()[1]->getProvinces().contains("KOO0"));
 }
 
-TEST(V3World_PoliticalManagerTests, SurplusCountriesWithoutKinMergeByRegion)
+TEST(V3World_PoliticalManagerTests, SurplusTribesWithoutKinJoinAnyNeighbor)
 {
-	V3::ClayManager clayManager;
-	clayManager.initializeVanillaStates(modFS);
-	clayManager.initializeSuperRegions(modFS);
-	clayManager.loadStatesIntoSuperRegions();
 	auto politicalManager = prepAustralia(1);
 
-	politicalManager.limitCountries(clayManager);
+	politicalManager.limitCountries(prepBorders());
 
-	// The Maori have no kin and join their neighbors. A settled nation never merges, even if we're still over the limit.
+	// A settled nation never merges, even if we're still over the limit.
 	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("NAT", "WIR"));
 	EXPECT_EQ(4, politicalManager.getCountry("WIR")->getSubStates().size());
 }
 
-TEST(V3World_PoliticalManagerTests, EU4TribesLeadTheirKin)
+TEST(V3World_PoliticalManagerTests, SurplusTribesDoNotMergeOverseas)
 {
-	auto politicalManager = prepAustralia(3);
-	politicalManager.getCountry("KOO")->setSourceCountry(std::make_shared<EU4::Country>());
+	auto politicalManager = prepAustralia(1);
+	V3::ClayManager clayManager;
+	std::stringstream adjacencies("KOO0 = { WIR0 } WIR0 = { KOO0 }");
+	clayManager.loadAdjacencies(adjacencies);
 
-	politicalManager.limitCountries({});
+	politicalManager.limitCountries(clayManager);
 
-	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT"));
+	// Yolngu are kin, but nobody can walk to them.
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("MAO", "NAT", "WIR", "YOL"));
 }
 
-TEST(V3World_PoliticalManagerTests, PlayersNeverMerge)
+TEST(V3World_PoliticalManagerTests, PlayersTakeNeighborsInButNeverMerge)
 {
 	auto politicalManager = prepAustralia(1);
 	for (const auto& tag: {"KOO", "YOL"})
@@ -359,9 +367,9 @@ TEST(V3World_PoliticalManagerTests, PlayersNeverMerge)
 		politicalManager.getCountry(tag)->setSourceCountry(std::make_shared<EU4::Country>(tag, input));
 	}
 
-	politicalManager.limitCountries({});
+	politicalManager.limitCountries(prepBorders());
 
-	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT", "YOL"));
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "NAT", "YOL"));
 }
 
 TEST(V3World_PoliticalManagerTests, DecentralizedCountriesCanBeFilled)

@@ -19,6 +19,6 @@ tribal_state_reforms = { steppe_horde great_mongol_state_reform tribe_becomes_ho
 
 # How many countries may hold land when the game starts. Vic3 1.15 runs well with 446 of them, but with 509 a day already takes over ten
 # times as long, and with 940 it takes 6 seconds. Decentralized World alone has hundreds, and before the new world is colonized they nearly
-# all make it in. Above this number decentralized countries merge, the smallest first and only as many as it takes: with others of their
-# culture, and if that's not enough, with others of their strategic region.
+# all make it in. Above this number neighboring decentralized countries merge, the smallest first and only as many as it takes, preferably
+# with others of their culture. Tribes without neighbors, on their own islands, stay.
 most_countries = 440
