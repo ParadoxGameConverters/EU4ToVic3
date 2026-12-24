@@ -9,7 +9,7 @@ dominion = { private_enterprise self_governing_colony }
 protectorate = { colony }
 colony = { viking_settlement }
 chartered_company = { commercial_enterprise }
-defensive_pact = { guarantee }
+guarantee_independence = { guarantee }
 tributary = { tributary_state }
 personal_union = { personal_union }
 puppet = { client_march march crown_colony }
@@ -17,10 +17,13 @@ vassal = { vassal client_vassal daimyo_vassal }
 trade_agreement = { steer_trade }
 customs_union = { transfer_trade_power }
 # Double-sided agreements
-double_defensive_pact = { alliance }
+alliance = { alliance }
 
 # RELATIONSHIP BOOSTS:
 # You can alter both left and right side. Can also make left negative.
 10 = { private_enterprise self_governing_colony colony tributary_state client_march march crown_colony vassal client_vassal daimyo_vassal }
 25 = { royal_marriage guarantee personal_union steer_trade transfer_trade_power }
 50 = { alliance }
+
+article_strength = { alliance defensive_pact guarantee_independence }
+treaty_binding_years = 7

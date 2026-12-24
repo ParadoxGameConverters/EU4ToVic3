@@ -450,3 +450,17 @@ TEST(V3World_SubStateTests, GovernmentCappedBuildingsStopAtTheCap)
 	sector->setLevel(24);
 	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, lawsMap, {}, {})); // already overbuilt, nothing more
 }
+
+TEST(V3World_SubStateTests, TreatyPortIsNoStateType)
+{
+	V3::SubState subState;
+	subState.setSubStateTypes({"unincorporated", "treaty_port"});
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_FALSE(subState.isTreatyPort());
+
+	subState.setTreatyPort();
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_TRUE(subState.isTreatyPort());
+}

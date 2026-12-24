@@ -705,8 +705,15 @@ std::set<std::string> V3::SubState::getProvinceIDs() const
 	return IDs;
 }
 
+void V3::SubState::setSubStateTypes(const std::set<std::string>& theTypes)
+{
+	subStateTypes = theTypes;
+	subStateTypes.erase("treaty_port"); // Not a state type since 1.15: a treaty makes those.
+}
+
 void V3::SubState::setIncorporated(bool status)
 {
+	treatyPort = false;
 	subStateTypes.clear();
 	if (status)
 		subStateTypes.emplace("incorporated");
@@ -718,7 +725,7 @@ void V3::SubState::setTreatyPort()
 {
 	subStateTypes.clear();
 	subStateTypes.emplace("unincorporated");
-	subStateTypes.emplace("treaty_port");
+	treatyPort = true;
 }
 
 void V3::SubState::vacateTreatyPortPops()

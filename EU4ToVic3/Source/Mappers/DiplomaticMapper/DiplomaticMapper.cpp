@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 
 void mappers::DiplomaticMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -14,6 +15,12 @@ void mappers::DiplomaticMapper::loadMappingRules(const std::filesystem::path& fi
 
 void mappers::DiplomaticMapper::registerKeys()
 {
+	registerKeyword("article_strength", [this](std::istream& theStream) {
+		articleStrength = commonItems::getStrings(theStream);
+	});
+	registerKeyword("treaty_binding_years", [this](std::istream& theStream) {
+		treatyBindingYears = commonItems::getInt(theStream);
+	});
 	registerRegex(R"([-+\d]+)", [this](const std::string& boostValue, std::istream& theStream) {
 		try
 		{
@@ -48,4 +55,9 @@ int mappers::DiplomaticMapper::getRelationshipBoost(const std::string& agreement
 		if (agreements.contains(agreement))
 			return boost;
 	return 0;
+}
+
+int mappers::DiplomaticMapper::getArticleStrength(const std::string& article) const
+{
+	return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
 }

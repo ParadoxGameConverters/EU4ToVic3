@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU4Country.h"
@@ -23,6 +24,7 @@ namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
 const auto eu4FS = commonItems::ModFilesystem("TestFiles/eu4installation", {});
+const auto conversionDate = date("1821.1.3");
 
 std::tuple<V3::PoliticalManager, V3::PopManager, mappers::CultureMapper, mappers::ReligionMapper, V3::ClayManager, EU4::CultureLoader, EU4::ReligionLoader>
 prepMappers()
@@ -138,6 +140,40 @@ EU4::EU4Agreement agreement(const std::string& type, const std::string& origin, 
 	theAgreement.setOriginTag(origin);
 	theAgreement.setTargetTag(target);
 	return theAgreement;
+}
+
+void prepTreatyArticles(V3::PoliticalManager& politicalManager)
+{
+	std::stringstream treatyArticles;
+	treatyArticles << "alliance = { kind = mutual mutual_exclusions = { alliance defensive_pact guarantee_independence } }\n";
+	treatyArticles << "guarantee_independence = { kind = directed mutual_exclusions = { alliance defensive_pact guarantee_independence } }\n";
+	treatyArticles << "treaty_port = { kind = directed }\n";
+	politicalManager.loadTreatyArticles(treatyArticles);
+	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+}
+
+std::shared_ptr<V3::SubState> settle(const V3::PoliticalManager& politicalManager,
+	 const std::shared_ptr<V3::State>& state,
+	 const std::string& tag,
+	 const std::vector<std::string>& provinceNames,
+	 const bool port = false)
+{
+	V3::ProvinceMap provinces;
+	for (const auto& name: provinceNames)
+	{
+		provinces.emplace(name, std::make_shared<V3::Province>());
+		if (port)
+			provinces.at(name)->setPort();
+	}
+	const auto subState = std::make_shared<V3::SubState>(state, provinces);
+	V3::SubStatePops pops;
+	pops.setPops({V3::Pop("culture", "religion", "", 1000)});
+	subState->setSubStatePops(pops);
+	const auto& owner = politicalManager.getCountries().at(tag);
+	subState->setOwner(owner);
+	state->addSubState(subState);
+	owner->addSubState(subState);
+	return subState;
 }
 } // namespace
 
@@ -377,7 +413,7 @@ TEST(V3World_PoliticalManagerTests, SubjectPactsSkipDecentralizedCountriesButKee
 	overGA9.setOriginTag("TA2");
 	overGA9.setTargetTag("TA9");
 
-	politicalManager.convertDiplomacy({overX00, overGA9});
+	politicalManager.convertDiplomacy({overX00, overGA9}, conversionDate);
 
 	// Vic3 has no subject type for a decentralized country, so only GA9 stays a subject.
 	ASSERT_EQ(1, politicalManager.getAgreements().size());
@@ -395,7 +431,7 @@ TEST(V3World_PoliticalManagerTests, ColoniesAreSubjectsToo)
 	prepSubjectTypes(politicalManager);
 	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
 
-	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("commercial_enterprise", "TA2", "TA9")});
+	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("commercial_enterprise", "TA2", "TA9")}, conversionDate);
 
 	const auto& agreements = politicalManager.getAgreements();
 	ASSERT_EQ(2, agreements.size());
@@ -419,13 +455,92 @@ TEST(V3World_PoliticalManagerTests, ColoniesAndTheirSubjectsJoinTheirOverlordsPo
 	}
 
 	// GA9 answers to X00, and X00 is a colony of GA2.
-	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("vassal", "TA3", "TA9")});
+	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("vassal", "TA3", "TA9")}, conversionDate);
 	politicalManager.createPowerBlocs();
 
 	// X00 leads no bloc of its own, however great.
 	ASSERT_EQ(1, politicalManager.getPowerBlocs().size());
 	EXPECT_EQ("GA2", politicalManager.getPowerBlocs()[0].owner);
 	EXPECT_THAT(politicalManager.getPowerBlocs()[0].members, testing::UnorderedElementsAre("X00", "GA9"));
+}
+
+TEST(V3World_PoliticalManagerTests, AlliancesAndGuaranteesBecomeTreaties)
+{
+	auto politicalManager = prepRivals("", "");
+	prepTreatyArticles(politicalManager);
+
+	politicalManager.convertDiplomacy({agreement("guarantee", "TA2", "TA3"), agreement("alliance", "TA3", "TA2"), agreement("guarantee", "TA2", "TA9")},
+		 conversionDate);
+
+	EXPECT_TRUE(politicalManager.getAgreements().empty()); // Treaties are no pacts.
+	const auto& treaties = politicalManager.getTreaties();
+	ASSERT_EQ(2, treaties.size());
+	EXPECT_EQ("GA2", treaties[0].first);
+	EXPECT_EQ("X00", treaties[0].second);
+	EXPECT_EQ(7, treaties[0].bindingYears);
+	EXPECT_EQ(conversionDate, treaties[0].start_date);																	 // the save has no date for it.
+	EXPECT_THAT(treaties[0].articles, testing::ElementsAre(V3::TreatyArticle{"alliance", "", "", ""})); // pushes out the guarantee.
+	EXPECT_THAT(treaties[1].articles, testing::ElementsAre(V3::TreatyArticle{"guarantee_independence", "GA2", "GA9", ""}));
+	EXPECT_EQ(75, politicalManager.getCountries().at("GA2")->getRelation("X00").getRelations());
+}
+
+TEST(V3World_PoliticalManagerTests, SubjectsAndDecentralizedCountriesSignNoTreaties)
+{
+	auto politicalManager = prepRivals("", "");
+	prepSubjectTypes(politicalManager);
+	prepTreatyArticles(politicalManager);
+	const auto& ga9 = politicalManager.getCountries().at("GA9");
+	auto data = ga9->getProcessedData();
+	data.type = "decentralized";
+	ga9->setProcessedData(data);
+
+	// X00 is GA2's colony. That goes first, whatever the order.
+	politicalManager.convertDiplomacy({agreement("alliance", "TA2", "TA3"), agreement("viking_settlement", "TA2", "TA3"), agreement("alliance", "TA2", "TA9")},
+		 conversionDate);
+
+	EXPECT_TRUE(politicalManager.getTreaties().empty());
+	EXPECT_EQ(1, politicalManager.getAgreements().size());
+}
+
+TEST(V3World_PoliticalManagerTests, LonePortsAreCededByWhoeverHoldsTheLandAround)
+{
+	auto politicalManager = prepRivals("", "");
+	prepTreatyArticles(politicalManager);
+	const auto guangdong = std::make_shared<V3::State>();
+	guangdong->setStateName("STATE_GUANGDONG");
+	const auto china = settle(politicalManager, guangdong, "GA2", {"x000001", "x000002", "x000003"});
+	settle(politicalManager, guangdong, "GA9", {"x000004", "x000005"});
+	const auto macau = settle(politicalManager, guangdong, "X00", {"x000006"}, true);
+
+	politicalManager.designateTreatyPorts(V3::ClayManager(), conversionDate);
+
+	EXPECT_TRUE(macau->isTreatyPort());
+	EXPECT_FALSE(china->isTreatyPort());
+	EXPECT_EQ(200, macau->getSubStatePops().getPopCount());
+	ASSERT_EQ(1, politicalManager.getTreaties().size());
+	EXPECT_EQ(conversionDate, politicalManager.getTreaties()[0].start_date);
+	EXPECT_THAT(politicalManager.getTreaties()[0].articles, testing::ElementsAre(V3::TreatyArticle{"treaty_port", "GA2", "X00", "STATE_GUANGDONG"}));
+}
+
+TEST(V3World_PoliticalManagerTests, PortsWithNobodyToCedeThemOrNextToOwnLandAreNoTreatyPorts)
+{
+	auto politicalManager = prepRivals("", "");
+	prepTreatyArticles(politicalManager);
+	const auto alone = settle(politicalManager, std::make_shared<V3::State>(), "X00", {"x000001"}, true);
+	const auto picardy = std::make_shared<V3::State>();
+	settle(politicalManager, picardy, "GA2", {"x000002", "x000003"});
+	const auto calais = settle(politicalManager, picardy, "X00", {"x000004"}, true);
+	settle(politicalManager, std::make_shared<V3::State>(), "X00", {"x000005"}); // across the border from Calais.
+	V3::ClayManager clayManager;
+	std::stringstream adjacencies("x000004 = { x000002 x000005 }\nx000005 = { x000004 }\n");
+	clayManager.loadAdjacencies(adjacencies);
+
+	politicalManager.designateTreatyPorts(clayManager, conversionDate);
+
+	EXPECT_FALSE(alone->isTreatyPort());
+	EXPECT_FALSE(calais->isTreatyPort());
+	EXPECT_EQ(1000, calais->getSubStatePops().getPopCount());
+	EXPECT_TRUE(politicalManager.getTreaties().empty());
 }
 
 TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)

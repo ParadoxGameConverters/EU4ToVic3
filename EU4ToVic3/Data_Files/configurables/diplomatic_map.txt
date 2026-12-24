@@ -6,9 +6,6 @@
 # DO NOT ALTER LEFT SIDE, ONLY RIGHT!
 # Single-sided agreements
 
-# Defensive pacts are gone as of 1.9
-#defensive_pact = { guarantee }
-
 tributary = { EE_granadan_tributary tributary_state timar ME_TIM_trib_state imperial_tributary_state nahuatl_tributary to_confederation_subject }
 
 vassal = { EE_Minor_IRI_Mor_Tuath dutch_vassal vassal client_vassal daimyo_vassal cossack_vassal prussian_congress_vassal prussian_vassal brotherly_order QAR_baghdad_vassal canton roman_client_kingdom voivodeship fief_subject nahuatl_vassal peasant_vassal pirate_brotherhood_vassal muslim_tributary_vassal mandala_trade_vassal integrated_tribe_subject dutch_province_subject revolution_subject persian_satrapy iqta_vassal palatinate_vassal stato_da_mar_vassal exarchate_subject hereditary_pronoia_subject_type incorporated_vassal soyurghal_subject_type elysian_subject elysian_subject_varangian }
@@ -34,24 +31,23 @@ chartered_company = { private_enterprise commercial_enterprise banking_family_su
 # creating any overlord relationship.
 power_bloc = { }
 
-# Double-sided agreements
-# Alliances are gone as of 1.9
-#double_defensive_pact = { alliance }
+# TREATY ARTICLES:
+# Vic3 1.15 has no defensive pacts or alliances as pacts anymore, they're articles in treaties (common/history/treaties).
+# Mutual articles (alliance) bind both sides, directed ones (guarantee_independence) go from first (the source, the one giving) to second
+# (the target, the one receiving), same as EU4's one-way relations.
+alliance = { alliance }
+
+guarantee_independence = { guarantee }
+
+# Of two treaty articles the game won't have in one treaty (mutual_exclusions in common/treaty_articles), the stronger stays, strongest
+# first. An alliance is more than a defensive pact, which is more than a guarantee. Articles not listed are weaker than all listed.
+article_strength = { alliance defensive_pact guarantee_independence }
+
+# EU4 pacts last until broken, but a treaty needs a binding period, in years from when it was signed.
+treaty_binding_years = 5
 
 # RELATIONSHIP BOOSTS:
 # You can alter both left and right side. Can also make left negative.
 10 = { private_enterprise self_governing_colony colony tributary_state client_march march crown_colony vassal client_vassal daimyo_vassal core_eyalet commercial_enterprise trade_protectorate appanage eyalet }
 25 = { royal_marriage guarantee personal_union steer_trade transfer_trade_power }
 50 = { alliance }
-
-#Treaty stuff needs working out?
-# Treaties have defensive pacts, alliances, guarantees, support independence, trade privileges, and some more
-
-# treaty articles
-# alliance = { alliance }
-# ?defensive_pact = { guarantee }
-# ?guarantee_independence = { guarantee }
-# support_independence = { support_independence }
-# money_transfer = {  }
-# military_access = { military_access }
-# trade_privilege = { steer_trade transfer_trade_power }
