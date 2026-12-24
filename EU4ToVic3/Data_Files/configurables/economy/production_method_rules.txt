@@ -1,8 +1,9 @@
-# Linked buildings will walk towards the PMs specified until the PM is reached. or the next step is invalid due to tech.
+# Linked buildings are upgraded towards the PM specified until it is reached, or until the next PM needs a tech the country lacks.
 # The percent is the percent of building levels that will try to move off of default to adopt the defined PM. It is assumed to be 1(100%) unless specified.
-# Ownership PMs should be marked with law_bound = yes
+# Groups no rule speaks for run the most basic PM the country has the techs and laws for. That goes for ownership PMs too.
 
-# building_government_administration # SPECIAL CASE government administration links will be ignored even if defined.
+# building_government_administration is a SPECIAL CASE: it runs the PM giving the most bureaucracy the country has the tech for. A rule
+# for it only caps how far up that goes (percent is ignored).
 
 ##### Development
 building_port = {
@@ -16,7 +17,6 @@ building_barrack = {
 building_urban_center = {
 	pm = { name = pm_market_squares }
 	pm = { name = pm_gas_streetlights }
-	pm = { name = pm_free_urban_clergy law_bound = yes }
 }
 building_tooling_workshop = {
 	pm = { name = pm_pig_iron }

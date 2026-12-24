@@ -26,6 +26,7 @@ class ProductionMethodMapper: commonItems::parser
 		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups) const;
 
 	[[nodiscard]] const auto& getRules() const { return buildingToRules; }
+	[[nodiscard]] const auto& getAdministrationCap() const { return administrationCap; } // the most advanced administration PM to run
 
 	// demandEstimates helper
 	[[nodiscard]] std::map<PmGroup, std::tuple<PmIndex, PmFraction>> estimatePMs(const V3::Country& country,
@@ -36,39 +37,35 @@ class ProductionMethodMapper: commonItems::parser
   private:
 	void registerKeys();
 
-
 	// applyRules helpers
 	[[nodiscard]] static std::set<std::string> getCountryBuildingTypes(const V3::Country& country);
 	[[nodiscard]] static std::vector<std::shared_ptr<V3::Building>> getBuiltBuildings(const V3::Country& country, const std::string& buildingType);
 	[[nodiscard]] static std::vector<std::shared_ptr<V3::Building>> pickBuildings(const std::vector<std::shared_ptr<V3::Building>>& buildings, double percent);
-	[[nodiscard]] static std::pair<std::string, std::string> pickPM(const V3::Country& country,
+	[[nodiscard]] static std::vector<std::optional<size_t>> findLevelSums(const std::vector<std::shared_ptr<V3::Building>>& buildings, int totalLevels);
+	[[nodiscard]] static int closestLevelSum(const std::vector<std::optional<size_t>>& lastBuildingPerSum, double target);
+	[[nodiscard]] static std::vector<std::shared_ptr<V3::Building>> traceLevelSum(const std::vector<std::shared_ptr<V3::Building>>& buildings,
+		 const std::vector<std::optional<size_t>>& lastBuildingPerSum,
+		 int levelSum);
+	[[nodiscard]] static std::optional<std::pair<std::string, std::string>> pickPM(const V3::Country& country,
 		 const std::string& targetName,
-		 const std::set<std::string>& buildingPMGroups,
+		 const V3::Building& building,
 		 const std::map<std::string, V3::ProductionMethod>& PMs,
 		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups);
-	[[nodiscard]] static int walkPMsTechbound(const std::vector<std::string>& groupPMs,
+	[[nodiscard]] static std::tuple<PmIndex, PmFraction> estimateConfiguredPM(const std::string& PMGroup,
+		 const std::vector<PMRule>& rules,
+		 const V3::Country& country,
+		 const std::map<std::string, V3::ProductionMethod>& PMs,
+		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups);
+	[[nodiscard]] static int upgradePMTechbound(const std::vector<std::string>& groupPMs,
 		 const V3::Country& country,
 		 const std::string& targetName,
 		 const std::map<std::string, V3::ProductionMethod>& PMs);
-	[[nodiscard]] static int walkPMsLawbound(const std::vector<std::string>& groupPMs,
+	[[nodiscard]] static int pickPMLawbound(const std::vector<std::string>& groupPMs,
 		 const V3::Country& country,
 		 const std::map<std::string, V3::ProductionMethod>& PMs);
 
-	// Subset-sum
-	static std::vector<std::shared_ptr<V3::Building>> subSetSum(const std::vector<std::shared_ptr<V3::Building>>& subSet, int targetVal);
-	static std::pair<int, int> findBreakIndexAndSum(const std::vector<std::shared_ptr<V3::Building>>& subSet, int targetNumber);
-	static void initializeBreakSolution(std::vector<std::vector<int>>& stateSpace, int maxVal, int breakIndex, int breakSum, int targetVal);
-	static void completeBalancedOperations(std::vector<std::vector<int>>& stateSpace,
-		 int maxVal,
-		 int breakIndex,
-		 const std::vector<std::shared_ptr<V3::Building>>& subSet);
-	static std::vector<std::shared_ptr<V3::Building>> traceSteps(const std::vector<std::vector<int>>& theStates,
-		 int offBy,
-		 int maxVal,
-		 int breakIndex,
-		 const std::vector<std::shared_ptr<V3::Building>>& subSet);
-
 	std::map<std::string, std::vector<PMRule>> buildingToRules; // building_name -> PMRules
+	std::optional<std::string> administrationCap;
 };
 } // namespace mappers
 
