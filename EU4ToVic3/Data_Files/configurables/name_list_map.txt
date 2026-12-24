@@ -1,183 +1,190 @@
 # This file is closely related with culture_trait_map.txt, but is more granular, as cultures
 # getting generic culture_group traits may yet still get customized names from here.
-# Actual name lists are in name_lists.txt.
 #
 # This file is used for generating NEW culture definitions and won't override those vic3 
 # cultures that already have names (in their definitions).
-# Generating names for dynamic-dutch-catalan-culture-num3 would grab and merge two namelists from below.
+#
+# Usage:
+# link = { eu4 = eu4culture eu4group = eu4culturegroup vic3 = v3culture name_pool = name_list }
+#
+## VIC3: borrow the names of a vic3 culture. If vic3 has a culture that fits, use this.
+## NAME POOL: use a list from name_lists.txt. Those are for peoples vic3 knows nothing of.
+#
+# Multiples of vic3 and name_pool are allowed, names are merged. A dynamic-dutch-catalan-culture-num3 would
+# likewise merge the names of dutch and catalan.
 
-link = { eu4 = bolghar name_pool = name_list_chuvash }
+link = { eu4 = bolghar vic3 = chuvash }
 link = { eu4 = old_egyptian name_pool = name_list_coptic }
 link = { eu4 = cuman name_pool = name_list_cuman }
-link = { eu4 = lao name_pool = name_list_laotian }
-link = { eu4 = mordvin name_pool = name_list_mordvin }
-link = { eu4 = meshchera name_pool = name_list_mordvin }
-link = { eu4group = ugric name_pool = name_list_mordvin }
-link = { eu4 = occitan name_pool = name_list_occitan }
-link = { eu4 = gascon name_pool = name_list_occitan }
-link = { eu4 = old_pommeranian name_pool = name_list_wendish }
+link = { eu4 = lao vic3 = lao }
+link = { eu4 = mordvin vic3 = mordvin }
+link = { eu4 = meshchera vic3 = mordvin }
+link = { eu4group = ugric vic3 = mordvin }
+link = { eu4 = occitan vic3 = occitan }
+link = { eu4 = gascon vic3 = occitan }
+link = { eu4 = old_pommeranian vic3 = sorb }
 link = { eu4 = ostyaki name_pool = name_list_ostyak }
 link = { eu4 = uralic name_pool = name_list_permyak }
-link = { eu4 = tajik name_pool = name_list_tajik }
-link = { eu4 = swiss name_pool = name_list_german name_pool = name_list_french }
-link = { eu4group = rhaetic name_pool = name_list_german name_pool = name_list_french }
-link = { eu4 = dutch name_pool = name_list_dutch }
-link = { eu4 = flemish name_pool = name_list_dutch }
-link = { eu4 = frisian name_pool = name_list_dutch }
-link = { eu4group = dutch_group name_pool = name_list_dutch }
-link = { eu4group = germanic name_pool = name_list_german }
-link = { eu4 = danish name_pool = name_list_danish }
-link = { eu4 = finnish name_pool = name_list_finnish }
-link = { eu4 = icelandic name_pool = name_list_icelandic }
-link = { eu4 = norwegian name_pool = name_list_norwegian }
-link = { eu4 = sami name_pool = name_list_sami }
-link = { eu4 = swedish name_pool = name_list_swedish }
+link = { eu4 = tajik vic3 = tajik }
+link = { eu4 = swiss vic3 = alemannic }
+link = { eu4group = rhaetic vic3 = alemannic }
+link = { eu4 = dutch vic3 = dutch }
+link = { eu4 = flemish vic3 = flemish }
+link = { eu4 = frisian vic3 = dutch }
+link = { eu4group = dutch_group vic3 = dutch }
+link = { eu4group = germanic vic3 = north_german }
+link = { eu4 = danish vic3 = danish }
+link = { eu4 = finnish vic3 = finnish }
+link = { eu4 = icelandic vic3 = icelandic }
+link = { eu4 = norwegian vic3 = norwegian }
+link = { eu4 = sami vic3 = sami }
+link = { eu4 = swedish vic3 = swedish }
 link = { eu4group = scandinavian name_pool = name_list_norse }
 link = { eu4group = norse_g name_pool = name_list_norse }
 link = { eu4 = jan_mayenese name_pool = name_list_norse }
 link = { eu4 = cornish name_pool = name_list_cornish }
-link = { eu4 = welsh name_pool = name_list_welsh }
-link = { eu4group = british name_pool = name_list_english }
-link = { eu4 = highlands_scottish name_pool = name_list_scottish }
-link = { eu4group = gaelic name_pool = name_list_irish }
+link = { eu4 = welsh vic3 = welsh }
+link = { eu4group = british vic3 = british }
+link = { eu4 = highlands_scottish vic3 = scottish_gaelic }
+link = { eu4group = gaelic vic3 = irish }
 link = { eu4 = sardinian name_pool = name_list_sardinian }
-link = { eu4 = maltese name_pool = name_list_maltese }
-link = { eu4group = latin name_pool = name_list_italian } # Italian
-link = { eu4 = basque name_pool = name_list_basque }
-link = { eu4 = portuguese name_pool = name_list_portuguese }
-link = { eu4group = portugese_moroccan_macaronesia name_pool = name_list_portuguese }
-link = { eu4 = catalan name_pool = name_list_catalan }
-link = { eu4group = iberian name_pool = name_list_spanish }
-link = { eu4 = breton name_pool = name_list_breton }
-link = { eu4group = french name_pool = name_list_french }
+link = { eu4 = maltese vic3 = maltese }
+link = { eu4group = latin vic3 = north_italian vic3 = south_italian }
+link = { eu4 = basque vic3 = basque }
+link = { eu4 = portuguese vic3 = portuguese }
+link = { eu4group = portugese_moroccan_macaronesia vic3 = portuguese }
+link = { eu4 = catalan vic3 = catalan }
+link = { eu4group = iberian vic3 = spanish }
+link = { eu4 = breton vic3 = breton }
+link = { eu4group = french vic3 = french }
 link = { eu4group = finno_ugric name_pool = name_list_samoyedic }
-link = { eu4 = albanian name_pool = name_list_albanian }
-link = { eu4group = albanian_g name_pool = name_list_albanian }
-link = { eu4 = bulgarian name_pool = name_list_bulgarian }
-link = { eu4 = bosnian name_pool = name_list_yugoslav name_pool = sublist_bosniak }
-link = { eu4 = croatian name_pool = name_list_yugoslav name_pool = sublist_croatian }
-link = { eu4 = slovene name_pool = name_list_slovene }
-link = { eu4 = serbian name_pool = name_list_yugoslav name_pool = sublist_serbian }
-link = { eu4group = south_slavic name_pool = name_list_yugoslav }
-link = { eu4 = polish name_pool = name_list_polish }
-link = { eu4 = silesian name_pool = name_list_polish }
-link = { eu4group = west_slavic name_pool = name_list_czechoslovak }
-link = { eu4 = romanian name_pool = name_list_romanian }
-link = { eu4group = vlach name_pool = name_list_romanian }
-link = { eu4 = transylvanian name_pool = name_list_romanian }
-link = { eu4group = carpathian name_pool = name_list_hungarian }
-link = { eu4group = magyar name_pool = name_list_hungarian }
-link = { eu4 = karelian name_pool = name_list_karelian }
-link = { eu4 = ruthenian name_pool = name_list_ukrainian }
-link = { eu4 = byelorussian name_pool = name_list_byelorrussian }
-link = { eu4group = east_slavic name_pool = name_list_russian }
-link = { eu4 = estonian name_pool = name_list_estonian }
-link = { eu4 = latvian name_pool = name_list_latvian }
-link = { eu4group = baltic name_pool = name_list_lithuanian }
-link = { eu4group = byzantine name_pool = name_list_greek } # use name_list_ancient_greek if Classicalizing
+link = { eu4 = albanian vic3 = albanian }
+link = { eu4group = albanian_g vic3 = albanian }
+link = { eu4 = bulgarian vic3 = bulgarian }
+link = { eu4 = bosnian vic3 = bosniak }
+link = { eu4 = croatian vic3 = croat }
+link = { eu4 = slovene vic3 = slovene }
+link = { eu4 = serbian vic3 = serb }
+link = { eu4group = south_slavic vic3 = bosniak vic3 = croat vic3 = serb }
+link = { eu4 = polish vic3 = polish }
+link = { eu4 = silesian vic3 = polish }
+link = { eu4group = west_slavic vic3 = czech vic3 = slovak }
+link = { eu4 = romanian vic3 = romanian }
+link = { eu4group = vlach vic3 = romanian }
+link = { eu4 = transylvanian vic3 = romanian }
+link = { eu4group = carpathian vic3 = hungarian }
+link = { eu4group = magyar vic3 = hungarian }
+link = { eu4 = karelian vic3 = karelian }
+link = { eu4 = ruthenian vic3 = ukrainian }
+link = { eu4 = byelorussian vic3 = byelorussian }
+link = { eu4group = east_slavic vic3 = russian }
+link = { eu4 = estonian vic3 = estonian }
+link = { eu4 = latvian vic3 = latvian }
+link = { eu4group = baltic vic3 = lithuanian }
+link = { eu4group = byzantine vic3 = greek } # use name_list_ancient_greek if Classicalizing
 link = { eu4 = athenian name_pool = name_list_ancient_greek } # use name_list_ancient_greek if Classicalizing
 link = { eu4 = spartan name_pool = name_list_ancient_greek } # use name_list_ancient_greek if Classicalizing
-link = { eu4group = spartakian_group name_pool = name_list_greek } 
-link = { eu4 = armenian name_pool = name_list_armenian }
-link = { eu4 = circassian name_pool = name_list_circassian }
-link = { eu4 = georgian name_pool = name_list_georgian }
-link = { eu4group = caucasian name_pool = name_list_chechen }
-link = { eu4group = abkhazian_group name_pool = name_list_circassian }
-link = { eu4 = kazakh name_pool = name_list_kazakh }
-link = { eu4 = kyrgyz name_pool = name_list_kyrgyz }
-link = { eu4 = turkmeni name_pool = name_list_turkmen }
-link = { eu4 = uyghur name_pool = name_list_uyghur }
-link = { eu4 = uzbek name_pool = name_list_uzbek }
-link = { eu4group = altaic name_pool = name_list_mongolian }
-link = { eu4 = turkish name_pool = name_list_turkish }
-link = { eu4group = turko_semitic name_pool = name_list_arabic } # Arabs
-link = { eu4group = maghrebi name_pool = name_list_berber }
-link = { eu4 = afghan name_pool = name_list_afghan }
-link = { eu4 = azerbaijani name_pool = name_list_turkish }
-link = { eu4 = kurdish name_pool = name_list_kurdish }
-link = { eu4group = iranian name_pool = name_list_persian }
-link = { eu4group = central_american name_pool = name_list_aztec }
-link = { eu4group = aridoamerican name_pool = name_list_aztec }
-link = { eu4group = maya name_pool = name_list_mayan }
-link = { eu4group = otomanguean name_pool = name_list_aztec }
-link = { eu4group = andean_group name_pool = name_list_quechua }
-link = { eu4group = je_tupi name_pool = name_list_tupi_guarani }
-link = { eu4group = je name_pool = name_list_tupi_guarani }
-link = { eu4group = maranon name_pool = name_list_tupi_guarani }
-link = { eu4group = chibchan name_pool = name_list_tupi_guarani }
-link = { eu4group = mataco name_pool = name_list_patagonian }
-link = { eu4group = araucanian name_pool = name_list_patagonian }
-link = { eu4group = carribean name_pool = name_list_tupi_guarani }
-link = { eu4group = eskaleut name_pool = name_list_eskimo }
-link = { eu4group = central_algonquian name_pool = name_list_cherokee }
-link = { eu4group = plains_algonquian name_pool = name_list_cherokee }
-link = { eu4group = eastern_algonquian name_pool = name_list_cherokee }
-link = { eu4group = iroquoian name_pool = name_list_iroquois }
-link = { eu4group = siouan name_pool = name_list_dakota }
-link = { eu4group = caddoan name_pool = name_list_cherokee }
-link = { eu4group = muskogean name_pool = name_list_muskogean }
-link = { eu4group = sonoran name_pool = name_list_cherokee }
-link = { eu4group = apachean name_pool = name_list_apache }
-link = { eu4group = na_dene name_pool = name_list_cascadian }
-link = { eu4group = penutian name_pool = name_list_cascadian }
-link = { eu4 = hakka name_pool = name_list_han }
-link = { eu4 = jianghua name_pool = name_list_han }
-link = { eu4 = chihan name_pool = name_list_han }
-link = { eu4 = shandong_culture name_pool = name_list_han }
-link = { eu4 = xiang name_pool = name_list_han }
-link = { eu4 = manchu name_pool = name_list_jurchen }
-link = { eu4group = east_asian name_pool = name_list_cantonese }
-link = { eu4group = korean_g name_pool = name_list_korean }
-link = { eu4group = japanese_g name_pool = name_list_japanese }
-link = { eu4group = tibetan_group name_pool = name_list_tibetian }
-link = { eu4 = filipino name_pool = name_list_filipino }
-link = { eu4group = malay name_pool = name_list_malay }
-link = { eu4group = thai_group name_pool = name_list_thai }
-link = { eu4 = khmer name_pool = name_list_cambodian }
-link = { eu4 = mon name_pool = name_list_burmese }
-link = { eu4group = southeastasian_group name_pool = name_list_vietnamese }
-link = { eu4group = burman name_pool = name_list_burmese }
-link = { eu4 = polynesian name_pool = name_list_samoan }
-link = { eu4 = melanesian name_pool = name_list_fijian } # Culture primarily used in Fiji
-link = { eu4 = maori name_pool = name_list_maori }
-link = { eu4group = pacific name_pool = name_list_new_guinean }
-link = { eu4group = aboriginal_australian name_pool = name_list_australian }
-link = { eu4 = nepali  name_pool = name_list_nepali }
-link = { eu4 = kochi name_pool = name_list_assamese }
-link = { eu4 = assamese name_pool = name_list_thai } # Ahom
-link = { eu4 = bengali name_pool = name_list_bengali }
-link = { eu4group = eastern_aryan name_pool = name_list_orissa }
-link = { eu4 = hindavi name_pool = name_list_hindi }
-link = { eu4group = hindusthani name_pool = name_list_punjabi }
-link = { eu4 = gujarati name_pool = name_list_gujarati }
-link = { eu4 = parsi name_pool = name_list_gujarati }
-link = { eu4 = sindhi name_pool = name_list_gujarati }
-link = { eu4group = western_aryan name_pool = name_list_marathi }
-link = { eu4 = malayalam name_pool = name_list_malayalam }
-link = { eu4 = tamil name_pool = name_list_tamil }
-link = { eu4 = telugu name_pool = name_list_telugu }
-link = { eu4group = dravidian name_pool = name_list_kannada }
-link = { eu4group = central_indic name_pool = name_list_hindi }
-link = { eu4group = mande name_pool = name_list_senegalese }
-link = { eu4 = senegambian name_pool = name_list_senegalese }
-link = { eu4group = sahelian name_pool = name_list_nigerian }
-link = { eu4group = west_african name_pool = name_list_ghanan }
-link = { eu4group = southern_african name_pool = name_list_zimbabwean }
-link = { eu4group = kongo_group name_pool = name_list_congolese }
-link = { eu4group = great_lakes_group name_pool = name_list_south_african }
-link = { eu4 = malagasy name_pool = name_list_malagasy }
-link = { eu4group = african name_pool = name_list_swahili } #East Bantu
-link = { eu4 = somali name_pool =  name_list_somali }
-link = { eu4group = cushitic name_pool = name_list_ethiopian }
-link = { eu4group = sudanese name_pool = name_list_egyptian } # They aren't Arabs
-link = { eu4 = yakut name_pool = name_list_yakut }
-link = { eu4group = evenks name_pool = name_list_evenki }
-link = { eu4 = ainu name_pool = name_list_ainu }
-link = { eu4group = kamchatkan_g name_pool = name_list_chukchi }
-link = { eu4group = tartar name_pool = name_list_tatar }
+link = { eu4group = spartakian_group vic3 = greek } 
+link = { eu4 = armenian vic3 = armenian }
+link = { eu4 = circassian vic3 = circassian }
+link = { eu4 = georgian vic3 = georgian }
+link = { eu4group = caucasian vic3 = chechen }
+link = { eu4group = abkhazian_group vic3 = abkhazian }
+link = { eu4 = kazakh vic3 = kazak }
+link = { eu4 = kyrgyz vic3 = kirgiz }
+link = { eu4 = turkmeni vic3 = turkmen }
+link = { eu4 = uyghur vic3 = uighur }
+link = { eu4 = uzbek vic3 = uzbek }
+link = { eu4group = altaic vic3 = mongol }
+link = { eu4 = turkish vic3 = turkish }
+link = { eu4group = turko_semitic vic3 = mashriqi }
+link = { eu4group = maghrebi vic3 = maghrebi vic3 = berber }
+link = { eu4 = afghan vic3 = pashtun }
+link = { eu4 = azerbaijani vic3 = azerbaijani }
+link = { eu4 = kurdish vic3 = kurdish }
+link = { eu4group = iranian vic3 = persian }
+link = { eu4group = central_american vic3 = nahua }
+link = { eu4group = aridoamerican vic3 = nahua }
+link = { eu4group = maya vic3 = mayan }
+link = { eu4group = otomanguean vic3 = zapotec vic3 = mixtec }
+link = { eu4group = andean_group vic3 = quechua }
+link = { eu4group = je_tupi vic3 = tupinamba vic3 = guarani }
+link = { eu4group = je vic3 = guarani }
+link = { eu4group = maranon vic3 = amazonian }
+link = { eu4group = chibchan vic3 = muisca }
+link = { eu4group = mataco vic3 = patagonian }
+link = { eu4group = araucanian vic3 = patagonian }
+link = { eu4group = carribean vic3 = cariban }
+link = { eu4group = eskaleut vic3 = inuit }
+link = { eu4group = central_algonquian vic3 = algonquian }
+link = { eu4group = plains_algonquian vic3 = algonquian }
+link = { eu4group = eastern_algonquian vic3 = algonquian }
+link = { eu4group = iroquoian vic3 = iroquoian }
+link = { eu4group = siouan vic3 = dakota vic3 = siouan }
+link = { eu4group = caddoan vic3 = caddoan }
+link = { eu4group = muskogean vic3 = muskogean }
+link = { eu4group = sonoran vic3 = oodham }
+link = { eu4group = apachean vic3 = apache }
+link = { eu4group = na_dene vic3 = athabaskan }
+link = { eu4group = penutian vic3 = salish vic3 = nez_perce }
+link = { eu4 = hakka vic3 = hakka }
+link = { eu4 = jianghua vic3 = han }
+link = { eu4 = chihan vic3 = han }
+link = { eu4 = shandong_culture vic3 = han }
+link = { eu4 = xiang vic3 = han }
+link = { eu4 = manchu vic3 = manchu }
+link = { eu4group = east_asian vic3 = yue }
+link = { eu4group = korean_g vic3 = korean }
+link = { eu4group = japanese_g vic3 = japanese }
+link = { eu4group = tibetan_group vic3 = tibetan }
+link = { eu4 = filipino vic3 = filipino }
+link = { eu4group = malay vic3 = malay }
+link = { eu4group = thai_group vic3 = thai }
+link = { eu4 = khmer vic3 = khmer }
+link = { eu4 = mon vic3 = mon vic3 = burmese }
+link = { eu4group = southeastasian_group vic3 = vietnamese }
+link = { eu4group = burman vic3 = burmese }
+link = { eu4 = polynesian vic3 = polynesian }
+link = { eu4 = melanesian vic3 = melanesian } # Culture primarily used in Fiji
+link = { eu4 = maori vic3 = maori }
+link = { eu4group = pacific vic3 = melanesian }
+link = { eu4group = aboriginal_australian vic3 = aborigine }
+link = { eu4 = nepali vic3 = nepali }
+link = { eu4 = kochi vic3 = assamese }
+link = { eu4 = assamese vic3 = assamese }
+link = { eu4 = bengali vic3 = bengali }
+link = { eu4group = eastern_aryan vic3 = oriya }
+link = { eu4 = hindavi vic3 = hindustani }
+link = { eu4group = hindusthani vic3 = panjabi }
+link = { eu4 = gujarati vic3 = gujarati }
+link = { eu4 = parsi vic3 = gujarati }
+link = { eu4 = sindhi vic3 = sindi }
+link = { eu4group = western_aryan vic3 = marathi }
+link = { eu4 = malayalam vic3 = malayalam }
+link = { eu4 = tamil vic3 = tamil }
+link = { eu4 = telugu vic3 = telegu }
+link = { eu4group = dravidian vic3 = kannada }
+link = { eu4group = central_indic vic3 = hindustani }
+link = { eu4group = mande vic3 = mande }
+link = { eu4 = senegambian vic3 = wolof }
+link = { eu4group = sahelian vic3 = hausa }
+link = { eu4group = west_african vic3 = akan }
+link = { eu4group = southern_african vic3 = shona }
+link = { eu4group = kongo_group vic3 = bakongo }
+link = { eu4group = great_lakes_group vic3 = baganda }
+link = { eu4 = malagasy vic3 = malagasy }
+link = { eu4group = african vic3 = swahili }
+link = { eu4 = somali vic3 = somali }
+link = { eu4group = cushitic vic3 = amhara }
+link = { eu4group = sudanese vic3 = nilotic vic3 = nuba }
+link = { eu4 = yakut vic3 = yakut }
+link = { eu4group = evenks vic3 = evenki }
+link = { eu4 = ainu vic3 = ainu }
+link = { eu4group = kamchatkan_g vic3 = chukchi }
+link = { eu4group = tartar vic3 = tatar }
 link = { eu4 = atlantean name_pool = name_list_ancient_greek }
 link = { eu4 = nuragic name_pool = name_list_sardinian } # Not enough is known of them to create names
-link = { eu4 = oldspain name_pool = name_list_basque }
+link = { eu4 = oldspain vic3 = basque }
 #link = { eu4group = lost_cultures_group name_pool = name_list_default } #Default means "No123" names. Don't.
 link = { eu4group = celtiberian_g name_pool = name_list_celtic }
 link = { eu4group = celts name_pool = name_list_celtic }
@@ -199,13 +206,13 @@ link = { eu4group = elephant_group name_pool = name_list_animal }
 link = { eu4group = dragon_group name_pool = name_list_animal }
 link = { eu4group = red_panda_group name_pool = name_list_animal }
 link = { eu4group = punic_group name_pool = name_list_punic }
-link = { eu4group = old_mashriqi name_pool = name_list_aramaic }
-link = { eu4group = chaldean name_pool = name_list_aramaic }
-link = { eu4 = babylonian name_pool = name_list_aramaic }
+link = { eu4group = old_mashriqi vic3 = assyrian }
+link = { eu4group = chaldean vic3 = assyrian }
+link = { eu4 = babylonian vic3 = assyrian }
 link = { eu4group = hittite_group name_pool = name_list_hittite }
-link = { eu4group = scythian_group name_pool = name_list_ossetian }
-link = { eu4group = dacian_group name_pool = name_list_albanian }
+link = { eu4group = scythian_group vic3 = ossetian }
+link = { eu4group = dacian_group vic3 = albanian }
 link = { eu4group = tyrrhenian name_pool = name_list_latin }
 link = { eu4group = old_lombard_g name_pool = name_list_ohg }
 link = { eu4group = frankish_g name_pool = name_list_ohg }
-link = { eu4group = oghuz name_pool = name_list_turkmen name_pool = name_list_turkish }
+link = { eu4group = oghuz vic3 = turkmen vic3 = turkish }
