@@ -53,6 +53,15 @@ void V3::Country::storeVanillaCountryType(std::istream& theStream)
 	clearRegisteredKeywords();
 }
 
+bool V3::Country::isVanillaEmpire() const
+{
+	if (!vanillaData)
+		return false;
+	// Decentralized World makes tribal principalities out of the likes of France and China, so ask vanilla first.
+	const auto& tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
+	return tier == "empire" || tier == "hegemony";
+}
+
 std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop(const double percentile) const
 {
 	std::vector<std::shared_ptr<SubState>> incorporatedStates;
@@ -446,19 +455,10 @@ void V3::Country::convertFromEU4Country(const ClayManager& clayManager,
 
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers, const bool vn)
 {
-	if (downTiers && vanillaData && !vanillaData->tier.empty())
-	{
-		// Decentralized World makes tribal principalities out of the likes of France and China. A country from EU4 is no such tribe.
-		processedData.tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
-		return;
-	}
-
 	auto startingRank = sourceCountry->getGovernmentRank();
-	if (downTiers)
-	{
-		if (startingRank > 2)
-			--startingRank;
-	}
+	// Downtiering: an empire steps down to a kingdom so it can form something, unless it's an empire in Vic3 as well.
+	if (downTiers && startingRank > 2 && !isVanillaEmpire())
+		--startingRank;
 
 	if (const auto& match = countryTierMapper.matchCountryTier(startingRank, subStates.size(), vn); match)
 	{

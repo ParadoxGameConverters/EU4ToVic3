@@ -277,6 +277,7 @@ class Country: commonItems::parser
 		 mappers::CultureMapper& cultureMapper,
 		 const EU4::CultureLoader& cultureLoader,
 		 const EU4::ReligionLoader& religionLoader);
+	[[nodiscard]] bool isVanillaEmpire() const;
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers, bool vn);
 	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU4::EU4LocalizationLoader& eu4LocLoader);
 	void calculateBaseLiteracy(const mappers::ReligionMapper& religionMapper);
