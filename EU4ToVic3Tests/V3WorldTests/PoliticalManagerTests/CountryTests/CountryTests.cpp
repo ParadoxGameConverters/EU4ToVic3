@@ -577,3 +577,44 @@ TEST(V3World_CountryTests, MonarchsDoNotLeadTheirInterestGroup)
 
 	EXPECT_FALSE(monarchy.getProcessedData().characters[0].igLeader);
 }
+
+TEST(V3World_CountryTests, SecessionNationGoesByADeadCountrysNameColorAndRank)
+{
+	V3::Country country;
+	country.setTag("X01");
+	std::stringstream deadInput;
+	const auto poland = std::make_shared<EU4::Country>("POL", deadInput);
+	poland->setGovernmentRank(2);
+	poland->setMapColor(commonItems::Color(std::array{220, 20, 60}));
+	poland->setLocalizationName("english", "Poland");
+	poland->setLocalizationAdjective("english", "Polish");
+	poland->setLocalizationName("french", "Pologne");
+	mappers::CountryTierMapper countryTierMapper;
+	countryTierMapper.loadMappingRules("TestFiles/configurables/country_tiers.txt");
+
+	country.generateSecessionNationData(poland, countryTierMapper, 6, "Greater Poland", "polish", commonItems::Color(std::array{1, 2, 3}));
+
+	EXPECT_EQ("Poland", country.getName("english"));
+	EXPECT_EQ("Pologne", country.getName("french"));
+	EXPECT_EQ("Polish", country.getAdjective("english"));
+	EXPECT_EQ(commonItems::Color(std::array{220, 20, 60}), *country.getProcessedData().color);
+	EXPECT_EQ("kingdom", country.getProcessedData().tier); // a kingdom of 6 states.
+}
+
+TEST(V3World_CountryTests, SecessionNationWithoutADeadCountryGoesByTheFallbacks)
+{
+	V3::Country country;
+	country.setTag("X01");
+
+	country.generateSecessionNationData(nullptr, mappers::CountryTierMapper(), 1, "Catalonia", "Catalan", commonItems::Color(std::array{1, 2, 3}));
+
+	EXPECT_EQ("Catalonia", country.getName("english"));
+	EXPECT_EQ("Catalan", country.getAdjective("english"));
+	EXPECT_EQ(commonItems::Color(std::array{1, 2, 3}), *country.getProcessedData().color);
+	EXPECT_EQ("principality", country.getProcessedData().tier);
+
+	V3::Country colorless;
+	colorless.setTag("X02");
+	colorless.generateSecessionNationData(nullptr, mappers::CountryTierMapper(), 1, "Catalonia", "Catalan", std::nullopt);
+	EXPECT_TRUE(colorless.getProcessedData().color); // painted ourselves, or the game would paint it black.
+}

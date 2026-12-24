@@ -53,6 +53,7 @@ class CultureMapper: commonItems::parser
 	void setV3CultureDefinitions(const std::map<std::string, CultureDef>& culDefs) { v3CultureDefinitions = culDefs; }
 	[[nodiscard]] const auto& getRelatedCultures() const { return relatedCultures; }
 	[[nodiscard]] const auto& getColonialRegionMapper() const { return colonialRegionMapper; }
+	[[nodiscard]] const auto& getCultureRecord() const { return eu4ToVic3CultureRecord; } // EU4 culture -> every Vic3 culture it became.
 
 	[[nodiscard]] std::optional<std::string> cultureMatch(const V3::ClayManager& clayManager,
 		 const EU4::CultureLoader& cultureLoader,
@@ -104,6 +105,7 @@ class CultureMapper: commonItems::parser
 
 	void alterNewEU4CultureDefinitions(const std::map<int, std::shared_ptr<EU4::Province>>& provinces);
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
+	[[nodiscard]] bool isNeoCulture(const std::string& v3Culture) const; // one we generated for a colony.
 
   private:
 	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu4culture, const std::string& v3state, const V3::ClayManager& clayManager);

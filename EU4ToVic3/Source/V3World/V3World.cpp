@@ -77,6 +77,8 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
+	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
+	politicalManager.loadReleasables(allFS);
 	politicalManager.loadMajorFormables("blankMod/output/common/country_formation/00_major_formables.txt");
 	politicalManager.loadIGIdeologiesMapperRules("configurables/ig_ideologies.txt");
 	politicalManager.loadAIStrategies("configurables/ai_strategy_map.txt");
@@ -164,6 +166,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 
 	Log(LogLevel::Progress) << "56 %";
 	politicalManager.determineAndApplyWesternization(cultureMapper, religionMapper, configBlock.euroCentric, configBlock.startDate, datingData);
+	politicalManager.generateSecessionNations(clayManager, cultureMapper, localizationLoader, sourceWorld.getCountryManager().getDeadCountries());
 	Log(LogLevel::Progress) << "57 %";
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";

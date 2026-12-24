@@ -14,6 +14,7 @@
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/ReleasablesLoader/ReleasablesLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -21,6 +22,7 @@
 #include "Loaders/VanillaPopulationHistoryLoader/VanillaPopulationHistoryLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "SecessionNationMapper/SecessionNationMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include <map>
 #include <memory>
@@ -68,6 +70,10 @@ class PoliticalManager
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
+	void loadSecessionNationMapperRules(const std::filesystem::path& filePath);
+	void loadSecessionNationMapperRules(std::istream& theStream);
+	void loadReleasables(const commonItems::ModFilesystem& modFS) { releasablesLoader.loadReleasables(modFS); }
+	void loadReleasables(std::istream& theStream) { releasablesLoader.loadReleasables(theStream); }
 	void loadMajorFormables(const std::filesystem::path& filePath);
 	void loadAIStrategies(const std::filesystem::path& filePath);
 	void loadAISecretGoals(const std::filesystem::path& filePath);
@@ -99,6 +105,12 @@ class PoliticalManager
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
+	// Vic3 lets a culture secede or be released only as a country definition that names it. A culture with a homeland and no such definition
+	// but decentralized ones gets a landless nation. After westernization, which settles who is decentralized.
+	void generateSecessionNations(const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader,
+		 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries);
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
@@ -137,6 +149,27 @@ class PoliticalManager
 	void importVanillaDiplomacy();
 
   private:
+	struct CultureCensus
+	{
+		std::map<std::string, std::map<std::string, long long>> people;	 // culture -> state -> people
+		std::map<std::string, std::map<std::string, long long>> religions; // culture -> religion -> people
+		std::map<std::string, long long> stateTotals;							 // state -> people
+	};
+	[[nodiscard]] static CultureCensus takeCultureCensus(const ClayManager& clayManager);
+	[[nodiscard]] std::set<std::string> getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const;
+	[[nodiscard]] bool isLandedOrReleasable(const Country& country) const;
+	[[nodiscard]] static std::map<std::string, std::vector<std::string>> getHomelandStates(const ClayManager& clayManager);
+	[[nodiscard]] static std::shared_ptr<EU4::Country> findDeadNation(const std::string& culture,
+		 const std::map<std::string, std::set<std::string>>& cultureRecord,
+		 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries);
+	[[nodiscard]] std::string getSecessionTag(const std::shared_ptr<EU4::Country>& deadNation) const;
+	void foundSecessionNation(const std::string& culture,
+		 const std::vector<std::string>& homelandStates,
+		 const std::shared_ptr<EU4::Country>& deadNation,
+		 const CultureCensus& census,
+		 const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
@@ -162,6 +195,7 @@ class PoliticalManager
 	mappers::CharacterTraitMapper characterTraitMapper;
 	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::CountryTierMapper countryTierMapper;
+	mappers::SecessionNationMapper secessionNationMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;
 	mappers::AIStrategyMapper aiStrategyMapper;
 	mappers::AISecretGoalMapper aiSecretGoalMapper;
@@ -171,6 +205,7 @@ class PoliticalManager
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
 	MajorFormablesLoader majorFormablesLoader;
+	ReleasablesLoader releasablesLoader;
 
 	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };

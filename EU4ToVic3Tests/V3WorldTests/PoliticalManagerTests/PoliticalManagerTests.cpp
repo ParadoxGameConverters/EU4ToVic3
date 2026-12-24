@@ -11,6 +11,7 @@
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
+#include "PopManager/Pops/Pop.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
@@ -122,6 +123,93 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 	for (const auto& country: politicalManager.getCountries() | std::views::values)
 		country->addSubState(std::make_shared<V3::SubState>());
 	return politicalManager;
+}
+
+std::tuple<V3::PoliticalManager, V3::ClayManager, std::shared_ptr<mappers::CountryMapper>> prepSecessionWorld(const std::string& countryMappings = {})
+{
+	// region_a is recognized, region_b and region_c not.
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	std::stringstream mappings(countryMappings);
+	countryMapper->loadMappingRules(mappings);
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	std::stringstream input("recognized = { region_a }");
+	politicalManager.loadSecessionNationMapperRules(input);
+	std::stringstream releasables("GER = {} CAS = {} BOH = {}");
+	politicalManager.loadReleasables(releasables);
+	return std::tuple{politicalManager, clayManager, countryMapper};
+}
+
+void settle(const V3::ClayManager& clayManager, const std::string& stateName, const std::vector<std::string>& homelands, const std::vector<V3::Pop>& pops)
+{
+	const auto& state = clayManager.getStates().at(stateName);
+	auto subState = std::make_shared<V3::SubState>();
+	V3::SubStatePops subStatePops;
+	subStatePops.setPops(pops);
+	subState->setSubStatePops(subStatePops);
+	state->addSubState(subState);
+	for (const auto& homeland: homelands)
+		state->addHomeland(homeland);
+}
+
+void addNation(V3::PoliticalManager& politicalManager, const std::string& tag, const std::string& culture, const std::string& type)
+{
+	auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	V3::ProcessedData data;
+	data.cultures = {culture};
+	data.type = type;
+	country->setProcessedData(data);
+	politicalManager.addCountry({tag, country});
+}
+
+struct SourceData
+{
+	EU4::CultureLoader cultureLoader;
+	EU4::ReligionLoader religionLoader;
+	mappers::CultureMapper cultureMapper;
+};
+
+SourceData prepSourceData(const V3::ClayManager& clayManager, const std::string& cultureRules = {})
+{
+	// EU4 knows culture1-4. Without rules everyone passes through as themselves.
+	SourceData data;
+	std::stringstream cultures("culture_group = { culture1 = {} culture2 = {} culture3 = {} culture4 = {} }");
+	data.cultureLoader.loadCultures(cultures);
+	std::stringstream cultureRuleStream(cultureRules);
+	data.cultureMapper.loadMappingRules(cultureRuleStream);
+	data.cultureMapper.expandCulturalMappings(clayManager, data.cultureLoader, data.religionLoader);
+	return data;
+}
+
+std::shared_ptr<EU4::Country> prepDeadCountry(const std::string& tag, const std::string& culture, const int rank, const std::string& name)
+{
+	std::stringstream input;
+	auto country = std::make_shared<EU4::Country>(tag, input);
+	country->setPrimaryCulture(culture);
+	country->setGovernmentRank(rank);
+	country->setMapColor(commonItems::Color(std::array{220, 20, 60}));
+	if (!name.empty())
+		country->setLocalizationName("english", name);
+	return country;
+}
+
+std::string foundSecessionNations(V3::PoliticalManager& politicalManager,
+	 const V3::ClayManager& clayManager,
+	 const mappers::CultureMapper& cultureMapper = mappers::CultureMapper(),
+	 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries = {})
+{
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.generateSecessionNations(clayManager, cultureMapper, V3::LocalizationLoader(), deadCountries);
+	std::cout.rdbuf(stdOutBuf);
+	return log.str();
 }
 } // namespace
 
@@ -470,4 +558,151 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesThatBrokeFreeTakeTheirColonia
 	ASSERT_TRUE(politicalManager.getCountry("COL"));
 	EXPECT_EQ("C01", politicalManager.getCountry("COL")->getSourceCountry()->getTag());
 	EXPECT_TRUE(politicalManager.getColonialRenames().empty());
+}
+
+TEST(V3World_PoliticalManagerTests, CulturesWithAHomelandAndNoNationGetALandlessOne)
+{
+	auto [politicalManager, clayManager, countryMapper] = prepSecessionWorld();
+	settle(clayManager,
+		 "STATE_TEST_LAND1",
+		 {"polish", "german"},
+		 {V3::Pop("polish", "catholic", "peasants", 70), V3::Pop("polish", "protestant", "peasants", 10), V3::Pop("german", "catholic", "peasants", 30)});
+	settle(clayManager,
+		 "STATE_TEST_LAND2",
+		 {"german", "polish"},
+		 {V3::Pop("german", "catholic", "peasants", 100), V3::Pop("polish", "catholic", "peasants", 20)});
+	settle(clayManager, "STATE_TEST_LAND3", {"castilian"}, {V3::Pop("aragonese", "catholic", "peasants", 40), V3::Pop("castilian", "catholic", "peasants", 60)});
+	settle(clayManager, "STATE_TEST_3", {"tatar"}, {V3::Pop("tatar", "sunni", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_4", {"ghost"}, {V3::Pop("tatar", "sunni", "peasants", 100)});
+	addNation(politicalManager, "GER", "german", "recognized");
+	addNation(politicalManager, "CAS", "castilian", "recognized");
+	addNation(politicalManager, "TAT", "tatar", "decentralized"); // no nation to Vic3.
+
+	const auto log = foundSecessionNations(politicalManager, clayManager);
+
+	// Germans and castilians have nations, aragonese have no homeland, and no ghost lives in its homeland any more.
+	ASSERT_EQ(5, politicalManager.getCountries().size());
+	const auto& polish = politicalManager.getCountries().at("X00");
+	EXPECT_THAT(polish->getProcessedData().cultures, testing::ElementsAre("polish"));
+	EXPECT_EQ("recognized", polish->getProcessedData().type);						 // region_a.
+	EXPECT_EQ("STATE_TEST_LAND1", polish->getProcessedData().capitalStateName); // most of the polish.
+	EXPECT_EQ("catholic", polish->getProcessedData().religion);
+	EXPECT_EQ("principality", polish->getProcessedData().tier);
+	EXPECT_EQ("STATE_TEST_LAND1", polish->getName("english")); // after the capital, which has no localization here.
+	EXPECT_EQ("polish", polish->getAdjective("english"));
+	EXPECT_THAT(polish->getUnownedProvinces(), testing::UnorderedElementsAre("x000003", "x000004")); // every homeland state.
+	EXPECT_TRUE(polish->getSubStates().empty());
+
+	const auto& tatar = politicalManager.getCountries().at("X01");
+	EXPECT_THAT(tatar->getProcessedData().cultures, testing::ElementsAre("tatar"));
+	EXPECT_EQ("unrecognized", tatar->getProcessedData().type); // region_b. Never decentralized.
+	EXPECT_EQ("STATE_TEST_3", tatar->getProcessedData().capitalStateName);
+	EXPECT_THAT(tatar->getUnownedProvinces(), testing::UnorderedElementsAre("x123456", "x7890AB", "xCDEF12")); // not STATE_TEST_4.
+
+	EXPECT_THAT(log, testing::HasSubstr("[INFO] <> Founded 2 nations, 0 of them after a dead EU4 country."));
+}
+
+TEST(V3World_PoliticalManagerTests, LandlessNationsNobodyCanReleaseStandOnlyForNeoCultures)
+{
+	auto [politicalManager, clayManager, countryMapper] = prepSecessionWorld();
+	auto data = prepSourceData(clayManager);
+	data.cultureMapper.loadColonialRules("TestFiles/configurables/colonial_regions.txt");
+	const auto& neoCulture = data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture1", "", "STATE_TEST_LAND1", "", true);
+	ASSERT_TRUE(neoCulture);
+	ASSERT_TRUE(data.cultureMapper.isNeoCulture(*neoCulture));
+	settle(clayManager, "STATE_TEST_LAND1", {*neoCulture}, {V3::Pop(*neoCulture, "catholic", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND2", {"icelandic"}, {V3::Pop("icelandic", "protestant", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND3", {"danish"}, {V3::Pop("danish", "protestant", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND4", {"swedish"}, {V3::Pop("swedish", "protestant", "peasants", 100)});
+	addNation(politicalManager, "SCA", "icelandic", "recognized"); // no land, no cores, and not on the game's list.
+	addNation(politicalManager, "COL", *neoCulture, "colonial");
+	addNation(politicalManager, "DEN", "danish", "recognized");
+	politicalManager.getCountries().at("DEN")->addSubState(std::make_shared<V3::SubState>());
+	addNation(politicalManager, "SWE", "swedish", "recognized");
+	politicalManager.getCountries().at("SWE")->addUnownedCoreSubState(std::make_shared<V3::SubState>());
+
+	foundSecessionNations(politicalManager, clayManager, data.cultureMapper);
+
+	ASSERT_EQ(5, politicalManager.getCountries().size());
+	const auto& iceland = politicalManager.getCountries().at("X00");
+	EXPECT_THAT(iceland->getProcessedData().cultures, testing::ElementsAre("icelandic"));
+	EXPECT_EQ("STATE_TEST_LAND2", iceland->getProcessedData().capitalStateName);
+	EXPECT_THAT(politicalManager.getCountries().at("SCA")->getProcessedData().cultures, testing::ElementsAre("icelandic")); // stays as it was.
+}
+
+TEST(V3World_PoliticalManagerTests, SecessionNationsOutsideRecognizedRegionsAreUnrecognizedEvenIfSettlers)
+{
+	auto [politicalManager, clayManager, countryMapper] = prepSecessionWorld();
+	settle(clayManager,
+		 "STATE_TEST_LAND4",
+		 {"neo-usa_north_colony-german_group"},
+		 {V3::Pop("neo-usa_north_colony-german_group", "protestant", "peasants", 100)});
+
+	foundSecessionNations(politicalManager, clayManager);
+
+	ASSERT_EQ(1, politicalManager.getCountries().size());
+	EXPECT_EQ("unrecognized", politicalManager.getCountries().at("X00")->getProcessedData().type); // region_c.
+}
+
+TEST(V3World_PoliticalManagerTests, DeadCountriesLendTheirTagsAndNamesWhenTheirCultureBecameOursAlone)
+{
+	auto [politicalManager, clayManager, countryMapper] = prepSecessionWorld("link = { eu4 = POL vic3 = POL } link = { eu4 = BOH vic3 = BOH }");
+	settle(clayManager, "STATE_TEST_LAND1", {"polish"}, {V3::Pop("polish", "catholic", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_3", {"mexican"}, {V3::Pop("mexican", "catholic", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND3", {"czech"}, {V3::Pop("czech", "catholic", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_4", {"sorbian"}, {V3::Pop("sorbian", "catholic", "peasants", 100)});
+	addNation(politicalManager, "BOH", "bohemian", "recognized"); // a vanilla nation nobody took, speaking for its own culture.
+	const auto saxony = prepDeadCountry("SAX", "saxon", 1, "Saxony");
+	const auto& saxonTag = countryMapper->assignV3TagToEU4Country(saxony); // a living Saxony.
+
+	// culture1 became polish, culture2 spanish at home and mexican in STATE_TEST_3, culture3 czech and culture4 sorbian.
+	auto data = prepSourceData(clayManager,
+		 "link = { vic3 = polish eu4 = culture1 } link = { vic3 = mexican eu4 = culture2 region = STATE_TEST_3 } link = { vic3 = spanish eu4 = culture2 } "
+		 "link = { vic3 = czech eu4 = culture3 } link = { vic3 = sorbian eu4 = culture4 }");
+	EXPECT_EQ("polish", data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture1", "catholic", "STATE_TEST_LAND1", ""));
+	EXPECT_EQ("mexican", data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture2", "catholic", "STATE_TEST_3", ""));
+	EXPECT_EQ("spanish", data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture2", "catholic", "STATE_TEST_LAND3", ""));
+	EXPECT_EQ("czech", data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture3", "catholic", "STATE_TEST_LAND3", ""));
+	EXPECT_EQ("sorbian", data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture4", "catholic", "STATE_TEST_4", ""));
+
+	const std::map<std::string, std::shared_ptr<EU4::Country>> deadCountries = {{"BOH", prepDeadCountry("BOH", "culture3", 2, "Bohemia")},
+		 {"CRD", prepDeadCountry("CRD", "culture2", 2, "Cordoba")},
+		 {"MAZ", prepDeadCountry("MAZ", "culture1", 1, "Masovia")},
+		 {"PLC", prepDeadCountry("PLC", "culture1", 3, "")},
+		 {"POL", prepDeadCountry("POL", "culture1", 2, "Poland")},
+		 {"SAX", prepDeadCountry("SAX", "culture4", 1, "Old Saxony")}};
+
+	const auto log = foundSecessionNations(politicalManager, clayManager, data.cultureMapper, deadCountries);
+
+	// The polish rise as Poland, the grandest named one, under its own tag.
+	const auto& poland = politicalManager.getCountries().at("POL");
+	EXPECT_THAT(poland->getProcessedData().cultures, testing::ElementsAre("polish"));
+	EXPECT_EQ("Poland", poland->getName("english"));
+	EXPECT_EQ(commonItems::Color(std::array{220, 20, 60}), *poland->getProcessedData().color);
+	EXPECT_EQ("POL", countryMapper->getV3Tag("POL"));
+
+	// The czech are Bohemia by name, but BOH is the vanilla bohemians' still, so a new tag, and EU4's BOH is linked to that.
+	const auto& czechTag = countryMapper->getV3Tag("BOH");
+	ASSERT_TRUE(czechTag);
+	EXPECT_NE("BOH", *czechTag);
+	EXPECT_EQ("Bohemia", politicalManager.getCountries().at(*czechTag)->getName("english"));
+	EXPECT_THAT(politicalManager.getCountries().at("BOH")->getProcessedData().cultures, testing::ElementsAre("bohemian"));
+
+	// The sorbs are Old Saxony by name, under a new tag: SAX's mapping belongs to the living Saxony.
+	EXPECT_EQ(saxonTag, countryMapper->getV3Tag("SAX"));
+	const auto sorbs = std::ranges::find_if(politicalManager.getCountries(), [](const auto& entry) {
+		return entry.second->getProcessedData().cultures.contains("sorbian");
+	});
+	ASSERT_NE(politicalManager.getCountries().end(), sorbs);
+	EXPECT_NE(saxonTag, sorbs->first);
+	EXPECT_EQ("Old Saxony", sorbs->second->getName("english"));
+
+	// Nothing for the mexicans: culture2 became spanish too.
+	const auto mexicans = std::ranges::find_if(politicalManager.getCountries(), [](const auto& entry) {
+		return entry.second->getProcessedData().cultures.contains("mexican");
+	});
+	ASSERT_NE(politicalManager.getCountries().end(), mexicans);
+	EXPECT_EQ("STATE_TEST_3", mexicans->second->getName("english"));
+
+	EXPECT_THAT(log, testing::HasSubstr("[INFO] <> Founded 4 nations, 3 of them after a dead EU4 country."));
 }

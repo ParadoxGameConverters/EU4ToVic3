@@ -161,6 +161,12 @@ class Country: commonItems::parser
 		 bool vn = false);
 	void copyVanillaData(const LocalizationLoader& v3LocLoader, const EU4::EU4LocalizationLoader& eu4LocLoader, bool vn = false);
 	void generateDecentralizedData(const LocalizationLoader& v3LocLoader, const EU4::EU4LocalizationLoader& eu4LocLoader);
+	void generateSecessionNationData(const std::shared_ptr<EU4::Country>& deadNation,
+		 const mappers::CountryTierMapper& countryTierMapper,
+		 size_t stateCount,
+		 const std::string& fallbackName,
+		 const std::string& fallbackAdjective,
+		 const std::optional<commonItems::Color>& fallbackColor);
 
 	[[nodiscard]] const auto& getTag() const { return tag; }
 	[[nodiscard]] const auto& getVanillaData() const { return vanillaData; }
@@ -270,6 +276,7 @@ class Country: commonItems::parser
 	void registerKeys();
 	void registerVanillaTypeKeys();
 
+	void convertLocalizations(const EU4::Country& eu4Country);
 	void convertCapital(const ClayManager& clayManager);
 	void convertReligion(const mappers::ReligionMapper& religionMapper);
 	void convertCulture(const ClayManager& clayManager,
