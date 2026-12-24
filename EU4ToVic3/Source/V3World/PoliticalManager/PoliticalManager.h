@@ -145,6 +145,7 @@ class PoliticalManager
 	[[nodiscard]] static bool canHoldRivalry(Country& country);
 	[[nodiscard]] static bool canHoldSubjectPact(const Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
