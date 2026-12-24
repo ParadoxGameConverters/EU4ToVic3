@@ -471,3 +471,15 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesThatBrokeFreeTakeTheirColonia
 	EXPECT_EQ("C01", politicalManager.getCountry("COL")->getSourceCountry()->getTag());
 	EXPECT_TRUE(politicalManager.getColonialRenames().empty());
 }
+
+TEST(V3World_PoliticalManagerTests, TrucesLastAsLongAsTheyHaveLeft)
+{
+	// TA2 signed with TA3 in June 1500 and with TA9 in December 1495. Both truces run for five years.
+	auto politicalManager = prepRivals("active_relations = { TA3 = { truce = yes last_war = 1500.6.1 } TA9 = { truce = yes last_war = 1495.12.1 } }", "");
+
+	politicalManager.convertTruces(date("1500.12.1"));
+
+	const auto& truces = politicalManager.getCountries().at("GA2")->getTruces();
+	EXPECT_FALSE(truces.contains("GA9")); // over on the save's last day.
+	EXPECT_EQ(54, truces.at("X00"));		  // to June 1505.
+}

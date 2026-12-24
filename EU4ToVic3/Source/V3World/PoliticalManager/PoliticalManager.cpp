@@ -1038,8 +1038,10 @@ void V3::PoliticalManager::convertTruces(const date& lastEU4Date)
 			auto nominalExpiry = *relation.getTruceExpiry();
 			const int conversionDateDays = lastEU4Date.getYear() * 365 + lastEU4Date.getMonth() * 30 + lastEU4Date.getDay(); // approximating
 
-			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 12 + nominalExpiry.getDay() - conversionDateDays;
+			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 30 + nominalExpiry.getDay() - conversionDateDays;
 			const auto remainingTruceMonths = static_cast<int>(std::round(static_cast<double>(remainingTruceDays) / 30.417)); // let's .. approximate.
+			if (remainingTruceMonths <= 0)
+				continue; // The truce ran out before the save's last day.
 
 			country->addTruce(*targetTag, remainingTruceMonths);
 			counter++;
