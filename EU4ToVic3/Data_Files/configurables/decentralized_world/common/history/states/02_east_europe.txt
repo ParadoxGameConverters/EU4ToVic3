@@ -1,0 +1,300 @@
+﻿# Decentralized World owners, by state (pops in history/pops/02_east_europe.txt).
+
+STATES = {
+	s:STATE_MAZOVIA = {
+		create_state = {
+			country = c:Y12
+			owned_provinces = { x0087C9 x117AE1 x1AA8FB x4969E4 x4F022C x809F60 xC06121 xC17590 xDE551D xF8C8F6 }
+		}
+		create_state = {
+			country = c:M34
+			owned_provinces = { x009F60 x46B451 x802161 xDC58D0 }
+		}
+		create_state = {
+			country = c:K27
+			owned_provinces = { xE165F5 }
+		}
+		add_homeland = cu:polish
+		add_homeland = cu:lithuanian
+	}
+	s:STATE_LOWER_SILESIA = {
+		create_state = {
+			country = c:S18
+			owned_provinces = { x1B72C9 x272E48 x614121 x6E617F x732DC0 x94D624 xC00121 xC108EA xCE74AB }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:sorb
+	}
+	s:STATE_UPPER_SILESIA = {
+		create_state = {
+			country = c:KRA
+			owned_provinces = { x5E9091 x7B2F62 x821F52 }
+		}
+		create_state = {
+			country = c:S18
+			owned_provinces = { x88194B x90B12B xAF9F20 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:polish
+		add_homeland = cu:czech
+	}
+	s:STATE_GREATER_POLAND = {
+		create_state = {
+			country = c:LP1
+			owned_provinces = { x0E40DA x1F6F99 x471A61 x577EE4 x5FF022 x6000DF x8FE2DB x955F09 x9FEDC5 xA03316 xA3A3A9 xA7B86B xAB3C62 }
+		}
+		create_state = {
+			country = c:W18
+			owned_provinces = { x1CB894 x24BBED x738072 xC02B8C xC0E0A0 xDE06BA }
+		}
+		create_state = {
+			country = c:KRA
+			owned_provinces = { x29408F x57A53D xC061A0 xD0A0E0 }
+		}
+		create_state = {
+			country = c:K27
+			owned_provinces = { x2F0D92 }
+		}
+		add_homeland = cu:polish
+	}
+	s:STATE_LESSER_POLAND = {
+		create_state = {
+			country = c:LP1
+			owned_provinces = { x40DF20 x4161A0 x496950 xE0BB00 xF73169 }
+		}
+		create_state = {
+			country = c:V13
+			owned_provinces = { x44ACBB x46B950 x51A0E0 xAEB9A5 xEB0783 }
+		}
+		create_state = {
+			country = c:Y12
+			owned_provinces = { x9444C9 xB491B1 }
+		}
+		add_homeland = cu:polish
+	}
+	s:STATE_WEST_PRUSSIA = {
+		create_state = {
+			country = c:POM
+			owned_provinces = { x178C99 x611F2F x7CB839 x945000 xBAF66D }
+		}
+		create_state = {
+			country = c:PRU
+			owned_provinces = { x374AC3 x55FD02 x80A0A0 }
+		}
+		create_state = {
+			country = c:K27
+			owned_provinces = { x41A021 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:polish
+		add_homeland = cu:pruthenian
+	}
+	s:STATE_EAST_PRUSSIA = {
+		create_state = {
+			country = c:PRU
+			owned_provinces = { x1E73B9 x47C900 x5428E6 x6E8875 x7A6061 x975566 x9FD037 xABC4AE xBF9F20 xEEF586 }
+		}
+		create_state = {
+			country = c:S28
+			owned_provinces = { x2399A2 x40A0A0 x4121A0 x72FDF3 x981EBE xC020A0 }
+		}
+		create_state = {
+			country = c:Y12
+			owned_provinces = { x7D6DC3 xAEA6D6 xC04521 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:polish
+		add_homeland = cu:lithuanian
+		add_homeland = cu:pruthenian
+	}
+	s:STATE_POSEN = {
+		create_state = {
+			country = c:POL
+			owned_provinces = { x085962 x1FA1E1 x2141A0 x2E6001 x41E0A0 x635336 x999CEE xC02121 xC32D8B xE513C0 xF962B2 xFCC7B7 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:polish
+	}
+	s:STATE_WEST_GALICIA = {
+		create_state = {
+			country = c:KRA
+			owned_provinces = { x1161E0 x11E061 x906060 xA550A9 }
+		}
+		create_state = {
+			country = c:GAL
+			owned_provinces = { x56599F x90E060 xC7B7B8 }
+		}
+		create_state = {
+			country = c:LP1
+			owned_provinces = { x5F3456 x66DCEE xA63CE6 xC8690C xFCC35F }
+		}
+		create_state = {
+			country = c:S18
+			owned_provinces = { x9061E0 }
+		}
+		add_homeland = cu:polish
+	}
+	s:STATE_EAST_GALICIA = {
+		create_state = {
+			country = c:GAL
+			owned_provinces = { x053163 x11A021 x489C42 x4D0305 x53932F x7EDD9E x8F9F20 xA2805F xA3CF78 xB021A0 xC58E1C xCAE5B0 xE369C4 }
+		}
+		create_state = {
+			country = c:V13
+			owned_provinces = { x9D8087 xCDD223 }
+		}
+		create_state = {
+			country = c:DR0
+			owned_provinces = { xC1B262 }
+		}
+		create_state = {
+			country = c:UKR
+			owned_provinces = { xEFE270 }
+		}
+		add_homeland = cu:polish
+		add_homeland = cu:ukrainian
+	}
+	s:STATE_CENTRAL_HUNGARY = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x063C9D x109F9F x5060DF x51E0E0 x542689 x5C685C x629512 x715A29 x764B36 x846165 x90A0A0 x920D5A x93A8CA x99AEF4 xAB6CAC xB1D348 xC97829 xCA364D xD061E0 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:avar
+	}
+	s:STATE_BEKES = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x134D95 x5161A0 x9021A0 xAF5C60 xEAAEFA }
+		}
+		create_state = {
+			country = c:U03
+			owned_provinces = { x5D1E04 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:romanian
+		add_homeland = cu:avar
+	}
+	s:STATE_TRANSDANUBIA = {
+		create_state = {
+			country = c:S17
+			owned_provinces = { x124D73 }
+		}
+		create_state = {
+			country = c:A15
+			owned_provinces = { x1CAC04 x2668FB x27F483 x30A020 x3C6913 x6F8D2A x715F5D x716180 x906A5F xA709B7 xB02121 xC139B7 xCACEBC xCF2020 xCFDFDF xF0E001 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:avar
+	}
+	s:STATE_DELVIDEK = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x11E021 x626998 x77143D x901B70 x9E1AD1 xC347D8 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:serb
+		add_homeland = cu:avar
+	}
+	s:STATE_BANAT = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x078D13 x1161A0 x15C7D1 x2C0A00 x4D9139 x90E021 xC381B6 xD1FEBD xF56517 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:romanian
+		add_homeland = cu:serb
+		add_homeland = cu:avar
+	}
+	s:STATE_SLOVAKIA = {
+		create_state = {
+			country = c:SLV
+			owned_provinces = { x02CE3A x082416 x1F3F2B x20C000 x51306A x51E061 x6B444C x7DE5D3 x853117 x90E0E0 xB23DA0 xC54074 xFC6F14 }
+		}
+		create_state = {
+			country = c:CZH
+			owned_provinces = { x516161 x695F42 xCA932B }
+		}
+		create_state = {
+			country = c:A15
+			owned_provinces = { xB386BA xD06161 }
+		}
+		add_homeland = cu:slovak
+		add_homeland = cu:hungarian
+	}
+	s:STATE_RUTHENIA = {
+		create_state = {
+			country = c:SLV
+			owned_provinces = { x359378 xA0531B xC85CD0 }
+		}
+		create_state = {
+			country = c:U03
+			owned_provinces = { x69BAC7 xD0E061 }
+		}
+		add_homeland = cu:ukrainian
+		add_homeland = cu:slovak
+		add_homeland = cu:hungarian
+	}
+	s:STATE_SOUTHERN_TRANSYLVANIA = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x10E29E x306060 x457B5F x51E0A0 x7686F7 x90E5C8 xC17759 xD061A0 xD0E021 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:szekely
+		add_homeland = cu:romanian
+	}
+	s:STATE_NORTHERN_TRANSYLVANIA = {
+		create_state = {
+			country = c:A15
+			owned_provinces = { x3161A0 x4884E0 x6E6896 x73F00B x897F3D xA08763 xA77BCB xAF609F xB06161 xD0E0A0 }
+		}
+		create_state = {
+			country = c:U03
+			owned_provinces = { x896455 xC63C51 }
+		}
+		add_homeland = cu:hungarian
+		add_homeland = cu:szekely
+		add_homeland = cu:romanian
+		add_homeland = cu:avar
+	}
+	s:STATE_MOLDAVIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x0983EE x0D8A56 x30E0A0 x556DE7 x734EFF xB0A0E0 xF40045 }
+		}
+		create_state = {
+			country = c:T25
+			owned_provinces = { x35CE84 x3CE97E x56839F x80D8F3 x946A66 xEF2060 xFF2F40 }
+		}
+		add_homeland = cu:romanian
+		add_homeland = cu:ukrainian
+	}
+	s:STATE_BUKOVINA = {
+		create_state = {
+			country = c:T25
+			owned_provinces = { x00A7F4 x067DF0 x31A0A0 x7E6263 xFFCCDA }
+		}
+		add_homeland = cu:ukrainian
+		add_homeland = cu:romanian
+	}
+	s:STATE_WALLACHIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x016C07 x019D5F x020F11 x2164E0 x2613E8 x31E021 x51E021 x582A74 x690E91 x743F1C x81C7F3 x9E90C5 xAB774D xB0E020 xC6AC43 xD11E19 xD28965 xE02121 xE0A321 xECC1DC xEF53AF xF6E6E3 xF76B20 xF9AA0F }
+		}
+		add_homeland = cu:romanian
+	}
+	s:STATE_BESSARABIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x1E1DEF x23621B x5F2259 x6BF7B8 x712161 x8955DF xB0E0A0 xFDE796 }
+		}
+		create_state = {
+			country = c:T25
+			owned_provinces = { x53D7E0 x622837 x79D62E x8ACA9B xE7274A xFC9EFE }
+		}
+		add_homeland = cu:romanian
+		add_homeland = cu:ukrainian
+	}
+}

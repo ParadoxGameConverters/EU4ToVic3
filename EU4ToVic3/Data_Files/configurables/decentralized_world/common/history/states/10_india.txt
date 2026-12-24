@@ -1,0 +1,504 @@
+﻿# Decentralized World owners, by state (pops in history/pops/10_india.txt).
+
+STATES = {
+	s:STATE_BIHAR = {
+		create_state = {
+			country = c:S31
+			owned_provinces = { x01F1CD x590FA7 x5FCB1C x7FC191 xE3326D }
+		}
+		create_state = {
+			country = c:BGL
+			owned_provinces = { x04D4E4 x172E64 x21B060 x2DDA9A x303EFE x3521C5 x3DDDBF x48B87D x50B0A0 x5F1E9B x70BE78 x8079C0 x8B9115 x951929 x9B7C7A xA462B0 xABBB11 xAC9392 xAEDA4D xBA3A4F xD5188D xE0B0A0 xF4E206 xF767B3 }
+		}
+		create_state = {
+			country = c:B31
+			owned_provinces = { x11F020 x1DE14C x66A6A3 x79438B xD3AFD6 }
+		}
+		create_state = {
+			country = c:R07
+			owned_provinces = { x1C310A x4B33C1 x534D04 xCEC816 }
+		}
+		create_state = {
+			country = c:A30
+			owned_provinces = { x93C09D }
+		}
+		add_homeland = cu:bihari
+		add_homeland = cu:bengali
+	}
+	s:STATE_WEST_BENGAL = {
+		create_state = {
+			country = c:BGL
+			owned_provinces = { x0A2277 x1DBB94 x272AEE x397092 x802A5E x82150A x89538D x89D769 x8F846C xD0B0DF xD2FEA1 xE2E92B xEF5060 }
+		}
+		create_state = {
+			country = c:ASM
+			owned_provinces = { x13A493 x2FF791 x844FCF xBF385A }
+		}
+		add_homeland = cu:bengali
+	}
+	s:STATE_EAST_BENGAL = {
+		create_state = {
+			country = c:S32
+			owned_provinces = { x025A94 x0C82AB x117060 x1E0385 x3C68C9 x3E5D45 x40F5CE x4123FE x474C54 x475FC4 x55F631 x6F1170 x92DA2C x93E9F4 xA605E3 xAC2CB6 xB06FC2 xC81678 xCA47BA xCB5C0A xD2E951 xDA53DA xDFA414 }
+		}
+		create_state = {
+			country = c:BGL
+			owned_provinces = { x30B0A0 xD06FA1 xF3A964 }
+		}
+		create_state = {
+			country = c:ASM
+			owned_provinces = { x71E2DE xD28E5F xE6CD14 xF04684 }
+		}
+		add_homeland = cu:bengali
+	}
+	s:STATE_ASSAM = {
+		create_state = {
+			country = c:ASM
+			owned_provinces = { x0BB5E2 x12647B x17E33F x1D0302 x344BF5 x3D8CD6 x3FD07D x4803C7 x4CCA97 x6030DF x70069E x86D527 x8F90F5 x954C46 x9700B9 x9A1864 xA030E0 xA458FC xA77996 xCC2DA0 xF71958 xF9B21B xFB1561 }
+		}
+		create_state = {
+			country = c:N26
+			owned_provinces = { x1B997A x673438 x7DC31D xB238B2 xDF30DF xE101DA xEE6A3D }
+		}
+		create_state = {
+			country = c:S32
+			owned_provinces = { x30B15A x337820 x408BEB x5D1160 x8C6C79 x9419F5 xC6301B xD9940E xF3B09A }
+		}
+		create_state = {
+			country = c:MNP
+			owned_provinces = { x8C53B3 xA17DC4 xB03121 xCB0893 }
+		}
+		add_homeland = cu:assamese
+		add_homeland = cu:bengali
+		add_homeland = cu:manipuri
+		add_homeland = cu:naga
+	}
+	s:STATE_DELHI = {
+		create_state = {
+			country = c:T38
+			owned_provinces = { x1DC68F x1EA5F8 x45756F x4E70D0 x945283 x947B18 xB39D42 xB949B4 xE07020 xE0EFA0 xE4F817 }
+		}
+		add_homeland = cu:hindustani
+		add_homeland = cu:avadhi
+	}
+	s:STATE_AWADH = {
+		create_state = {
+			country = c:A30
+			owned_provinces = { x0CE121 x1405D1 x337F6C x41D87C x4333C1 x43F651 x4E84EF x564B78 x63A78D x669ECB x7D9692 x7F01B0 x923D4D x9EA436 xA03160 xACD960 xBBC0A2 xD99008 xE070A0 xEC8496 }
+		}
+		create_state = {
+			country = c:J06
+			owned_provinces = { x26284F x4020A0 xD0B0A0 }
+		}
+		create_state = {
+			country = c:S31
+			owned_provinces = { x4AAE9F xA3C721 xBEE076 xC8BC69 xFD9E2F }
+		}
+		add_homeland = cu:avadhi
+		add_homeland = cu:hindustani
+	}
+	s:STATE_AGRA = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x037AF5 x03A411 x49337F x584C9B x6B646E x733AB7 xAD283F xCF1974 xE3A5A5 xE77282 xF15B70 xFBA109 }
+		}
+		create_state = {
+			country = c:A30
+			owned_provinces = { x048AD9 x117021 x11EE65 x13E50E x4E8563 x5432BC x61F0A0 x63AA19 x6738CF x7D8325 x99FE9A xA4A19F xB050DF xB4FE19 xBF1DC0 xC26B82 xDC471F xDCAA17 xF37EE6 }
+		}
+		create_state = {
+			country = c:T38
+			owned_provinces = { x4B6538 x51177D x53EF28 x8E6FE7 x98BACD xFB8F08 }
+		}
+		add_homeland = cu:hindustani
+		add_homeland = cu:pathan
+	}
+	s:STATE_GUJARAT = {
+		create_state = {
+			country = c:P27
+			owned_provinces = { x03C674 x31D0E0 x4133D4 x4EB354 x7E0401 x90052D x90B589 xADD2A3 xECB4F5 xF01160 }
+		}
+		create_state = {
+			country = c:BER
+			owned_provinces = { x075A8E x0A4C7A x0C6CB1 x128888 x164DBB x30D060 x30E365 x3151E0 x3FFA53 x49DDB8 x697511 x73656F x9C8D06 xB0D060 xB11F7B xB3D1CD xB9D851 xBBB2BD xC7C3FD xCC1D23 xD31590 xD77765 xD8CEF7 xEB1229 xF87E91 xFC0FC1 }
+		}
+		create_state = {
+			country = c:SIN
+			owned_provinces = { x5B6745 }
+		}
+		create_state = {
+			country = c:KUT
+			owned_provinces = { x8F568D xB05060 xB89EF0 xC0310F xEB6009 xF64FA2 }
+		}
+		add_homeland = cu:gujarati
+		add_homeland = cu:sindi
+	}
+	s:STATE_BUNDELKHAND = {
+		create_state = {
+			country = c:C27
+			owned_provinces = { x0E5FEA x114EAE x355332 x907021 xBC06E9 xD0B021 xEB50A4 xFE11FD }
+		}
+		create_state = {
+			country = c:A30
+			owned_provinces = { x277419 x5272B3 x52F672 x6170A0 x9E6DB9 xE81D4F }
+		}
+		create_state = {
+			country = c:M47
+			owned_provinces = { x4605A8 x52001D x5CBFF7 x6B7184 x7884D6 xD64336 }
+		}
+		create_state = {
+			country = c:J06
+			owned_provinces = { x618D5B x845EA7 xD0F986 }
+		}
+		create_state = {
+			country = c:S30
+			owned_provinces = { x66337F }
+		}
+		add_homeland = cu:bundeli
+		add_homeland = cu:bageli
+		add_homeland = cu:chhattisgarhi
+	}
+	s:STATE_MALWA = {
+		create_state = {
+			country = c:V14
+			owned_provinces = { x0A05FF x346A50 x51E979 x585F79 x87DE7B x897F27 x983C0D xAA246A xC4F4E4 xC77D13 xDCAFE4 xE3AF55 xEFD0DF xF6BCF1 }
+		}
+		create_state = {
+			country = c:R06
+			owned_provinces = { x0E199B x70D0E0 }
+		}
+		create_state = {
+			country = c:P27
+			owned_provinces = { x14EB25 x1E9A75 x2A9BFB x4CA2A3 x746A39 x82DEEF xA9E591 xB8A7B3 xC0F1B9 xE9D03F xFA701B }
+		}
+		create_state = {
+			country = c:A30
+			owned_provinces = { x6A8538 xCD2556 xFBDCC9 }
+		}
+		add_homeland = cu:marathi
+		add_homeland = cu:bundeli
+		add_homeland = cu:avadhi
+		add_homeland = cu:bihari
+	}
+	s:STATE_KASHMIR = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x00161D x07D342 x150D2C x18CED8 x1F1AF7 x21F020 x2969A3 x2B6E7C x2D5D46 x2DDFDB x2FF385 x37C3E4 x43B99F x504561 x56684E x5990A7 x5A0252 x6326A6 x6AA44A x72F7C2 x963360 x9666D9 xA09736 xA875F3 xAA60FC xB637A4 xC49B8C xCCD333 xCDB7DB xD25436 xD71AAB xEDCC3E xF28F90 xF469BC xF48515 xF8D822 }
+		}
+		create_state = {
+			country = c:KAS
+			owned_provinces = { x15F552 x217021 x24EF26 x3FDA5A x808216 x874936 x964219 xB0FE2D xB4AA65 xD107A3 xFD692B }
+		}
+		add_homeland = cu:kashmiri
+		add_homeland = cu:tibetan
+		add_homeland = cu:kho
+	}
+	s:STATE_PUNJAB = {
+		create_state = {
+			country = c:SIN
+			owned_provinces = { x022D2B x12D43A x19E5C0 x2DBD82 x30122F x50D414 x61F7C9 x67DD93 x706940 x713583 x767A66 x80F0E0 x8F5440 x918140 x91DEAB x9B38C0 xAA60D3 xB4E322 xCA516D xCD3942 xCD3E9A xCF602F xD597DC xD921CB xE03121 xEFC3B4 }
+		}
+		create_state = {
+			country = c:KAS
+			owned_provinces = { x051899 x0EC528 x1D3609 x3631C3 x36E637 x402C84 x4E722C x6C44CE x7074E3 x94A5A8 x97232F x9AB208 x9CEEC1 xA0B0A0 xA1CA4A xA6DAD0 xB94359 xCA5BC1 xCEAF5E xD458B6 xDB08EC xE0C4D2 xE2230E xE3CCA0 xF58253 xF8614B }
+		}
+		add_homeland = cu:panjabi
+	}
+	s:STATE_HILL_PUNJAB = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x0003C6 x251424 x59BBCE x607020 x8FF69F xD52082 xE0C455 xE31B4E xE60F80 xF202E0 xF4C868 }
+		}
+		create_state = {
+			country = c:T38
+			owned_provinces = { x0C25D9 x394B7F x5A5F96 x66C9D9 xA0F0A0 xDB91D3 xDEFFE6 }
+		}
+		create_state = {
+			country = c:KAS
+			owned_provinces = { x280F05 x3264B7 x45AF2E x572FB9 x96E54B xA07020 xA98EF8 }
+		}
+		add_homeland = cu:pahari
+		add_homeland = cu:panjabi
+	}
+	s:STATE_CENTRAL_PROVINCES = {
+		create_state = {
+			country = c:C26
+			owned_provinces = { x013159 x1170A0 x20BC2C x2F70FB x66F24C x8ECE82 x9C673D xB56E8E xC38F66 xF09DA1 }
+		}
+		create_state = {
+			country = c:C27
+			owned_provinces = { x015F11 x0D7633 x19F551 x1A0456 x58E042 x5FEE46 x650D91 x68D277 x6E192A x903020 x96CDBD xA06520 xA14BC3 xA939B9 xAAE528 xAD6D79 xD93D0D xDB0DEC xEB362A }
+		}
+		create_state = {
+			country = c:R06
+			owned_provinces = { x03614F x10B021 x26C3A2 x6D9182 x745647 x9CDEF7 xCC1F79 xD42EF4 xDA84A6 xE167A8 xE67BF6 xFE794D }
+		}
+		create_state = {
+			country = c:S30
+			owned_provinces = { x0E41BA x274E94 x471CDC x4A2157 x53D2AE x78E85C x90F020 x9473DC xBDB272 xE1911A xE9111A }
+		}
+		create_state = {
+			country = c:B32
+			owned_provinces = { x4B7422 x51B021 x8B8B4D x958AC3 x987B84 x9B0E9E x9D79AD xA11B88 xBE1F55 xD03120 xD51B8A xED9802 xF036D0 }
+		}
+		add_homeland = cu:marathi
+		add_homeland = cu:chhattisgarhi
+		add_homeland = cu:gondi
+		add_homeland = cu:deccani
+		add_homeland = cu:bageli
+		add_homeland = cu:bundeli
+		add_homeland = cu:telegu
+		add_homeland = cu:oriya
+	}
+	s:STATE_SINDH = {
+		create_state = {
+			country = c:SIN
+			owned_provinces = { x02BBA0 x105356 x11152D x1507B8 x16F3F6 x1A04E6 x268E58 x3FFB31 x56F6E9 x5AF594 x6E9D54 x705060 x808515 x8C4F5A x8FC69D xAE1ED1 xC7D26A xCC14D7 xDB079F xE4B4A2 xF5592F xF90BDE xFBDCF5 }
+		}
+		create_state = {
+			country = c:P27
+			owned_provinces = { x23DFA9 x315160 x59EE31 x60B021 x73A9E3 x882A58 xB2850D xD7517F xDD447A }
+		}
+		add_homeland = cu:sindi
+	}
+	s:STATE_RAJPUTANA = {
+		create_state = {
+			country = c:P27
+			owned_provinces = { x006D72 x0170B1 x01F0E0 x0710F5 x0A34C2 x0A43D0 x0C11FE x1031A8 x166BD9 x214E7A x22627C x25467F x2A57A1 x37D8C4 x3C6F90 x3FF532 x40881F x425430 x4922B9 x4CEAC0 x4EA8C5 x53A30A x599EC5 x5A410D x5C95B5 x5DACF4 x6031A0 x604D2F x61F021 x67EA54 x6A103F x6E01FB x6E8BCD x77810B x7B1C30 x84F1F8 x9601FD x9A6A95 xA2025E xA389C9 xA614CA xA99FB3 xA9F108 xB9580C xBAD851 xBD0984 xBD1F80 xC28B1B xC40894 xC7EF85 xCA50D5 xCBE6C4 xCC8FF3 xD0F7A0 xD76ACC xD77479 xDCFF99 xDD12D2 xE0B020 xE0F021 xE27278 xE95A9E xEB0422 xEBA05F xF051DF xF3C5EA xF591B3 xF671B7 xFFFB3C }
+		}
+		create_state = {
+			country = c:A30
+			owned_provinces = { x82B440 xBA06BC }
+		}
+		create_state = {
+			country = c:V14
+			owned_provinces = { xBC1373 }
+		}
+		add_homeland = cu:rajput
+	}
+	s:STATE_CEYLON = {
+		create_state = {
+			country = c:CEY
+			owned_provinces = { x1DA090 x23CE5A x47B038 x602050 x8A707A x8D6FA8 x967CCE xA0A0D0 xA0EFCC xC18817 xC23350 xDAB923 xDF2050 }
+		}
+		create_state = {
+			country = c:KK1
+			owned_provinces = { x5B5C22 }
+		}
+		create_state = {
+			country = c:DR1
+			owned_provinces = { x95AAA3 }
+		}
+		add_homeland = cu:tamil
+		add_homeland = cu:sinhala
+	}
+	s:STATE_INDIAN_OCEAN_TERRITORY = {
+		create_state = {
+			country = c:KK1
+			owned_provinces = { x60E0B0 xD0E090 xD690E0 }
+		}
+	}
+	s:STATE_ORISSA = {
+		create_state = {
+			country = c:B31
+			owned_provinces = { x0CE6EA x11D169 x1504AD x22B96B x30C2D5 x323B8A x38A6E6 x5031A0 x597E99 x5BC5C8 xA0A8E0 xA15F01 xA2EF24 xB07FDD xB6E5C1 xBB9552 xCCE5B7 xD031A0 xFFBC41 }
+		}
+		create_state = {
+			country = c:S30
+			owned_provinces = { x1622F2 x404EEA xBAE4B3 xFBF096 }
+		}
+		add_homeland = cu:oriya
+	}
+	s:STATE_CIRCARS = {
+		create_state = {
+			country = c:P28
+			owned_provinces = { x0AC82E x11F0A0 x180640 x207C4F x365CC3 x42F4F2 xCFF020 xE9BCE7 }
+		}
+		create_state = {
+			country = c:KG0
+			owned_provinces = { x3EC5D1 x477063 x6B15F1 x7166FA xC744F9 xCDFBE6 xEBBB7A }
+		}
+		create_state = {
+			country = c:B31
+			owned_provinces = { x73B187 xF8BB81 }
+		}
+		create_state = {
+			country = c:VC0
+			owned_provinces = { x8B1F32 x9070A0 x9193B1 xB3DED5 xE2CF64 }
+		}
+		create_state = {
+			country = c:C26
+			owned_provinces = { xB00B6B xD19AD8 }
+		}
+		add_homeland = cu:telegu
+	}
+	s:STATE_MYSORE = {
+		create_state = {
+			country = c:P28
+			owned_provinces = { x102D8B x8E3C9D x903060 }
+		}
+		create_state = {
+			country = c:R06
+			owned_provinces = { x16AA78 x189045 x1B7225 x25CBCC x2A60B3 x696049 x9FE13F xA26314 xB4ABD5 xBFDC26 xD0F0A0 xE5A1AC xEDFC06 }
+		}
+		add_homeland = cu:kannada
+		add_homeland = cu:deccani
+	}
+	s:STATE_TRAVANCORE = {
+		create_state = {
+			country = c:P29
+			owned_provinces = { x2121D0 x21A0D0 xA0A050 xA11A79 xB0934C xCCDC34 xE4EB67 xEC8405 xFD0A78 }
+		}
+		add_homeland = cu:malayalam
+		add_homeland = cu:tamil
+	}
+	s:STATE_MADRAS = {
+		create_state = {
+			country = c:P29
+			owned_provinces = { x0559B3 x1FF7C6 x20A050 x2D75FD x5AF5BE x620762 x6A381C xA021D0 xB278DD xEC1945 }
+		}
+		create_state = {
+			country = c:P28
+			owned_provinces = { x07104C x0E2990 x10B060 x2EAD15 x486310 x56456B x61FE06 x7CCE50 x99B424 x9A2EF3 x9E4F00 xA02050 xA3158E xA63901 xABADB1 xAEAE4C }
+		}
+		add_homeland = cu:tamil
+		add_homeland = cu:kannada
+	}
+	s:STATE_KURNOOL = {
+		create_state = {
+			country = c:P28
+			owned_provinces = { x063403 x34BB3B x35AB0E x5170A0 x54D463 xF2F82A }
+		}
+		create_state = {
+			country = c:R06
+			owned_provinces = { x0F1912 x338BFB x461A00 x59BBE1 x669373 x84EE56 xF46AEC xF91482 }
+		}
+		add_homeland = cu:telegu
+		add_homeland = cu:kannada
+		add_homeland = cu:deccani
+	}
+	s:STATE_HYDERABAD = {
+		create_state = {
+			country = c:B32
+			owned_provinces = { x01F273 x8729D5 xD0440A }
+		}
+		create_state = {
+			country = c:R06
+			owned_provinces = { x0607C9 x0B9150 x1E32E0 x25B964 x293762 x49EAE4 x4FCA8A x50F020 x511610 x5E950F x67DBD9 x6B578E x6C4C5A x75599C x774B02 x782368 x90B0A0 x90F0A0 x9257D2 x990C20 xA1516D xACAC7B xB08536 xB4928F xC90323 xD07020 xD7D0CD xE2709D xE3DECE xE7E1D9 xF189CD xFDC9AD xFFACEF }
+		}
+		create_state = {
+			country = c:VC0
+			owned_provinces = { x2B94C1 x507020 x5EC767 x78A5B6 xB83EA4 xC5F1D7 xD9F23D xDE9FE5 xDF9BF7 }
+		}
+		add_homeland = cu:telegu
+		add_homeland = cu:deccani
+		add_homeland = cu:marathi
+		add_homeland = cu:kannada
+	}
+	s:STATE_BOMBAY = {
+		create_state = {
+			country = c:R06
+			owned_provinces = { x052B29 x1131A0 x11B0A0 x187C37 x195332 x1B071A x1C8B97 x2D4B90 x33E560 x3E5505 x405FB4 x40CE40 x42ACA6 x47EE55 x4D118A x4F5C91 x51F0A0 x53A379 x5B30D1 x6CC5CE x7629BF x9031A0 x90B021 xB0D0E0 xB863FE xC9CD8E xCC722D xCF3817 xD04F5D xD070A0 xD4CACE xD6660F xDDFDE6 xE01853 xE73C3C xEBD7BE xEBE18C xED0654 xF8B0CF }
+		}
+		add_homeland = cu:marathi
+		add_homeland = cu:kannada
+		add_homeland = cu:deccani
+	}
+	s:STATE_TENASSERIM = {
+		create_state = {
+			country = c:DVR
+			owned_provinces = { x169A4D x1BB979 x31852E x3911C1 x3F4145 x5070E0 x59E0CA x6D56E2 x9381F1 x94B7B9 x958E99 x9F6BAC xB36203 xC6D6FB xD0EF60 xFE3639 }
+		}
+		create_state = {
+			country = c:S35
+			owned_provinces = { x173AAB x2160CF x2231CD x289F37 x47B039 x7F8C95 x8000B0 x9E6CEE xA060D0 xBE9208 xC0362D xD070DF xFB4ADA }
+		}
+		add_homeland = cu:burmese
+		add_homeland = cu:karen
+		add_homeland = cu:thai
+		add_homeland = cu:malay
+	}
+	s:STATE_KACHIN = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x077F7F x0F9164 x3002EA x47B561 x695CD8 x81E012 x9AA00A x9DE9F6 xB46F84 xCFEFDF xECACD2 xF84302 xFE971F }
+		}
+		create_state = {
+			country = c:P30
+			owned_provinces = { x096B34 x0BDB4D x118ECF x319B9E x363A85 x3DB5A9 x3E79B6 x401054 x4D31CA x60CBBF x675150 x9339DC x964B33 x9D320D xA6F4C3 xB8B1D2 xC1940E xD7A648 xDA0253 xF5193B }
+		}
+		create_state = {
+			country = c:N26
+			owned_provinces = { x6CF865 x7D320E xB51155 xE0645B }
+		}
+		create_state = {
+			country = c:MNP
+			owned_provinces = { x8E1E5B xF212BD }
+		}
+		create_state = {
+			country = c:C28
+			owned_provinces = { xCD31D0 xD18BAA }
+		}
+		add_homeland = cu:burmese
+		add_homeland = cu:kachin
+		add_homeland = cu:shan
+		add_homeland = cu:naga
+	}
+	s:STATE_SHAN_STATES = {
+		create_state = {
+			country = c:H13
+			owned_provinces = { x1D8BBD x27DBA6 x772D64 x9F7026 xA125B4 xC20B31 xF65E92 xF6A5C7 }
+		}
+		create_state = {
+			country = c:S34
+			owned_provinces = { x2414D9 x26A4FC x2C8D05 x334200 x34E09D x375F42 x39659E x422870 x4D639B x5116F0 x5745FF x66C0CA x70292A x747429 x766EA5 x7D71CA x887519 x97D55A xAFC613 xB09BEA xD04A7B xD9D4B0 xDF2487 xE7608F xEAF30B xF1F906 }
+		}
+		create_state = {
+			country = c:K43
+			owned_provinces = { x36C9CC x90EFDF }
+		}
+		add_homeland = cu:kachin
+		add_homeland = cu:shan
+	}
+	s:STATE_MANDALAY = {
+		create_state = {
+			country = c:P30
+			owned_provinces = { x212FE8 x2497E7 x26A2E9 x2FF9BD x397139 x3E75FA x546B18 x620442 x6E8FA2 x75BE27 x9070DF x90EF60 xA17AB8 xB7E202 xD2F36A xD5035C xDEFDA8 xE15EF6 xE2C923 }
+		}
+		create_state = {
+			country = c:C28
+			owned_provinces = { x234C64 x47C5A9 x634D79 xFB1A2B }
+		}
+		add_homeland = cu:burmese
+		add_homeland = cu:kachin
+	}
+	s:STATE_PEGU = {
+		create_state = {
+			country = c:T39
+			owned_provinces = { x020CFE x1070E0 x1FD921 x2F9F98 x595BB6 xB0B0A0 xB13330 xC2EA2C xC9BBA0 xCF7060 xF0F78C }
+		}
+		create_state = {
+			country = c:P30
+			owned_provinces = { x02F3AF x11F060 x2906F0 x2BD769 x2D91EF x81D108 xA85E24 xC0E31F }
+		}
+		create_state = {
+			country = c:Y00
+			owned_provinces = { x67520F }
+		}
+		create_state = {
+			country = c:N00
+			owned_provinces = { xB030A0 }
+		}
+		add_homeland = cu:karen
+		add_homeland = cu:mon
+		add_homeland = cu:burmese
+	}
+	s:STATE_ARAKAN = {
+		create_state = {
+			country = c:W22
+			owned_provinces = { x6305C9 x9A018D xB316F6 xD5DB0B xE85BF0 xF691D2 }
+		}
+		add_homeland = cu:burmese
+		add_homeland = cu:lushai
+	}
+}
