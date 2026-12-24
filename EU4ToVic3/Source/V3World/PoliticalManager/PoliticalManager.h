@@ -159,6 +159,20 @@ class PoliticalManager
 	[[nodiscard]] static bool bordersOwnLand(const Country& holder, const SubState& port, const ClayManager& clayManager);
 	[[nodiscard]] static std::optional<std::string> pickPortCeder(const Country& holder, const SubState& port);
 	void changeTag(const std::string& replacement, const std::string& tag);
+	// Who leads whom, and since when, as far as power blocs go.
+	struct BlocChains
+	{
+		std::map<std::string, std::set<std::string>> ownerSubjects;
+		std::map<std::string, std::string> subjectOwner;
+		std::map<std::string, date> startDates;
+	};
+	[[nodiscard]] BlocChains collectBlocChains() const;
+	[[nodiscard]] static bool isInHRE(const Country& country);
+	[[nodiscard]] static std::map<std::string, std::set<std::string>> mergeBlocChains(const BlocChains& chains);
+	[[nodiscard]] std::optional<PowerBloc> formPowerBloc(const std::string& overlord, const std::set<std::string>& subjects, const BlocChains& chains) const;
+	[[nodiscard]] static std::optional<std::string> pickBlocIdentity(const Country& owner);
+	[[nodiscard]] static std::string getBlocPrinciple(const std::string& identity);
+	bool leaveIsolationismTogether(Country& owner, const std::set<std::string>& subjects) const;
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
