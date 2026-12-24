@@ -102,7 +102,8 @@ class PoliticalManager
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
-	void limitCountries(const ClayManager& clayManager); // once westernization settles who is decentralized
+	void gatherScatteredTribes(const ClayManager& clayManager) const; // once westernization settles who is decentralized
+	void limitCountries(const ClayManager& clayManager);
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
@@ -142,6 +143,8 @@ class PoliticalManager
 
   private:
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
+	[[nodiscard]] std::map<std::string, std::string> getTribalProvinces() const; // province, decentralized owner
+	[[nodiscard]] static std::vector<std::vector<std::shared_ptr<SubState>>> getSeparateLands(const Country& country, const ClayManager& clayManager);
 	[[nodiscard]] int mergeNeighboringTribes(int surplus, const ClayManager& clayManager) const;
 	static void mergeCountry(Country& follower, const std::shared_ptr<Country>& leader);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);

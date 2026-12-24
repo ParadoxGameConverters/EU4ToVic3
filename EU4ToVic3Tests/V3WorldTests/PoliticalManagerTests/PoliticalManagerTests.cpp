@@ -125,6 +125,17 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 	return politicalManager;
 }
 
+void settle(const std::shared_ptr<V3::Country>& country, const std::vector<std::string>& provinceIDs)
+{
+	V3::ProvinceMap land;
+	for (const auto& provinceID: provinceIDs)
+		land.emplace(provinceID, std::make_shared<V3::Province>());
+	const auto subState = std::make_shared<V3::SubState>();
+	subState->setProvinces(land);
+	subState->setOwner(country);
+	country->addSubState(subState);
+}
+
 void settleNation(V3::PoliticalManager& politicalManager, const std::string& tag, const std::string& type, const std::string& culture, const int provinces)
 {
 	auto country = std::make_shared<V3::Country>();
@@ -134,13 +145,10 @@ void settleNation(V3::PoliticalManager& politicalManager, const std::string& tag
 	data.cultures = {culture};
 	data.capitalStateName = "STATE_TEST_1";
 	country->setProcessedData(data);
-	V3::ProvinceMap land;
+	std::vector<std::string> land;
 	for (auto province = 0; province < provinces; ++province)
-		land.emplace(tag + std::to_string(province), std::make_shared<V3::Province>());
-	const auto subState = std::make_shared<V3::SubState>();
-	subState->setProvinces(land);
-	subState->setOwner(country);
-	country->addSubState(subState);
+		land.push_back(tag + std::to_string(province));
+	settle(country, land);
 	politicalManager.addCountry({tag, country});
 }
 
@@ -345,17 +353,49 @@ TEST(V3World_PoliticalManagerTests, SurplusTribesWithoutKinJoinAnyNeighbor)
 	EXPECT_EQ(4, politicalManager.getCountry("WIR")->getSubStates().size());
 }
 
-TEST(V3World_PoliticalManagerTests, SurplusTribesDoNotMergeOverseas)
+TEST(V3World_PoliticalManagerTests, SurplusIslandersMergeWithIslandersOfTheirRegion)
 {
 	auto politicalManager = prepAustralia(1);
 	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
 	std::stringstream adjacencies("KOO0 = { WIR0 } WIR0 = { KOO0 }");
 	clayManager.loadAdjacencies(adjacencies);
 
 	politicalManager.limitCountries(clayManager);
 
-	// Yolngu are kin, but nobody can walk to them.
-	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("MAO", "NAT", "WIR", "YOL"));
+	// Yolngu and Maori have nobody to walk to. Once the Koori and Wiradjuri are one, they have no neighbors either.
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("NAT", "WIR"));
+}
+
+TEST(V3World_PoliticalManagerTests, SurplusIslandersStayIfTheirRegionIsUnknown)
+{
+	auto politicalManager = prepAustralia(1);
+
+	politicalManager.limitCountries({});
+
+	EXPECT_THAT(getLandedTags(politicalManager), testing::ElementsAre("KOO", "MAO", "NAT", "WIR", "YOL"));
+}
+
+TEST(V3World_PoliticalManagerTests, ScatteredTribesLeaveDistantLandsToNeighbors)
+{
+	auto politicalManager = prepAustralia(5);
+	const auto& wiradjuri = politicalManager.getCountry("WIR");
+	settle(wiradjuri, {"FAR0", "FAR1"}); // among the Yolngu
+	settle(wiradjuri, {"ISLE"});
+	settle(wiradjuri, {"NEAR"});
+	V3::ClayManager clayManager;
+	std::stringstream adjacencies("WIR0 = { NEAR } NEAR = { WIR0 } FAR0 = { FAR1 YOL0 } FAR1 = { FAR0 NAT0 } YOL0 = { FAR0 } NAT0 = { FAR1 }");
+	clayManager.loadAdjacencies(adjacencies);
+
+	politicalManager.gatherScatteredTribes(clayManager);
+
+	const auto& yolngu = politicalManager.getCountry("YOL");
+	ASSERT_EQ(2, yolngu->getSubStates().size());
+	EXPECT_TRUE(yolngu->getSubStates()[1]->getProvinces().contains("FAR0"));
+	EXPECT_EQ("YOL", yolngu->getSubStates()[1]->getOwnerTag());
+	EXPECT_EQ(3, wiradjuri->getSubStates().size()); // home, what touches it, and the island nobody else lives on
 }
 
 TEST(V3World_PoliticalManagerTests, PlayersTakeNeighborsInButNeverMerge)
