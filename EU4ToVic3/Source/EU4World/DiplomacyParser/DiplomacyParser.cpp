@@ -17,8 +17,20 @@ void EU4::DiplomacyParser::registerKeys()
 		agreements.push_back(newAgreement);
 	});
 	registerKeyword("dependency", [this](std::istream& theStream) {
-		const EU4Agreement newAgreement(theStream);
+		EU4Agreement newAgreement(theStream);
+		newAgreement.setDependency();
 		agreements.push_back(newAgreement);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU4::DiplomacyParser::transferSubjects(const std::string& oldOverlordTag, const std::string& newOverlordTag)
+{
+	// Nobody is their own overlord.
+	std::erase_if(agreements, [&](const EU4Agreement& agreement) {
+		return agreement.isDependency() && agreement.getOriginTag() == oldOverlordTag && agreement.getTargetTag() == newOverlordTag;
+	});
+	for (auto& agreement: agreements)
+		if (agreement.isDependency() && agreement.getOriginTag() == oldOverlordTag)
+			agreement.setOriginTag(newOverlordTag);
 }
