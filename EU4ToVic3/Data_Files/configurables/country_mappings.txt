@@ -812,7 +812,7 @@ link = { name = "Amis" vic3 = A00 } # Ami
 #link = { eu4 = ??? vic3 = A03 } # Ääninen
 #link = { eu4 = ??? vic3 = A04 } # Atna Nenn' 
 #link = { eu4 = ??? vic3 = A05 } # Aivilingmiut
-link = { eu4 = MSG vic3 = A06 } # Mississage => Anishinabek
+#link = { eu4 = ??? vic3 = A06 } # Anishinabek
 #link = { eu4 = ??? vic3 = A07 } # Aztatlán
 #link = { eu4 = ??? vic3 = A08 } # Acaxee
 #link = { eu4 = ??? vic3 = A09 } # Akwa'ala 
@@ -897,6 +897,7 @@ link = { eu4 = CUA vic3 = C23 } # Charrua
 #link = { eu4 = ??? vic3 = DE1 } # Denaʼina Ełnena
 link = { eu4 = SYD vic3 = DE2 } # Sayisi Dene => Denésoliné 
 link = { eu4 = DMS vic3 = DE3 } # Desmond => Deasmhumhain
+#link = { eu4 = ??? vic3 = DG0 } # Diaguita
 #link = { eu4 = ??? vic3 = DH1 } # Dichinanek' Hwt'ana
 #link = { eu4 = ??? vic3 = DH2 } # Doogh Hit’an
 #link = { eu4 = RYU vic3 = DL1 } # Ryukyu => Da Liuqiu
@@ -977,6 +978,7 @@ link = { eu4 = KMC name = "Kamchadals" vic3 = I09 } # Kamchadals => Itelmens
 #link = { eu4 = ??? vic3 = IB0 } # Isles of the Blest
 #link = { eu4 = ??? vic3 = IC0 } # Insee Cait
 #link = { eu4 = ??? vic3 = IN1 } # Iñupiat Nunaat
+#link = { eu4 = ??? vic3 = IN2 } # Inoka (Illiniwek)
 #link = { eu4 = ??? vic3 = J00 } # Jinhan
 #link = { eu4 = ??? vic3 = J01 } # Járnberaland
 #link = { eu4 = ??? vic3 = J02 } # Jamtaland
@@ -1158,6 +1160,7 @@ link = { eu4 = PTG vic3 = P19 } # Potiguara
 link = { eu4 = QQA vic3 = Q02 } # Quisqueya
 #link = { eu4 = ??? vic3 = Q03 } # Qʼumarkaj
 #link = { eu4 = ??? vic3 = Q04 } # Qom
+#link = { eu4 = ??? vic3 = QL0 } # Qulla (Aymara kingdoms)
 #link = { eu4 = ??? vic3 = R01 } # Romerike
 #link = { eu4 = ??? vic3 = R02 } # Rovaniemi
 #link = { eu4 = ??? vic3 = R03 } # Rarámuri
@@ -1200,6 +1203,7 @@ link = { eu4 = CHA vic3 = SH0 } # Champa => Sa Huỳnh
 #link = { eu4 = ??? vic3 = SH1 } # Saint Helena
 #link = { eu4 = ??? vic3 = SL1 } # Savage Land
 #link = { eu4 = ??? vic3 = SM1 } # Sateré-Mawé
+#link = { eu4 = ??? vic3 = SR0 } # Shuar
 #link = { eu4 = ??? vic3 = SM1 } # Sateré-Mawé
 #link = { eu4 = ??? vic3 = T00 } # Tautaro
 #link = { eu4 = ??? vic3 = T01 } # Takic
@@ -1253,7 +1257,6 @@ link = { eu4 = ULS vic3 = U06 } # Ulaidh
 link = { eu4 = ORD vic3 = U07 } # Ormond => Urmhumhain
 #link = { eu4 = ??? vic3 = U08 } # Ukarãngmã
 #link = { eu4 = ??? vic3 = UM1 } # Uí Maine
-#link = { eu4 = ??? vic3 = UN1 } # United Indian Nations
 #link = { eu4 = ??? vic3 = UN2 } # Unangam Tanangin
 #link = { eu4 = ??? vic3 = UT1 } # ǃUi–Taa
 #link = { eu4 = ??? vic3 = V01 } # Vestergautland
@@ -1844,12 +1847,12 @@ link = { eu4 = CHI flag_code = legacy_CHN } # Chickasaw
 link = { eu4 = CHO flag_code = legacy_CCW } # Choctaw
 link = { eu4 = CHY flag_code = legacy_CYN } # Cheyenne
 link = { eu4 = FOX flag_code = legacy_FOX } # Fox
-link = { eu4 = ILL flag_code = legacy_ILL } # Illinewek
+link = { eu4 = ILL flag_code = legacy_ILL vic3 = IN2 } # Illinewek
 link = { eu4 = LEN flag_code = legacy_LEN } # Lenape
 link = { eu4 = MAH flag_code = legacy_MHC } # Mahican
 link = { eu4 = MIK flag_code = legacy_MIK } # Mikmaq
 link = { eu4 = MMI flag_code = legacy_MMI } # Miami
-link = { eu4 = OJI flag_code = legacy_OJI vic3 = UN1 } # Ojibwa - mapping to UN1 as they are leader of UN1 mergeblock
+link = { eu4 = OJI flag_code = legacy_OJI vic3 = A06 } # Ojibwa - mapping to A06 as they are leader of A06 mergeblock
 link = { eu4 = OSA flag_code = legacy_OSA } # Osage
 link = { eu4 = OTT flag_code = legacy_OTT } # Ottawa
 link = { eu4 = PEQ flag_code = legacy_PEQ } # Pequot
@@ -1937,7 +1940,7 @@ link = { eu4 = BTU flag_code = legacy_BTU } # Butuan
 
 #South American Additions
 link = { eu4 = CSU flag_code = legacy_CSU } # Cusco
-link = { eu4 = CCQ flag_code = legacy_CCQ } # Calchaqui
+link = { eu4 = CCQ flag_code = legacy_CCQ vic3 = DG0 } # Calchaqui
 link = { eu4 = MPC flag_code = legacy_MPC } # Mapuche
 link = { eu4 = QTO flag_code = legacy_QTO } # Quito
 link = { eu4 = CJA flag_code = legacy_CJA } # Cajamarca
@@ -1948,7 +1951,7 @@ link = { eu4 = TUA flag_code = legacy_TUA } # Tapuia
 link = { eu4 = CUA flag_code = legacy_CUA } # Charrua
 link = { eu4 = WKA flag_code = legacy_WKA } # Wanka
 link = { eu4 = CYA flag_code = legacy_CYA } # Chachapoya
-link = { eu4 = CLA flag_code = legacy_COY } # Colla
+link = { eu4 = CLA flag_code = legacy_COY vic3 = QL0 } # Colla
 link = { eu4 = CRA flag_code = legacy_CRA } # Charca
 link = { eu4 = PCJ flag_code = legacy_PCJ } # Pacajes
 link = { eu4 = ARW flag_code = legacy_ARW } # Arawak

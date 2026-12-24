@@ -40,31 +40,21 @@ POPS = {
 		region_state:L03 = {
 			create_pop = {
 				culture = algonquian
-				size = 8000
+				size = 9300
 			}
 			create_pop = {
 				culture = iroquoian
-				size = 2000
-			}
-		}
-		region_state:M04 = {
-			create_pop = {
-				culture = algonquian
-				size = 20000
-			}
-			create_pop = {
-				culture = iroquoian
-				size = 5000
+				size = 2300
 			}
 		}
 		region_state:W01 = {
 			create_pop = {
 				culture = algonquian
-				size = 4000
+				size = 22700
 			}
 			create_pop = {
 				culture = iroquoian
-				size = 1000
+				size = 5700
 			}
 		}
 	}
@@ -80,7 +70,7 @@ POPS = {
 				size = 2000
 			}
 		}
-		region_state:M05 = {
+		region_state:C02 = {
 			create_pop = {
 				culture = siouan
 				size = 22500
@@ -94,23 +84,57 @@ POPS = {
 		}
 	}
 	s:STATE_ALASKA = {
-		region_state:DE0 = {
+		region_state:DE1 = {
 			create_pop = {
 				culture = athabaskan
-				size = 220270
+				size = 24270
 			}
 			create_pop = {
 				culture = inuit
 				size = 2000
 			}
 		}
+		region_state:DE0 = {
+			create_pop = {
+				culture = athabaskan
+				size = 99000
+			}
+		}
+		region_state:G03 = {
+			create_pop = {
+				culture = athabaskan
+				size = 47000
+			}
+		}
+		region_state:L04 = {
+			create_pop = {
+				culture = inuit
+				size = 4280
+			}
+			create_pop = {
+				culture = athabaskan
+				size = 50000
+			}
+		}
 		region_state:IN1 = {
 			create_pop = {
 				culture = inuit
-				size = 89514
+				size = 25000
 			}
 		}
-		region_state:M06 = {
+		region_state:N07 = {
+			create_pop = {
+				culture = inuit
+				size = 35100
+			}
+		}
+		region_state:S11 = {
+			create_pop = {
+				culture = inuit
+				size = 26234
+			}
+		}
+		region_state:X01 = {
 			create_pop = {
 				culture = penutian
 				size = 16000
@@ -120,24 +144,12 @@ POPS = {
 				size = 5000
 			}
 		}
-		region_state:Y02 = {
-			create_pop = {
-				culture = inuit
-				size = 1100
-			}
-		}
 	}
 	s:STATE_WASHINGTON = {
-		region_state:I01 = {
-			create_pop = {
-				culture = nez_perce
-				size = 18500
-			}
-		}
 		region_state:NZP = {
 			create_pop = {
 				culture = nez_perce
-				size = 10000
+				size = 28500
 			}
 		}
 		region_state:SLS = {
@@ -148,19 +160,13 @@ POPS = {
 		}
 	}
 	s:STATE_OREGON = {
-		region_state:I01 = {
-			create_pop = {
-				culture = nez_perce
-				size = 11000
-			}
-		}
-		region_state:N04 = {
-			create_pop = {
-				culture = nez_perce
-				size = 8000
-			}
-		}
 		region_state:NZP = {
+			create_pop = {
+				culture = nez_perce
+				size = 19000
+			}
+		}
+		region_state:N05 = {
 			create_pop = {
 				culture = nez_perce
 				size = 8000
@@ -178,26 +184,30 @@ POPS = {
 		}
 	}
 	s:STATE_IDAHO = {
-		region_state:I01 = {
-			create_pop = {
-				culture = nez_perce
-				size = 20000
-			}
-		}
-		region_state:N04 = {
-			create_pop = {
-				culture = paiute
-				size = 29000
-			}
-			create_pop = {
-				culture = nez_perce
-				size = 7536
-			}
-		}
 		region_state:NZP = {
 			create_pop = {
 				culture = nez_perce
-				size = 40000
+				size = 60000
+			}
+		}
+		region_state:N05 = {
+			create_pop = {
+				culture = paiute
+				size = 5000
+			}
+			create_pop = {
+				culture = nez_perce
+				size = 1536
+			}
+		}
+		region_state:N06 = {
+			create_pop = {
+				culture = paiute
+				size = 24000
+			}
+			create_pop = {
+				culture = nez_perce
+				size = 6000
 			}
 		}
 	}
@@ -280,7 +290,7 @@ POPS = {
 				size = 6000
 			}
 		}
-		region_state:N04 = {
+		region_state:N06 = {
 			create_pop = {
 				culture = paiute
 				size = 15188
@@ -322,7 +332,7 @@ POPS = {
 				size = 11000
 			}
 		}
-		region_state:N04 = {
+		region_state:N06 = {
 			create_pop = {
 				culture = paiute
 				size = 6000
@@ -481,13 +491,7 @@ POPS = {
 		region_state:O01 = {
 			create_pop = {
 				culture = caddoan
-				size = 7350
-			}
-		}
-		region_state:U01 = {
-			create_pop = {
-				culture = caddoan
-				size = 16200
+				size = 23550
 			}
 		}
 	}
@@ -509,13 +513,7 @@ POPS = {
 		region_state:O01 = {
 			create_pop = {
 				culture = caddoan
-				size = 20000
-			}
-		}
-		region_state:U01 = {
-			create_pop = {
-				culture = caddoan
-				size = 16200
+				size = 36200
 			}
 		}
 	}
@@ -556,7 +554,7 @@ POPS = {
 				size = 10000
 			}
 		}
-		region_state:UN1 = {
+		region_state:A06 = {
 			create_pop = {
 				culture = algonquian
 				size = 20000
@@ -564,15 +562,21 @@ POPS = {
 		}
 	}
 	s:STATE_WISCONSIN = {
-		region_state:UN1 = {
+		region_state:HC1 = {
 			create_pop = {
 				culture = algonquian
-				size = 30000
+				size = 14700
+			}
+		}
+		region_state:A06 = {
+			create_pop = {
+				culture = algonquian
+				size = 15300
 			}
 		}
 	}
 	s:STATE_INDIANA = {
-		region_state:UN1 = {
+		region_state:IN2 = {
 			create_pop = {
 				culture = algonquian
 				size = 42000
@@ -584,7 +588,7 @@ POPS = {
 		}
 	}
 	s:STATE_MICHIGAN = {
-		region_state:UN1 = {
+		region_state:A06 = {
 			create_pop = {
 				culture = algonquian
 				size = 50000
@@ -602,7 +606,7 @@ POPS = {
 				size = 2000
 			}
 		}
-		region_state:UN1 = {
+		region_state:S10 = {
 			create_pop = {
 				culture = algonquian
 				size = 36000
@@ -614,7 +618,7 @@ POPS = {
 		}
 	}
 	s:STATE_KENTUCKY = {
-		region_state:C04 = {
+		region_state:C03 = {
 			create_pop = {
 				culture = muskogean
 				religion = animist
@@ -654,7 +658,7 @@ POPS = {
 				size = 35000
 			}
 		}
-		region_state:C04 = {
+		region_state:C03 = {
 			create_pop = {
 				culture = muskogean
 				religion = animist
@@ -667,14 +671,7 @@ POPS = {
 			create_pop = {
 				culture = muskogean
 				religion = animist
-				size = 116000
-			}
-		}
-		region_state:C04 = {
-			create_pop = {
-				culture = muskogean
-				religion = animist
-				size = 40000
+				size = 156000
 			}
 			create_pop = {
 				culture = caddoan
@@ -732,7 +729,7 @@ POPS = {
 		}
 	}
 	s:STATE_WEST_VIRGINIA = {
-		region_state:M05 = {
+		region_state:C02 = {
 			create_pop = {
 				culture = siouan
 				size = 4000
@@ -770,7 +767,7 @@ POPS = {
 				size = 5000
 			}
 		}
-		region_state:M05 = {
+		region_state:C02 = {
 			create_pop = {
 				culture = siouan
 				size = 1000
@@ -812,7 +809,7 @@ POPS = {
 		}
 	}
 	s:STATE_ILLINOIS = {
-		region_state:UN1 = {
+		region_state:IN2 = {
 			create_pop = {
 				culture = algonquian
 				size = 54321
@@ -844,7 +841,7 @@ POPS = {
 		}
 	}
 	s:STATE_NEW_HAMPSHIRE = {
-		region_state:P04 = {
+		region_state:W02 = {
 			create_pop = {
 				culture = algonquian
 				size = 16000
@@ -852,13 +849,13 @@ POPS = {
 		}
 	}
 	s:STATE_VERMONT = {
-		region_state:M04 = {
+		region_state:W01 = {
 			create_pop = {
 				culture = algonquian
 				size = 35000
 			}
 		}
-		region_state:P04 = {
+		region_state:W02 = {
 			create_pop = {
 				culture = algonquian
 				size = 4000
@@ -866,16 +863,10 @@ POPS = {
 		}
 	}
 	s:STATE_MAINE = {
-		region_state:P04 = {
-			create_pop = {
-				culture = algonquian
-				size = 4000
-			}
-		}
 		region_state:W02 = {
 			create_pop = {
 				culture = algonquian
-				size = 18000
+				size = 22000
 			}
 		}
 	}
@@ -883,7 +874,7 @@ POPS = {
 		region_state:C02 = {
 			create_pop = {
 				culture = siouan
-				size = 17500
+				size = 20500
 			}
 			create_pop = {
 				culture = algonquian
@@ -897,13 +888,7 @@ POPS = {
 				size = 5000
 			}
 		}
-		region_state:M05 = {
-			create_pop = {
-				culture = siouan
-				size = 3000
-			}
-		}
-		region_state:P06 = {
+		region_state:P05 = {
 			create_pop = {
 				culture = algonquian
 				size = 20000
@@ -921,16 +906,16 @@ POPS = {
 				size = 3000
 			}
 		}
-		region_state:N04 = {
-			create_pop = {
-				culture = paiute
-				size = 36667
-			}
-		}
 		region_state:UTE = {
 			create_pop = {
 				culture = paiute
-				size = 50000
+				size = 66667
+			}
+		}
+		region_state:N06 = {
+			create_pop = {
+				culture = paiute
+				size = 20000
 			}
 		}
 	}
@@ -991,18 +976,14 @@ POPS = {
 		}
 	}
 	s:STATE_ONTARIO = {
-		region_state:N10 = {
+		region_state:A06 = {
 			create_pop = {
 				culture = algonquian
-				size = 132000
+				size = 125000
 			}
 			create_pop = {
 				culture = cree
 				size = 40000
-			}
-			create_pop = {
-				culture = iroquoian
-				size = 3000
 			}
 		}
 		region_state:IRO = {
@@ -1015,7 +996,7 @@ POPS = {
 				size = 4000
 			}
 		}
-		region_state:S14 = {
+		region_state:M09 = {
 			create_pop = {
 				culture = cree
 				size = 105000
@@ -1023,6 +1004,16 @@ POPS = {
 			create_pop = {
 				culture = algonquian
 				size = 40000
+			}
+		}
+		region_state:O02 = {
+			create_pop = {
+				culture = algonquian
+				size = 7000
+			}
+			create_pop = {
+				culture = iroquoian
+				size = 3000
 			}
 		}
 	}
@@ -1035,10 +1026,10 @@ POPS = {
 		}
 	}
 	s:STATE_QUEBEC = {
-		region_state:S14 = {
+		region_state:EI1 = {
 			create_pop = {
 				culture = cree
-				size = 200452
+				size = 36000
 			}
 		}
 		region_state:IRO = {
@@ -1051,13 +1042,25 @@ POPS = {
 				size = 1000
 			}
 		}
-		region_state:N10 = {
+		region_state:M09 = {
+			create_pop = {
+				culture = cree
+				size = 118885
+			}
+		}
+		region_state:O02 = {
 			create_pop = {
 				culture = algonquian
 				size = 38000
 			}
 		}
-		region_state:K04 = {
+		region_state:N11 = {
+			create_pop = {
+				culture = cree
+				size = 45567
+			}
+		}
+		region_state:N13 = {
 			create_pop = {
 				culture = inuit
 				size = 33000
@@ -1071,13 +1074,13 @@ POPS = {
 		}
 	}
 	s:STATE_NEWFOUNDLAND = {
-		region_state:N10 = {
+		region_state:B02 = {
 			create_pop = {
 				culture = algonquian
 				size = 4000
 			}
 		}
-		region_state:S14 = {
+		region_state:N11 = {
 			create_pop = {
 				culture = cree
 				size = 23000
@@ -1087,7 +1090,7 @@ POPS = {
 				size = 9000
 			}
 		}
-		region_state:K04 = {
+		region_state:N13 = {
 			create_pop = {
 				culture = inuit
 				size = 8000
@@ -1105,14 +1108,30 @@ POPS = {
 				size = 35000
 			}
 		}
-		region_state:S13 = {
+		region_state:DE2 = {
 			create_pop = {
 				culture = athabaskan
-				size = 37558
+				size = 11980
 			}
 			create_pop = {
 				culture = cree
-				size = 6250
+				size = 4000
+			}
+		}
+		region_state:DC1 = {
+			create_pop = {
+				culture = athabaskan
+				size = 2078
+			}
+		}
+		region_state:DZ1 = {
+			create_pop = {
+				culture = athabaskan
+				size = 23500
+			}
+			create_pop = {
+				culture = cree
+				size = 2250
 			}
 			create_pop = {
 				culture = siouan
@@ -1137,24 +1156,30 @@ POPS = {
 		}
 	}
 	s:STATE_BRITISH_COLUMBIA = {
-		region_state:DE0 = {
+		region_state:DA1 = {
 			create_pop = {
 				culture = athabaskan
-				size = 186388
+				size = 96000
 			}
 			create_pop = {
 				culture = penutian
-				size = 11500
+				size = 10000
 			}
 			create_pop = {
 				culture = salish
 				size = 10000
 			}
 		}
-		region_state:S13 = {
+		region_state:DC1 = {
 			create_pop = {
 				culture = athabaskan
-				size = 26578
+				size = 2078
+			}
+		}
+		region_state:DZ1 = {
+			create_pop = {
+				culture = athabaskan
+				size = 54038
 			}
 		}
 		region_state:K03 = {
@@ -1167,13 +1192,29 @@ POPS = {
 				size = 6530
 			}
 		}
+		region_state:KD1 = {
+			create_pop = {
+				culture = athabaskan
+				size = 30850
+			}
+			create_pop = {
+				culture = penutian
+				size = 1500
+			}
+		}
+		region_state:L04 = {
+			create_pop = {
+				culture = athabaskan
+				size = 30000
+			}
+		}
 		region_state:SLS = {
 			create_pop = {
 				culture = salish
 				size = 30000
 			}
 		}
-		region_state:M06 = {
+		region_state:X01 = {
 			create_pop = {
 				culture = penutian
 				size = 134000
@@ -1187,7 +1228,7 @@ POPS = {
 				size = 6000
 			}
 		}
-		region_state:S08 = {
+		region_state:W06 = {
 			create_pop = {
 				culture = athabaskan
 				size = 175000
@@ -1205,7 +1246,7 @@ POPS = {
 				size = 1000
 			}
 		}
-		region_state:S13 = {
+		region_state:DE2 = {
 			create_pop = {
 				culture = athabaskan
 				size = 11980
@@ -1227,7 +1268,7 @@ POPS = {
 		}
 	}
 	s:STATE_MANITOBA = {
-		region_state:S13 = {
+		region_state:DE2 = {
 			create_pop = {
 				culture = athabaskan
 				size = 11980
@@ -1237,24 +1278,42 @@ POPS = {
 				size = 4000
 			}
 		}
+		region_state:M09 = {
+			create_pop = {
+				culture = cree
+				size = 17100
+			}
+		}
 		region_state:IRC = {
 			create_pop = {
 				culture = cree
-				size = 36000
+				size = 18900
 			}
 		}
 	}
 	s:STATE_YUKON_TERRITORY = {
-		region_state:DE0 = {
+		region_state:KD1 = {
 			create_pop = {
 				culture = athabaskan
-				size = 153000
+				size = 54000
+			}
+		}
+		region_state:G03 = {
+			create_pop = {
+				culture = athabaskan
+				size = 69000
 			}
 		}
 		region_state:IN1 = {
 			create_pop = {
 				culture = inuit
 				size = 20709
+			}
+		}
+		region_state:L04 = {
+			create_pop = {
+				culture = athabaskan
+				size = 30000
 			}
 		}
 		region_state:K04 = {
@@ -1265,10 +1324,16 @@ POPS = {
 		}
 	}
 	s:STATE_NORTHWEST_TERRITORIES = {
-		region_state:S13 = {
+		region_state:DE2 = {
 			create_pop = {
 				culture = athabaskan
-				size = 130336
+				size = 58942
+			}
+		}
+		region_state:DC1 = {
+			create_pop = {
+				culture = athabaskan
+				size = 37578
 			}
 		}
 		region_state:K04 = {
@@ -1277,10 +1342,16 @@ POPS = {
 				size = 39000
 			}
 		}
-		region_state:DE0 = {
+		region_state:KD1 = {
 			create_pop = {
 				culture = athabaskan
 				size = 14350
+			}
+		}
+		region_state:S13 = {
+			create_pop = {
+				culture = athabaskan
+				size = 33816
 			}
 		}
 	}
@@ -1291,7 +1362,7 @@ POPS = {
 				size = 35940
 			}
 		}
-		region_state:S13 = {
+		region_state:DE2 = {
 			create_pop = {
 				culture = athabaskan
 				size = 11980
@@ -1331,11 +1402,11 @@ POPS = {
 		region_state:C08 = {
 			create_pop = {
 				culture = hokan
-				size = 26000
+				size = 52000
 			}
 			create_pop = {
 				culture = apache
-				size = 4000
+				size = 8000
 			}
 		}
 		region_state:COM = {
@@ -1348,17 +1419,7 @@ POPS = {
 				size = 8000
 			}
 		}
-		region_state:K07 = {
-			create_pop = {
-				culture = hokan
-				size = 26000
-			}
-			create_pop = {
-				culture = apache
-				size = 4000
-			}
-		}
-		region_state:Y04 = {
+		region_state:R03 = {
 			create_pop = {
 				culture = oodham
 				size = 10000
@@ -1366,14 +1427,26 @@ POPS = {
 		}
 	}
 	s:STATE_NEVADA = {
-		region_state:N04 = {
+		region_state:UTE = {
 			create_pop = {
 				culture = paiute
-				size = 62000
+				size = 14000
+			}
+		}
+		region_state:N05 = {
+			create_pop = {
+				culture = paiute
+				size = 20000
 			}
 			create_pop = {
 				culture = penutian
 				size = 3000
+			}
+		}
+		region_state:N06 = {
+			create_pop = {
+				culture = paiute
+				size = 28000
 			}
 		}
 	}
@@ -1388,13 +1461,13 @@ POPS = {
 				size = 8000
 			}
 		}
-		region_state:H07 = {
+		region_state:T13 = {
 			create_pop = {
 				culture = oodham
-				size = 83636
+				size = 180633
 			}
 		}
-		region_state:N04 = {
+		region_state:UTE = {
 			create_pop = {
 				culture = paiute
 				size = 20000
@@ -1436,12 +1509,6 @@ POPS = {
 			create_pop = {
 				culture = apache
 				size = 2000
-			}
-		}
-		region_state:T13 = {
-			create_pop = {
-				culture = oodham
-				size = 96997
 			}
 		}
 	}
@@ -1497,39 +1564,79 @@ POPS = {
 		region_state:P07 = {
 			create_pop = {
 				culture = hokan
-				size = 48000
+				size = 11000
 			}
 			create_pop = {
 				culture = oodham
 				size = 1000
 			}
-			create_pop = {
-				culture = penutian
-				size = 8000
-			}
 		}
-		region_state:M06 = {
+		region_state:Y01 = {
 			create_pop = {
 				culture = penutian
-				size = 134000
+				size = 101000
 			}
 			create_pop = {
 				culture = hokan
-				size = 26600
+				size = 21000
 			}
 		}
-		region_state:N04 = {
+		region_state:W04 = {
+			create_pop = {
+				culture = penutian
+				size = 43000
+			}
+			create_pop = {
+				culture = hokan
+				size = 23600
+			}
+			create_pop = {
+				culture = athabaskan
+				size = 12000
+			}
+			create_pop = {
+				culture = salish
+				size = 2000
+			}
+		}
+		region_state:UTE = {
 			create_pop = {
 				culture = paiute
-				size = 42000
+				size = 9000
 			}
 			create_pop = {
 				culture = hokan
-				size = 3200
+				size = 900
+			}
+		}
+		region_state:N05 = {
+			create_pop = {
+				culture = paiute
+				size = 6000
 			}
 			create_pop = {
 				culture = penutian
 				size = 2000
+			}
+		}
+		region_state:N06 = {
+			create_pop = {
+				culture = paiute
+				size = 11000
+			}
+			create_pop = {
+				culture = hokan
+				size = 1100
+			}
+		}
+		region_state:T01 = {
+			create_pop = {
+				culture = hokan
+				size = 22200
+			}
+			create_pop = {
+				culture = paiute
+				size = 16000
 			}
 		}
 		region_state:S08 = {
@@ -1546,48 +1653,24 @@ POPS = {
 				size = 3000
 			}
 		}
-		region_state:DE0 = {
-			create_pop = {
-				culture = athabaskan
-				size = 12000
-			}
-			create_pop = {
-				culture = hokan
-				size = 2000
-			}
-			create_pop = {
-				culture = penutian
-				size = 2000
-			}
-			create_pop = {
-				culture = salish
-				size = 2000
-			}
-		}
 	}
 	s:STATE_SONORA = {
-		region_state:A08 = {
+		region_state:O03 = {
 			create_pop = {
 				culture = oodham
 				size = 28726
 			}
 		}
-		region_state:H07 = {
+		region_state:C10 = {
 			create_pop = {
 				culture = oodham
-				size = 307266
-			}
-		}
-		region_state:X05 = {
-			create_pop = {
-				culture = oodham
-				size = 133630
+				size = 277260
 			}
 		}
 		region_state:T13 = {
 			create_pop = {
 				culture = oodham
-				size = 143637
+				size = 307273
 			}
 		}
 		region_state:P07 = {
@@ -1608,28 +1691,16 @@ POPS = {
 				size = 12345
 			}
 		}
-		region_state:A08 = {
+		region_state:O03 = {
 			create_pop = {
 				culture = oodham
-				size = 260000
+				size = 340000
 			}
 		}
 		region_state:R03 = {
 			create_pop = {
 				culture = oodham
-				size = 140000
-			}
-		}
-		region_state:X05 = {
-			create_pop = {
-				culture = oodham
-				size = 80000
-			}
-		}
-		region_state:Y04 = {
-			create_pop = {
-				culture = oodham
-				size = 10000
+				size = 150000
 			}
 		}
 	}
@@ -1685,14 +1756,14 @@ POPS = {
 		region_state:A07 = {
 			create_pop = {
 				culture = nahua
-				size = 65432
+				size = 155432
 			}
 			create_pop = {
 				culture = oodham
-				size = 23456
+				size = 49810
 			}
 		}
-		region_state:A08 = {
+		region_state:O03 = {
 			create_pop = {
 				culture = oodham
 				size = 14363
@@ -1714,16 +1785,6 @@ POPS = {
 				size = 11384
 			}
 		}
-		region_state:X04 = {
-			create_pop = {
-				culture = nahua
-				size = 90000
-			}
-			create_pop = {
-				culture = oodham
-				size = 26354
-			}
-		}
 	}
 	s:STATE_SINALOA = {
 		region_state:A07 = {
@@ -1736,14 +1797,10 @@ POPS = {
 				size = 51456
 			}
 		}
-		region_state:X05 = {
+		region_state:C10 = {
 			create_pop = {
 				culture = oodham
-				size = 54514
-			}
-			create_pop = {
-				culture = nahua
-				size = 12495
+				size = 33130
 			}
 		}
 		region_state:X03 = {
@@ -1754,6 +1811,16 @@ POPS = {
 			create_pop = {
 				culture = nahua
 				size = 11384
+			}
+		}
+		region_state:O03 = {
+			create_pop = {
+				culture = oodham
+				size = 21384
+			}
+			create_pop = {
+				culture = nahua
+				size = 12495
 			}
 		}
 	}
@@ -1803,7 +1870,7 @@ POPS = {
 		region_state:NAH = {
 			create_pop = {
 				culture = nahua
-				size = 3507090
+				size = 4157090
 			}
 			create_pop = {
 				culture = mixtec
@@ -1812,12 +1879,6 @@ POPS = {
 			create_pop = {
 				culture = zapotec
 				size = 264004
-			}
-		}
-		region_state:Z02 = {
-			create_pop = {
-				culture = nahua
-				size = 650000
 			}
 		}
 	}
@@ -1869,7 +1930,7 @@ POPS = {
 		region_state:NAH = {
 			create_pop = {
 				culture = tlapanec
-				size = 142255
+				size = 484510
 			}
 			create_pop = {
 				culture = nahua
@@ -1884,18 +1945,12 @@ POPS = {
 				size = 13183
 			}
 		}
-		region_state:Y03 = {
-			create_pop = {
-				culture = tlapanec
-				size = 342255
-			}
-		}
 	}
 	s:STATE_OAXACA = {
 		region_state:NAH = {
 			create_pop = {
 				culture = nahua
-				size = 503069
+				size = 733344
 			}
 			create_pop = {
 				culture = tarascan
@@ -1903,55 +1958,37 @@ POPS = {
 			}
 			create_pop = {
 				culture = mixtec
-				size = 256962
+				size = 668073
 			}
 			create_pop = {
 				culture = zapotec
-				size = 80532
+				size = 216949
 			}
 		}
 		region_state:Z02 = {
 			create_pop = {
-				culture = nahua
-				size = 242472
-			}
-			create_pop = {
-				culture = mixtec
-				size = 111111
-			}
-			create_pop = {
 				culture = zapotec
-				size = 1011111
-			}
-		}
-		region_state:YD1 = {
-			create_pop = {
-				culture = mixtec
-				size = 300000
-			}
-			create_pop = {
-				culture = zapotec
-				size = 25306
+				size = 900000
 			}
 			create_pop = {
 				culture = nahua
-				size = 8053
+				size = 20250
 			}
 		}
 	}
 	s:STATE_JALISCO = {
-		region_state:C09 = {
+		region_state:X03 = {
 			create_pop = {
 				culture = nahua
-				size = 1011710
+				size = 1611710
 			}
 			create_pop = {
 				culture = oodham
-				size = 152078
+				size = 402078
 			}
 			create_pop = {
 				culture = tarascan
-				size = 26373
+				size = 176373
 			}
 		}
 		region_state:MCO = {
@@ -1974,7 +2011,7 @@ POPS = {
 				size = 15000
 			}
 		}
-		region_state:T11 = {
+		region_state:T12 = {
 			create_pop = {
 				culture = zapotec
 				size = 17500
@@ -1992,44 +2029,30 @@ POPS = {
 				size = 2500
 			}
 		}
-		region_state:X03 = {
-			create_pop = {
-				culture = nahua
-				size = 600000
-			}
-			create_pop = {
-				culture = oodham
-				size = 250000
-			}
-			create_pop = {
-				culture = tarascan
-				size = 150000
-			}
-		}
 	}
 	s:STATE_ZACATECAS = {
-		region_state:C09 = {
+		region_state:X03 = {
 			create_pop = {
 				culture = tarascan
 				size = 10000
 			}
 		}
-		region_state:H06 = {
+		region_state:T12 = {
 			create_pop = {
 				culture = otomi
-				size = 450000
+				size = 780000
 			}
 			create_pop = {
 				culture = nahua
-				size = 27500
+				size = 55000
 			}
 			create_pop = {
 				culture = tarascan
-				size = 25000
+				size = 50000
 			}
 			create_pop = {
 				culture = zapotec
-				size = 10000
+				size = 102000
 			}
 		}
 		region_state:MCO = {
@@ -2048,30 +2071,6 @@ POPS = {
 			create_pop = {
 				culture = zapotec
 				size = 10000
-			}
-		}
-		region_state:T11 = {
-			create_pop = {
-				culture = zapotec
-				size = 92000
-			}
-			create_pop = {
-				culture = otomi
-				size = 30000
-			}
-			create_pop = {
-				culture = nahua
-				size = 27500
-			}
-			create_pop = {
-				culture = tarascan
-				size = 25000
-			}
-		}
-		region_state:T12 = {
-			create_pop = {
-				culture = otomi
-				size = 300000
 			}
 		}
 	}
@@ -2114,20 +2113,14 @@ POPS = {
 				size = 1000
 			}
 		}
-		region_state:L05 = {
+		region_state:C11 = {
 			create_pop = {
 				culture = hokan
 				size = 126000
 			}
 			create_pop = {
 				culture = guaicurian
-				size = 10000
-			}
-		}
-		region_state:G07 = {
-			create_pop = {
-				culture = guaicurian
-				size = 82000
+				size = 92000
 			}
 		}
 	}
