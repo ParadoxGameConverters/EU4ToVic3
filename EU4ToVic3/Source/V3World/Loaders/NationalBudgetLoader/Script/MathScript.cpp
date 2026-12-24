@@ -25,13 +25,16 @@ void V3::MathScript::registerKeys()
 
 bool V3::MathScript::isValid(const Country& country) const
 {
+	// Source-side triggers mean nothing for countries we made up (decentralized, vanilla leftovers). They simply fail.
+	const auto& sourceCountry = country.getSourceCountry();
+
 	if (trigger == "is_colony")
 	{
-		return country.getSourceCountry()->isColony() == (triggerValue == "yes");
+		return sourceCountry && sourceCountry->isColony() == (triggerValue == "yes");
 	}
 	if (trigger == "is_trade_company")
 	{
-		return country.getSourceCountry()->isTradeCompany() == (triggerValue == "yes");
+		return sourceCountry && sourceCountry->isTradeCompany() == (triggerValue == "yes");
 	}
 	if (trigger == "vic3_law")
 	{
@@ -43,7 +46,7 @@ bool V3::MathScript::isValid(const Country& country) const
 	}
 	if (trigger == "is_eu4_gp")
 	{
-		return country.getSourceCountry()->isGP() == (triggerValue == "yes");
+		return sourceCountry && sourceCountry->isGP() == (triggerValue == "yes");
 	}
 	if (trigger == "industry_score_less_than")
 	{

@@ -17,6 +17,7 @@ class SectorLoader: commonItems::parser
 
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getBuildings() const { return buildings; }
+	[[nodiscard]] auto isOwnBudgetOnly() const { return ownBudgetOnly; }
 	[[nodiscard]] double calculateWeight(const Country& country) const;
 
   private:
@@ -28,6 +29,7 @@ class SectorLoader: commonItems::parser
 	double weight = 0;
 	std::set<std::string> buildings;
 	bool industrial = false;
+	bool ownBudgetOnly = false; // its buildings are never built with what other sectors have left.
 
 	std::vector<AddScript> adders;
 	std::vector<MultiplyScript> multipliers;

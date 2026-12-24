@@ -19,6 +19,7 @@
 # example_sector = {
 #    weight = 4 # Base weight of the sector
 #    industrial = yes # weight is modified by civlevel and industry score (see configurables/westernization.txt)
+#    own_budget_only = yes # its buildings are never built with what other sectors have left
 #
 #    building_1 # Anytime a state builds building_1, the cost is taken from example_sector budget
 #    building_2 # Anytime a state builds building_2, the cost is taken from example_sector budget
@@ -29,6 +30,9 @@
 #    }
 #}
 
+# Weights are calibrated against vanilla 1836 on 1521 and 1540 saves converted to an 1836 start: most sectors' share of the CP spent on
+# buildings lands close to vanilla's. Sectors whose buildings few states can build (arms and tooling industry, scholarly) sit higher.
+
 construction = {
 	weight = 0.3
 
@@ -36,7 +40,8 @@ construction = {
 }
 
 trade = {
-	weight = 0.15
+	weight = 4
+	own_budget_only = yes # Leftovers of other sectors alone built 800 levels in 170 countries. Vanilla has 382 in 64.
 
 	building_trade_center
 }
@@ -97,12 +102,17 @@ extraction = {
 	weight = 2.2
 
 	building_logging_camp
-	building_fishing_wharf
 
 	multiply = {
 		value = 3
 		vic3_law = law_serfdom
 	}
+}
+
+fishing = {
+	weight = 2.5 # Apart from logging camps: those fit every state, wharves only the coast.
+
+	building_fishing_wharf
 }
 
 industrial_mining = {
@@ -145,7 +155,6 @@ plantation = {
 	building_tobacco_plantation
 	building_sugar_plantation
 	building_banana_plantation
-	building_silk_plantation
 
 	multiply = {
 		value = 1.5
@@ -155,6 +164,12 @@ plantation = {
 		value = 2.5
 		is_trade_company = yes
 	}
+}
+
+silk = {
+	weight = 4 # Apart from other plantations: EU4 grows silk in far more places than vanilla 1836 does.
+
+	building_silk_plantation
 }
 
 whaling = {
@@ -189,7 +204,7 @@ paper_industry = {
 }
 
 light_industry = {
-	weight = 20
+	weight = 24
 
 	building_textile_mill
 	building_furniture_manufactory
@@ -209,8 +224,6 @@ western_industry = {
 	weight = 13
 
 	building_food_industry
-	building_chemical_plant
-	building_steel_mill
 
 	# No effect if no EuroCentrism
 	add= {
@@ -227,7 +240,7 @@ tooling_industry = {
 
 	building_tooling_workshop
 
-	weight = 3.5
+	weight = 7
 
 	add = {
 		value = 5
@@ -238,22 +251,65 @@ tooling_industry = {
 scholarly = {
 	industrial = yes
 
-	weight = 3.5
+	weight = 8
 
-	building_art_academy
 	building_university
 }
 
-heavy_industry = {
+arts = {
+	industrial = yes
+	own_budget_only = yes # Vanilla 1836 has nine academies, in Britain, France, Russia, Austria and Bavaria.
+
+	weight = 0
+
+	building_art_academy
+
+	add = {
+		value = 3
+		is_eu4_gp = yes
+	}
+}
+
+arms_industry = {
+	industrial = yes
+
+	weight = 11
+
+	building_arms_industry
+
+	# No effect if no EuroCentrism
+	add = {
+		value = -1
+		industry_score_less_than = 4
+	}
+	add = {
+		value = -1.5
+		industry_score_less_than = 3
+	}
+}
+
+artillery_industry = {
+	industrial = yes
+
+	weight = 0 # Vanilla has foundries in its great and major powers only.
+
+	building_artillery_foundry
+
+	add = {
+		value = 6
+		is_eu4_gp = yes
+	}
+}
+
+steel_industry = {
 	industrial = yes
 
 	weight = 0
 
-	building_motor_industry
-	building_explosives_factory
+	building_steel_mill
 
 	add = {
-		value = 6
+		value = 14
 		is_eu4_gp = yes
 	}
 	multiply = {
@@ -262,18 +318,28 @@ heavy_industry = {
 	}
 }
 
-military_industry = {
+# Goes by what a country knows, not by its rank: the most advanced countries of an EU4 world needn't be its great powers.
+heavy_industry = {
 	industrial = yes
 
 	weight = 0
 
-	building_arms_industry
-	building_artillery_foundry
+	building_chemical_plant
+	building_motor_industry
 	building_munition_plant
+	building_explosives_factory
 
-	add = {
-		value = 4
-		is_eu4_gp = yes
+	add = { # Chemical plants, explosives factories.
+		value = 3
+		vic3_tech = intensive_agriculture
+	}
+	add = { # Munition plants.
+		value = 3
+		vic3_tech = percussion_cap
+	}
+	add = { # Motor industries.
+		value = 3
+		vic3_tech = atmospheric_engine
 	}
 	multiply = {
 		value = 0
