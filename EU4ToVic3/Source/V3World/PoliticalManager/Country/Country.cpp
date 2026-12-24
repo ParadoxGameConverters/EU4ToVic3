@@ -6,6 +6,7 @@
 #include "CountryManager/EU4Country.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LawLoader/Law.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
@@ -1120,9 +1121,9 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 			{
 				character.married = true;
 			}
-			if (!processedData.ideaEffect.rulingInterestGroups.empty())
+			if (processedData.ideaEffect.strongestInterestGroup)
 			{
-				character.interestGroup = *processedData.ideaEffect.rulingInterestGroups.begin();
+				character.interestGroup = *processedData.ideaEffect.strongestInterestGroup;
 			}
 		}
 		if (character.ruler && deleteRuler)
@@ -1130,19 +1131,38 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 
 		processedData.characters.emplace_back(character);
 	}
-	letElectedRulerLeadTheirIG();
 }
 
-void V3::Country::letElectedRulerLeadTheirIG()
+void V3::Country::electRuler(const PoliticalDefinesLoader& politicalDefines)
 {
-	// Elective republics need the head of state to lead their interest group, or Vic3 swaps them out on day one.
-	// Vanilla presidents carry ig_leader = yes for the same reason.
-	if (!processedData.laws.contains("law_presidential_republic") && !processedData.laws.contains("law_parliamentary_republic"))
+	// Vic3 checks at start whom the ruler may lead (political_defines.txt): an elected president leads their group, a parliament seats
+	// the leader of its strongest governing group, which we can't foresee, and everyone else's ruler leads nobody. Under a parliament
+	// our ruler leads their group and stands for election.
+	const auto& laws = processedData.laws;
+	const auto hasAny = [](const std::set<std::string>& have, const std::set<std::string>& wanted) {
+		return std::ranges::any_of(wanted, [&have](const std::string& item) {
+			return have.contains(item);
+		});
+	};
+	const auto presidential = laws.contains("law_presidential_republic") || laws.contains("law_single_party_state");
+	const auto parliamentary = !presidential && laws.contains("law_parliamentary_republic");
+	const auto franchise = hasAny(laws, politicalDefines.getFranchiseLaws());
+	const auto electingCulture = hasAny(processedData.cultures, politicalDefines.getElectingParliamentCultures());
+	const auto electsPresident = presidential && franchise;
+	const auto electsParliament = parliamentary && (franchise || electingCulture);
+	if (!electsPresident && !electsParliament)
 		return;
 
 	for (auto& character: processedData.characters)
-		if (character.ruler && !character.interestGroup.empty())
-			character.igLeader = true;
+	{
+		if (!character.ruler)
+			continue;
+		if (character.interestGroup.empty())
+			character.interestGroup = politicalDefines.getElectedRulerInterestGroup();
+		character.igLeader = !character.interestGroup.empty();
+		if (electsParliament)
+			character.ruler = false;
+	}
 }
 
 int V3::Country::getPopCount() const

@@ -13,6 +13,7 @@
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
@@ -65,6 +66,7 @@ class PoliticalManager
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(const std::filesystem::path& filePath);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -162,6 +164,7 @@ class PoliticalManager
 	mappers::LawMapper lawMapper;
 	mappers::DiplomaticMapper diplomaticMapper;
 	mappers::CharacterTraitMapper characterTraitMapper;
+	PoliticalDefinesLoader politicalDefines;
 	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::CountryTierMapper countryTierMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;

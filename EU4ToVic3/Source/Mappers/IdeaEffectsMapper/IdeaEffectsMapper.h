@@ -3,6 +3,7 @@
 #include "IdeaEffectsMapping.h"
 #include "Parser.h"
 #include <filesystem>
+#include <optional>
 
 namespace mappers
 {
@@ -15,6 +16,7 @@ struct IdeaEffect
 	int dip = 0;
 	int mil = 0;
 	std::set<std::string> rulingInterestGroups;
+	std::optional<std::string> strongestInterestGroup; // the ruling one with the most points, the ruler's own
 	std::set<std::string> boostedInterestGroups;
 	std::set<std::string> suppressedInterestGroups;
 };
