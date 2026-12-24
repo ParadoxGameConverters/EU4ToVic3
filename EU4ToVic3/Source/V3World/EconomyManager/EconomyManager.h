@@ -89,6 +89,8 @@ class EconomyManager
 
 	[[nodiscard]] double calculateGeoMeanCentralizedPops() const;
 	[[nodiscard]] std::string pickBureaucracyPM(const Country& country) const;
+	[[nodiscard]] std::optional<std::string> pickBasicPM(const Country& country, const std::string& PMGroupName) const;
+	[[nodiscard]] bool isPMLegal(const Country& country, const std::string& PMName) const;
 	[[nodiscard]] double calculateGlobalPopFactor(const PoliticalManager& politicalManager) const;
 	[[nodiscard]] double calculateTerrainMultiplier(const std::shared_ptr<SubState>& subState) const;
 	[[nodiscard]] double calculateStateTraitMultiplier(const std::shared_ptr<SubState>& subState) const;
