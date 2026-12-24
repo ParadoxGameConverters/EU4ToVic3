@@ -10,13 +10,14 @@ class CountryTierMapping: commonItems::parser
 	CountryTierMapping() = default;
 	explicit CountryTierMapping(std::istream& theStream, std::string theName);
 
-	[[nodiscard]] std::optional<std::string> matchTier(int incRank, size_t incSize) const;
+	[[nodiscard]] std::optional<std::string> matchTier(int incRank, size_t incSize, std::optional<int> incProvinces = std::nullopt) const;
 
   private:
 	void registerKeys();
 
 	int rank = -1;
 	std::optional<size_t> size;
+	std::optional<int> sizeProvinces;
 	std::string name;
 };
 } // namespace mappers

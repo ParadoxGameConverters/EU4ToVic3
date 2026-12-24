@@ -456,13 +456,23 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 			--startingRank;
 	}
 
-	if (const auto& match = countryTierMapper.matchCountryTier(startingRank, subStates.size(), vn); match)
+	if (const auto& match = countryTierMapper.matchCountryTier(startingRank, subStates.size(), countProvinces(), vn); match)
 	{
 		processedData.tier = *match;
 	}
 	else
 		Log(LogLevel::Warning) << "No match for government rank " << sourceCountry->getGovernmentRank() << " (size " << subStates.size()
 									  << ") in country_tiers.txt!";
+}
+
+std::optional<int> V3::Country::countProvinces() const
+{
+	auto provinces = 0;
+	for (const auto& subState: subStates)
+		provinces += static_cast<int>(subState->getProvinces().size());
+	if (provinces == 0) // no land, nothing to measure.
+		return std::nullopt;
+	return provinces;
 }
 
 void V3::Country::convertCulture(const ClayManager& clayManager,
