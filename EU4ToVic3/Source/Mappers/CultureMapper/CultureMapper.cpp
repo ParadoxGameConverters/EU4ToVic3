@@ -8,6 +8,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMappingRule.h"
 #include "CultureTraitMapper/CultureTraitMapper.h"
+#include "Helpers/MurmurHash.h"
 #include "LocalizationLoader/EU4LocalizationLoader.h"
 #include "Log.h"
 #include "NameListLoader/NameListLoader.h"
@@ -15,7 +16,6 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU4Province.h"
 #include "TraitDefinitionLoader/TraitDefinitionLoader.h"
-#include <numeric>
 #include <ranges>
 
 namespace
@@ -119,24 +119,14 @@ void importLocalizationForNeoCulture(mappers::CultureDef& newDef, const mappers:
 	}
 }
 
-commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName)
+commonItems::Color generateCultureColor(const std::string& cultureName)
 {
-	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
-		return sum + static_cast<int>(static_cast<unsigned char>(letter));
-	});
-
-	if (cultureName.size() < 3)
-		return commonItems::Color{std::array{200, 164, 213}};		  // I just like these numbers.
-	int r = (static_cast<int>(cultureName[0]) * 29 + salt) % 256; // should be random enough.
-	int g = (static_cast<int>(cultureName[1]) * 17 + salt) % 256;
-	int b = (static_cast<int>(cultureName[2]) * 23 + salt) % 256;
-	if (r < 50) // make them brighter.
-		r += 50;
-	if (g < 50)
-		g += 50;
-	if (b < 50)
-		b += 50;
-	return commonItems::Color{std::array{r, g, b}};
+	// The same name always gets the same color. Nothing goes under 50, so they aren't too dark.
+	const auto hash = helpers::murmurHash(cultureName);
+	const auto channel = [hash](const unsigned int shift) {
+		return static_cast<int>(50 + ((hash >> shift) & 0xFFU) % 206);
+	};
+	return commonItems::Color{std::array{channel(0), channel(8), channel(16)}};
 }
 } // namespace
 
@@ -621,11 +611,6 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 			if (const auto& match = cultureMatch(clayManager, cultureLoader, religionLoader, sourceCultureName, "", "", ""); match)
 			{
 				relatedCultures[*match].emplace(eu4CultureName);
-				// eu4 cultures have no color defined. We need to seed-generate something.
-				if (!seedName.empty())
-					newDef.color = generateCultureColors(sourceCultureName, seedName);
-				else
-					newDef.color = generateCultureColors(sourceCultureName, eu4CultureName);
 				primaryComponent = false;
 			}
 			else
@@ -680,13 +665,8 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 	else
 		newDef.locBlock = *locMatch;
 
-	if (!newDef.color)
-	{
-		if (!seedName.empty())
-			newDef.color = generateCultureColors(eu4CultureName, seedName);
-		else
-			newDef.color = generateCultureColors(eu4CultureName, eu4CultureName);
-	}
+	// eu4 cultures have no color defined. A neoculture goes by its own name, not that of its parent.
+	newDef.color = generateCultureColor(seedName.empty() ? eu4CultureName : seedName);
 
 	return newDef;
 }
