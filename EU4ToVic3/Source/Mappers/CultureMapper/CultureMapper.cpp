@@ -29,12 +29,23 @@ std::string normalizeString(const std::string& input)
 }
 void copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListEntry& namePool)
 {
-	cultureDef.commonLastNames = namePool.getDynastyNames();
-	cultureDef.nobleLastNames = namePool.getDynastyNames();
-	cultureDef.maleCommonFirstNames = namePool.getMaleNames();
-	cultureDef.maleRegalFirstNames = namePool.getMaleNames();
-	cultureDef.femaleCommonFirstNames = namePool.getFemaleNames();
-	cultureDef.femaleRegalFirstNames = namePool.getFemaleNames();
+	cultureDef.commonLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.nobleLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.maleCommonFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.maleRegalFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.femaleCommonFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+	cultureDef.femaleRegalFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+}
+
+void copyVic3Names(mappers::CultureDef& cultureDef, const mappers::CultureDef& vic3Culture)
+{
+	cultureDef.commonLastNames.insert(vic3Culture.commonLastNames.begin(), vic3Culture.commonLastNames.end());
+	cultureDef.nobleLastNames.insert(vic3Culture.nobleLastNames.begin(), vic3Culture.nobleLastNames.end());
+	cultureDef.regalLastNames.insert(vic3Culture.regalLastNames.begin(), vic3Culture.regalLastNames.end());
+	cultureDef.maleCommonFirstNames.insert(vic3Culture.maleCommonFirstNames.begin(), vic3Culture.maleCommonFirstNames.end());
+	cultureDef.maleRegalFirstNames.insert(vic3Culture.maleRegalFirstNames.begin(), vic3Culture.maleRegalFirstNames.end());
+	cultureDef.femaleCommonFirstNames.insert(vic3Culture.femaleCommonFirstNames.begin(), vic3Culture.femaleCommonFirstNames.end());
+	cultureDef.femaleRegalFirstNames.insert(vic3Culture.femaleRegalFirstNames.begin(), vic3Culture.femaleRegalFirstNames.end());
 }
 
 void copyEU4Names(mappers::CultureDef& cultureDef, const EU4::CultureParser& sourceCulture)
@@ -687,15 +698,10 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 			Log(LogLevel::Debug) << "EU4 culture " << sourceCultureName << "/" << groupName << " has no mapped namelist! Falling back to EU4 names.";
 			copyEU4Names(newDef, sourceCulture); // ok, use eu4 names.
 		}
-		else if (const auto& nameList = nameListLoader.getNameList(nameListMatch->getNamePool()); !nameList)
+		else if (!copyMappedNames(newDef, sourceCultureName, *nameListMatch, nameListLoader))
 		{
-			Log(LogLevel::Warning) << "EU4 culture " << sourceCultureName << " has has a namepool " << nameListMatch->getNamePool()
-										  << " which doesn't exist! Falling back to EU4 names.";
+			Log(LogLevel::Warning) << "EU4 culture " << sourceCultureName << " has no usable names in name_list_map.txt! Falling back to EU4 names.";
 			copyEU4Names(newDef, sourceCulture); // ok, use eu4 names. sigh.
-		}
-		else
-		{
-			copyNamePoolNames(newDef, *nameList);
 		}
 	}
 
@@ -722,6 +728,36 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 	}
 
 	return newDef;
+}
+
+bool mappers::CultureMapper::copyMappedNames(CultureDef& newDef,
+	 const std::string& eu4CultureName,
+	 const NameListMapping& nameListMatch,
+	 const NameListLoader& nameListLoader) const
+{
+	auto namesFound = false;
+	for (const auto& vic3Culture: nameListMatch.getVic3Cultures())
+	{
+		if (!v3CultureDefinitions.contains(vic3Culture))
+		{
+			Log(LogLevel::Warning) << "EU4 culture " << eu4CultureName << " borrows names from vic3 culture " << vic3Culture << " which doesn't exist!";
+			continue;
+		}
+		copyVic3Names(newDef, v3CultureDefinitions.at(vic3Culture));
+		namesFound = true;
+	}
+	for (const auto& namePool: nameListMatch.getNamePools())
+	{
+		const auto& nameList = nameListLoader.getNameList(namePool);
+		if (!nameList)
+		{
+			Log(LogLevel::Warning) << "EU4 culture " << eu4CultureName << " has a namepool " << namePool << " which doesn't exist!";
+			continue;
+		}
+		copyNamePoolNames(newDef, *nameList);
+		namesFound = true;
+	}
+	return namesFound;
 }
 
 std::optional<bool> mappers::CultureMapper::doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const

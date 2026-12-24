@@ -311,6 +311,9 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\mod\culturemod\common\cultures\99_mod_cultures.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/mod/culturemod/common/cultures</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <FileType>Document</FileType>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/mod</DestinationFolders>

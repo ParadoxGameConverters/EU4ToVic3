@@ -30,6 +30,7 @@ namespace mappers
 {
 class NameListLoader;
 class NameListMapper;
+class NameListMapping;
 class NameListEntry;
 class CultureTraitMapper;
 class CultureDefinitionLoader;
@@ -120,6 +121,10 @@ class CultureMapper: commonItems::parser
 		 const EU4::EU4LocalizationLoader& eu4Locs,
 		 const std::string& seedName = {});
 
+	bool copyMappedNames(CultureDef& newDef,
+		 const std::string& eu4CultureName,
+		 const NameListMapping& nameListMatch,
+		 const NameListLoader& nameListLoader) const;
 	void recordCultureMapping(const auto& eu4Culture, const auto& v3Culture);
 	void markNeoCultureOverrides();
 	void claimNameKeys(); // names whose keys would take the place of the game's texts get another key.

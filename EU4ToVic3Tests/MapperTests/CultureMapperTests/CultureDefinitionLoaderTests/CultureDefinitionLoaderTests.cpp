@@ -32,6 +32,18 @@ TEST(Mappers_CultureDefinitionLoaderTests, CulturesCanBeRetrieved)
 	EXPECT_THAT(vculture2.ethnicities, testing::UnorderedElementsAre("ethnotest2"));
 }
 
+TEST(Mappers_CultureDefinitionLoaderTests, OnlyCulturesFrom99FilesAreExported)
+{
+	const auto culturesFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {Mod("Culture mod", "TestFiles/mod/culturemod")});
+	mappers::CultureDefinitionLoader loader;
+	loader.loadDefinitions(culturesFS);
+
+	EXPECT_TRUE(loader.getDefinitions().at("vculture1").skipExport);
+	EXPECT_TRUE(loader.getDefinitions().at("vculture1").skipProcessing);
+	EXPECT_FALSE(loader.getDefinitions().at("modculture").skipExport);
+	EXPECT_FALSE(loader.getDefinitions().at("modculture").skipProcessing);
+}
+
 TEST(Mappers_CultureDefinitionLoaderTests, InjectMergesIntoExistingCulture)
 {
 	mappers::CultureDefinitionLoader loader;
