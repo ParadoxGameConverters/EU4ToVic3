@@ -197,10 +197,15 @@ void V3::Country::distributeGovAdmins(const double target,
 	 const std::map<std::string, V3::Tech>& techMap,
 	 const Building& blueprint) const
 {
+	// The bureaucracy every country gets for free may be all it needs.
+	if (target <= 0 || PMGeneration <= 0)
+		return;
 	const auto topSubstates = topPercentileStatesByPop(0.3);
 	if (topSubstates.empty())
 		return;
 	const auto topPop = getPopCount(topSubstates);
+	if (topPop <= 0)
+		return;
 
 	// Pass out buildings by pop proportion of this subset of States. Generate production targets and account for throughput bonuses.
 	double generated = 0;
@@ -232,6 +237,9 @@ void V3::Country::distributeGovAdmins(const double target,
 	// Treating throughput bonuses as negligible here
 	for (const auto& substate: topSubstates)
 	{
+		if (generated >= target)
+			break;
+
 		auto isGovAdmin = [](const std::shared_ptr<Building>& b) {
 			return b->getName() == "building_government_administration";
 		};
@@ -242,11 +250,6 @@ void V3::Country::distributeGovAdmins(const double target,
 			govAdmin->get()->setLevel(levels + 1);
 			// govAdmin->get()->addShareholderLevels(1, "national_service");
 			generated += PMGeneration;
-
-			if (target <= generated + PMGeneration)
-			{
-				break;
-			}
 		}
 		else
 		{

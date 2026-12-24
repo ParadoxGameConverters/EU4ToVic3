@@ -577,3 +577,30 @@ TEST(V3World_CountryTests, MonarchsDoNotLeadTheirInterestGroup)
 
 	EXPECT_FALSE(monarchy.getProcessedData().characters[0].igLeader);
 }
+
+TEST(V3World_CountryTests, AdministrationsCoverTheTargetAndNoMore)
+{
+	const auto countLevels = [](const double target) {
+		const auto state = std::make_shared<V3::State>();
+		const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+		subState->setIncorporated(true);
+		subState->addPop(V3::Pop("culture", "religion", "peasants", 1000));
+		V3::Country country;
+		country.addSubState(subState);
+		V3::Building admin;
+		admin.setName("building_government_administration");
+		country.distributeGovAdmins(target, 50, {}, admin);
+
+		int levels = 0;
+		for (const auto& building: subState->getBuildings())
+			levels += building->getLevel();
+		return levels;
+	};
+
+	EXPECT_EQ(0, countLevels(-80)); // the free bureaucracy is enough.
+	EXPECT_EQ(0, countLevels(0));
+	EXPECT_EQ(1, countLevels(10));
+	EXPECT_EQ(1, countLevels(50));
+	EXPECT_EQ(2, countLevels(60));
+	EXPECT_EQ(2, countLevels(100));
+}
