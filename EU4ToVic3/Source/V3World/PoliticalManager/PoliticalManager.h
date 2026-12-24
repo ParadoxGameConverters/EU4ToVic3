@@ -102,6 +102,7 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
+	static void fitLawsToSubjects(Country& country); // once overlords are known
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& agreements);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
