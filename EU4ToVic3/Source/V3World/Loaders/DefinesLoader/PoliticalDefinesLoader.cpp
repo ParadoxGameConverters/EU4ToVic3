@@ -31,5 +31,13 @@ void V3::PoliticalDefinesLoader::registerKeys()
 	registerKeyword("elected_ruler_interest_group", [this](std::istream& theStream) {
 		electedRulerInterestGroup = commonItems::getString(theStream);
 	});
+	registerKeyword("tribal_governments", [this](std::istream& theStream) {
+		const auto& governments = commonItems::getStrings(theStream);
+		tribalGovernments = {governments.begin(), governments.end()};
+	});
+	registerKeyword("tribal_state_reforms", [this](std::istream& theStream) {
+		const auto& reforms = commonItems::getStrings(theStream);
+		tribalStateReforms = {reforms.begin(), reforms.end()};
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

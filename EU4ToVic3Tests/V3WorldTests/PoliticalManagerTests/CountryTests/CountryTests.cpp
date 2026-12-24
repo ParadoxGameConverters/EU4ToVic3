@@ -5,6 +5,7 @@
 #include "CountryManager/EU4Country.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
+#include "DatingData.h"
 #include "Loaders/CultureLoader/CultureLoader.h"
 #include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
@@ -13,6 +14,7 @@
 #include "Loaders/ReligionLoader/ReligionLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "PopulationSetupMapper/PopulationSetupMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include "gtest/gtest.h"
@@ -22,7 +24,47 @@
 namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+// A country that got this far in EU4, in a world whose leader is at 90 techs. Cultures: vculture1 scores 5 for westernization, vculture2 10.
+V3::ProcessedData westernize(const std::string& culture,
+	 const std::string& government,
+	 const int techs,
+	 const Configuration::EUROCENTRISM eurocentrism = Configuration::EUROCENTRISM::EuroCentric,
+	 const bool landed = true)
+{
+	mappers::CultureMapper cultureMapper;
+	std::stringstream westernization;
+	westernization << "link = { westernization = 5 traits = { heritage_trait_1 } }\n";
+	westernization << "link = { westernization = 10 traits = { heritage_trait_2 } }\n";
+	cultureMapper.loadWesternizationRules(westernization);
+	cultureMapper.loadCultureDefinitions(modFS);
+	mappers::PopulationSetupMapper populationSetupMapper;
+	std::stringstream setup("link = { effect = any_literacy literacy = 0 } link = { effect = any_wealth averagedev = 0 }");
+	populationSetupMapper.loadMappingRules(setup);
+
+	std::stringstream input;
+	input << "technology = { adm_tech = " << techs << " dip_tech = 0 mil_tech = 0 }\n";
+	input << "government = { " << government << " }\n";
+	V3::Country country;
+	country.setSourceCountry(std::make_shared<EU4::Country>("TAG", input));
+	if (landed)
+		country.addSubState(std::make_shared<V3::SubState>());
+	V3::ProcessedData data;
+	data.cultures = {culture};
+	country.setProcessedData(data);
+
+	country.determineWesternizationWealthAndLiteracy(90,
+		 0,
+		 cultureMapper,
+		 mappers::ReligionMapper(),
+		 eurocentrism,
+		 Configuration::STARTDATE::Vanilla,
+		 DatingData(),
+		 populationSetupMapper,
+		 V3::PoliticalDefinesLoader());
+	return country.getProcessedData();
 }
+} // namespace
 
 TEST(V3World_CountryTests, DefaultsDefaultToDefaults)
 {
@@ -538,6 +580,38 @@ TEST(V3World_CountryTests, RelationsStayWithinVic3Bounds)
 
 	relation.setRelations(250);
 	EXPECT_EQ(100, relation.getRelations());
+}
+
+TEST(V3World_CountryTests, EurocentrismCapsCivLevelButNeverRaisesIt)
+{
+	const std::string monarchy = "government = monarchy";
+
+	// 6 techs behind the leader is 100, every further one takes 4.
+	EXPECT_DOUBLE_EQ(50, westernize("vculture1", monarchy, 84).civLevel);  // as good as the west, capped by the culture's 5.
+	EXPECT_DOUBLE_EQ(44, westernize("vculture1", monarchy, 70).civLevel);  // below the cap, stays put
+	EXPECT_DOUBLE_EQ(4, westernize("vculture1", monarchy, 60).civLevel);	  // far behind, and stays there
+	EXPECT_DOUBLE_EQ(100, westernize("vculture2", monarchy, 60).civLevel); // the west is the west
+
+	// Without eurocentrism, tech is all there is.
+	EXPECT_DOUBLE_EQ(100, westernize("vculture1", monarchy, 84, Configuration::EUROCENTRISM::VanillaImport).civLevel);
+	EXPECT_DOUBLE_EQ(4, westernize("vculture2", monarchy, 60, Configuration::EUROCENTRISM::VanillaImport).civLevel);
+}
+
+TEST(V3World_CountryTests, OnlyTribesBecomeDecentralized)
+{
+	const auto typeOf = [](const std::string& government, const int techs, const bool landed = true) {
+		return westernize("vculture1", government, techs, Configuration::EUROCENTRISM::EuroCentric, landed).type;
+	};
+	const std::string horde = "government = tribal reform_stack = { reforms = { tribe_mechanic steppe_horde } }";
+
+	EXPECT_EQ("decentralized", typeOf("government = tribal", 60));
+	EXPECT_EQ("decentralized", typeOf("government = native", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = tribal", 70)); // tribes that kept up are countries
+	EXPECT_EQ("unrecognized", typeOf("government = monarchy", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = republic", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = theocracy", 60));
+	EXPECT_EQ("unrecognized", typeOf(horde, 60));
+	EXPECT_EQ("unrecognized", typeOf("government = tribal", 60, false)); // landless, they return as a country if released
 }
 
 TEST(V3World_CountryTests, OnlyElectedRulersLeadTheirInterestGroup)

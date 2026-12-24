@@ -732,7 +732,8 @@ void V3::Country::determineWesternizationWealthAndLiteracy(double topTech,
 	 Configuration::EUROCENTRISM eurocentrism,
 	 Configuration::STARTDATE startDate,
 	 const DatingData& datingData,
-	 const mappers::PopulationSetupMapper& populationSetupMapper)
+	 const mappers::PopulationSetupMapper& populationSetupMapper,
+	 const PoliticalDefinesLoader& politicalDefines)
 {
 	if (!sourceCountry)
 		return; // don't do non-imports.
@@ -742,10 +743,19 @@ void V3::Country::determineWesternizationWealthAndLiteracy(double topTech,
 	if (startDate != Configuration::STARTDATE::Vanilla)
 		adjustLiteracy(datingData, cultureMapper, eurocentrism);
 	applyLiteracyAndWealthEffects(populationSetupMapper);
-	determineCountryType();
+	determineCountryType(politicalDefines);
 }
 
-void V3::Country::determineCountryType()
+bool V3::Country::isTribe(const PoliticalDefinesLoader& politicalDefines) const
+{
+	if (!politicalDefines.getTribalGovernments().contains(sourceCountry->getGovernment()))
+		return false;
+	return std::ranges::none_of(sourceCountry->getReforms(), [&politicalDefines](const std::string& reform) {
+		return politicalDefines.getTribalStateReforms().contains(reform);
+	});
+}
+
+void V3::Country::determineCountryType(const PoliticalDefinesLoader& politicalDefines)
 {
 	// Colonies should always be colonial, as it affects triggers
 	if (sourceCountry->isColony())
@@ -756,7 +766,9 @@ void V3::Country::determineCountryType()
 	{
 		// 20 is the cutoff so american natives that heavily invest into tech
 		// end up with more than 20 civLevel score and remain unrecognized.
-		if (processedData.civLevel <= 20)
+		// Only tribes go decentralized (political_defines.txt), a monarchy, republic, theocracy or horde with poor tech is still a state.
+		// Landless tribes only enter the game if someone releases them, and then they are countries.
+		if (processedData.civLevel <= 20 && !subStates.empty() && isTribe(politicalDefines))
 		{
 			processedData.type = "decentralized";
 			setDecentralizedEffects();
@@ -932,7 +944,7 @@ void V3::Country::calculateWesternization(double topTech,
 	processedData.civLevel = (totalTechs + 31.0 - topTech) * 4;
 	processedData.civLevel += (static_cast<double>(sourceCountry->getNumEmbracedInstitutions()) - topInstitutions) * 8;
 
-	// If we're eurocentric, we're *ignoring* tech deficits and artificially deflating whatever score was achieved earlier for non-western countries.
+	// If we're eurocentric, western cultures are westernized whatever their tech, and for everyone else the culture's score is a ceiling.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)
 	{
 		if (processedData.cultures.empty())
@@ -941,17 +953,9 @@ void V3::Country::calculateWesternization(double topTech,
 		{
 			const auto eurociv = cultureMapper.getWesternizationScoreForCulture(*processedData.cultures.begin());
 			if (eurociv == 10)
-			{
 				processedData.civLevel = 100;
-			}
 			else
-			{
-				// Try to preserve eu4 centralized countries that suffer from *shit* tech.
-				if (processedData.civLevel >= 20)
-					processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
-				else
-					processedData.civLevel = std::max(processedData.civLevel, eurociv * 10.0);
-			}
+				processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
 			processedData.industryFactor = cultureMapper.getIndustryScoreForCulture(*processedData.cultures.begin()) / 5.0; // ranges 0.0-2.0
 		}
 	}

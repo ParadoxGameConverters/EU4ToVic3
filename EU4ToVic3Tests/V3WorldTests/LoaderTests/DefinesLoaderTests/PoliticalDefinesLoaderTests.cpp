@@ -11,12 +11,16 @@ TEST(V3World_PoliticalDefinesLoaderTests, PoliticalDefinesCanBeLoaded)
 	input << "franchise_laws = { law_show_of_hands law_acclamation }\n";
 	input << "electing_parliament_cultures = { icelandic }\n";
 	input << "elected_ruler_interest_group = ig_rural_folk\n";
+	input << "tribal_governments = { clan }\n";
+	input << "tribal_state_reforms = { khanate great_khanate }\n";
 	V3::PoliticalDefinesLoader defines;
 	defines.loadPoliticalDefines(input);
 
 	EXPECT_THAT(defines.getFranchiseLaws(), ElementsAre("law_acclamation", "law_show_of_hands"));
 	EXPECT_THAT(defines.getElectingParliamentCultures(), ElementsAre("icelandic"));
 	EXPECT_EQ("ig_rural_folk", defines.getElectedRulerInterestGroup());
+	EXPECT_THAT(defines.getTribalGovernments(), ElementsAre("clan"));
+	EXPECT_THAT(defines.getTribalStateReforms(), ElementsAre("great_khanate", "khanate"));
 }
 
 TEST(V3World_PoliticalDefinesLoaderTests, MissingDefinesKeepTheirDefaults)
@@ -27,4 +31,6 @@ TEST(V3World_PoliticalDefinesLoaderTests, MissingDefinesKeepTheirDefaults)
 
 	EXPECT_TRUE(defines.getFranchiseLaws().contains("law_landed_voting"));
 	EXPECT_TRUE(defines.getElectingParliamentCultures().contains("yankee"));
+	EXPECT_TRUE(defines.getTribalGovernments().contains("native"));
+	EXPECT_TRUE(defines.getTribalStateReforms().contains("steppe_horde"));
 }
