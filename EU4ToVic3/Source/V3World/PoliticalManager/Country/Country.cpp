@@ -1088,9 +1088,9 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 			{
 				character.married = true;
 			}
-			if (!processedData.ideaEffect.rulingInterestGroups.empty())
+			if (processedData.ideaEffect.strongestInterestGroup)
 			{
-				character.interestGroup = *processedData.ideaEffect.rulingInterestGroups.begin();
+				character.interestGroup = *processedData.ideaEffect.strongestInterestGroup;
 			}
 		}
 		if (character.ruler && deleteRuler)
