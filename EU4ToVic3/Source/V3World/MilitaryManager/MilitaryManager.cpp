@@ -464,7 +464,8 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 			for (const auto& unit: placeRegiments(garrison, scale(regiments.at(tag), armyRatio), unitTypeMapper, techs))
 				counters.dropped += rehouse(garrison, unit, counters);
 
-		for (const auto& army: formArmies(garrison.getPlaced(), regionFinder, counters) | std::views::values)
+		const auto armies = formArmies(garrison.getPlaced(), regionFinder, counters);
+		for (const auto& army: armies | std::views::values)
 			formations[tag].emplace_back(army);
 
 		if (ships.contains(tag))
