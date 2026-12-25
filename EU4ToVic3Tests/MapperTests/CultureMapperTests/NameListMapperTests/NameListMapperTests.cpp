@@ -1,5 +1,6 @@
 #include "CultureMapper/NameListMapper/NameListMapper.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
 
 TEST(Mappers_NameListMapperTests, noMatchesGiveEmptyOptional)
 {
@@ -17,7 +18,7 @@ TEST(Mappers_NameListMapperTests, cultureMatchMatches)
 	const auto match = mapper.getNamesForCulture("culture1", "additional_group");
 	ASSERT_TRUE(match);
 
-	EXPECT_EQ("name_list_test1", match->getNamePool());
+	EXPECT_THAT(match->getNamePools(), testing::ElementsAre("name_list_test1"));
 }
 
 TEST(Mappers_NameListMapperTests, cultureGroupMatchMatches)
@@ -28,5 +29,5 @@ TEST(Mappers_NameListMapperTests, cultureGroupMatchMatches)
 	const auto match = mapper.getNamesForCulture("undefined", "additional_group");
 	ASSERT_TRUE(match);
 
-	EXPECT_EQ("name_list_test2", match->getNamePool());
+	EXPECT_THAT(match->getNamePools(), testing::ElementsAre("name_list_test2"));
 }

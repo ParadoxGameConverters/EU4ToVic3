@@ -126,6 +126,8 @@
     <ClCompile Include="EU4WorldTests\RegionManagerTests\SuperRegionTests.cpp" />
     <ClCompile Include="EU4WorldTests\WarParserTests\WarDetailsTests.cpp" />
     <ClCompile Include="EU4WorldTests\WarParserTests\WarParserTests.cpp" />
+    <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp" />
+    <ClCompile Include="HelperTests\MurmurHashTests.cpp" />
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp" />
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMappingTests.cpp" />
     <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMapperTests.cpp" />
@@ -232,6 +234,8 @@
     <ClCompile Include="V3WorldTests\LoaderTests\LawLoaderTests\LawLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\BuildingScriptValuesLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\EconDefniesLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\PoliticalDefinesLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\HarborLoaderTests\HarborLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\LocLoaderTests\LocalizationLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesEntryTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesLoaderTests.cpp" />
@@ -246,6 +250,7 @@
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\SubStatePopEntriesTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\StateLoaderTests\StateLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\StateModifierLoaderTests\StateModifierLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\SuperRegionLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\V3RegionTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\V3SuperRegionTests.cpp" />
@@ -253,6 +258,7 @@
     <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainModifierLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests\TreatyArticleLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingEntriesTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests\VanillaCharacterEntriesTests.cpp" />
@@ -282,6 +288,7 @@
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
     <ClCompile Include="OutputTests\outCountriesTests.cpp" />
+    <ClCompile Include="OutputTests\outDiplomacyTests.cpp" />
     <ClCompile Include="OutputTests\outMilitaryTests.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -309,6 +316,9 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\mod\culturemod\common\cultures\99_mod_cultures.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/mod/culturemod/common/cultures</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <FileType>Document</FileType>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/mod</DestinationFolders>

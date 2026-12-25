@@ -175,6 +175,82 @@ TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
 }
 
+TEST(V3World_EconomyManagerTests, BetterTechBuildsMoreIndustry)
+{
+	auto politicalManager = prepWorld();
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(politicalManager.getCountries());
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	const auto& country = econManager.getCentralizedCountries().front();
+
+	const auto weightAtPercentile = [&](const double percentile) {
+		country->setProductionTechPercentile(percentile);
+		econManager.assignCountryCPBudgets(Configuration::ECONOMY::DevPopActual, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
+		return country->getIndustryWeight();
+	};
+	const auto bestWeight = weightAtPercentile(100);
+
+	ASSERT_GT(bestWeight, 0);
+	EXPECT_NEAR(bestWeight * 0.7 / 1.2, weightAtPercentile(50), 0.0001);
+	EXPECT_NEAR(bestWeight / 6, weightAtPercentile(0), 0.0001);
+}
+
+namespace
+{
+// The PMs a building of a country with these techs and laws ends up with.
+std::set<std::string> pickPMs(const std::string& buildingName,
+	 const std::set<std::string>& PMGroups,
+	 const std::set<std::string>& techs,
+	 const std::set<std::string>& laws)
+{
+	const auto subState = std::make_shared<V3::SubState>(std::make_shared<V3::State>(), V3::ProvinceMap{});
+	subState->addPop(V3::Pop("culture1", "catholic", "peasants", 1000));
+	const auto building = std::make_shared<V3::Building>();
+	building->setName(buildingName);
+	building->setPMGroups(PMGroups);
+	building->setLevel(1);
+	subState->addBuilding(building);
+
+	const auto country = std::make_shared<V3::Country>();
+	std::stringstream input;
+	country->setSourceCountry(std::make_shared<EU4::Country>("AAA", input));
+	country->addSubState(subState);
+	V3::ProcessedData data;
+	data.techs = techs;
+	data.laws = laws;
+	country->setProcessedData(data);
+
+	V3::EconomyManager economyManager;
+	economyManager.loadMappersAndConfigs(modFS, "TestFiles");
+	economyManager.loadCentralizedStates({{"AAA", country}});
+	economyManager.setPMs();
+	return building->getPMs();
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, GroupsWithoutRulesRunTheMostBasicLegalPM)
+{
+	const std::set<std::string> PMGroups = {"pmg_base_building_logging_camp", "pmg_equipment", "pmg_ownership_capital_building_logging_camp"};
+	const std::set<std::string> techs = {"steelworking", "steam_donkey", "mutual_funds"}; // could run steam donkeys. Doesn't, no rule says so.
+
+	EXPECT_THAT(pickPMs("building_logging_camp", PMGroups, techs, {"law_traditionalism"}),
+		 testing::UnorderedElementsAre("pm_saw_mills", "pm_no_equipment", "pm_merchant_guilds_building_logging_camp"));
+	EXPECT_THAT(pickPMs("building_logging_camp", PMGroups, techs, {"law_command_economy"}),
+		 testing::UnorderedElementsAre("pm_saw_mills", "pm_no_equipment", "pm_government_run_building_logging_camp"));
+}
+
+TEST(V3World_EconomyManagerTests, AdministrationsRunTheBestPMUpToTheCapInPMRules)
+{
+	const auto pickAdministrationPMs = [](const std::set<std::string>& techs) {
+		return pickPMs("building_government_administration", {"pmg_base_building_government_administration"}, techs, {});
+	};
+
+	EXPECT_THAT(pickAdministrationPMs({}), testing::ElementsAre("pm_simple_organization"));
+	EXPECT_THAT(pickAdministrationPMs({"centralization"}), testing::ElementsAre("pm_horizontal_drawer_cabinets"));
+	// These could run vertical filing cabinets, but the rules stop them at horizontal drawers.
+	EXPECT_THAT(pickAdministrationPMs({"centralization", "central_archives"}), testing::ElementsAre("pm_horizontal_drawer_cabinets"));
+}
+
 namespace
 {
 std::shared_ptr<V3::SubState> makeSubStateWithMine(const std::string& stateName, const int mineLevels)

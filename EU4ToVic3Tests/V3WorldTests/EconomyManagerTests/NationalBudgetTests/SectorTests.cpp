@@ -36,3 +36,19 @@ TEST(V3World_SectorTests, SectorsCanLoadFromBlueprint)
 
 	EXPECT_EQ(780, sector.getCPBudget());
 }
+
+TEST(V3World_SectorTests, SectorsMayKeepToTheirOwnBudget)
+{
+	std::stringstream input;
+	input << "weight = 1 own_budget_only = yes building_art_academy";
+	V3::SectorLoader arts;
+	arts.loadSector(input);
+	std::stringstream input2;
+	input2 << "weight = 1 building_logging_camp";
+	V3::SectorLoader extraction;
+	extraction.loadSector(input2);
+	const V3::Country country;
+
+	EXPECT_TRUE(V3::Sector(arts, country).isOwnBudgetOnly());
+	EXPECT_FALSE(V3::Sector(extraction, country).isOwnBudgetOnly()); // unless told otherwise, leftovers are welcome.
+}

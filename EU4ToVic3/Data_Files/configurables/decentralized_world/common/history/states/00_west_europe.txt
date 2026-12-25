@@ -1,0 +1,950 @@
+﻿# Decentralized World owners, by state (pops in history/pops/00_west_europe.txt).
+
+STATES = {
+	s:STATE_SVEALAND = {
+		create_state = {
+			country = c:SWE
+			owned_provinces = { x0974E5 x298E7B x317138 x41C729 x432E07 x45B6EF x4B02EB x604060 x62D0D4 x6CF949 x8AC21D x93C3BC x93C76C x9686A5 x9BBBE3 xA86C50 xA9078A xB3F1FB xC480A5 xCBFD28 xE9B084 xF48646 }
+		}
+		create_state = {
+			country = c:J01
+			owned_provinces = { x216569 x24A2F1 x3E2C22 x4628A5 x6F40EC x90845E xA001A0 xB90566 xC8AEAF xCF16B1 xD155CE xD702F7 xE6C5FC xEA6A0F xEB5D5F }
+		}
+		create_state = {
+			country = c:V02
+			owned_provinces = { x36F523 x3844C0 x4836F2 x4C9918 x4FA424 x656512 x823263 xB9391F xE7A6D6 xF08323 xFCCAFA }
+		}
+		create_state = {
+			country = c:A01
+			owned_provinces = { x404643 x6E95C2 xA82FF7 xC0C0E0 xD96FB9 xEFA14D }
+		}
+		create_state = {
+			country = c:V01
+			owned_provinces = { xA08021 xA6C31B xF8E400 }
+		}
+		create_state = {
+			country = c:H02
+			owned_provinces = { xBC0288 }
+		}
+		add_homeland = cu:swedish
+	}
+	s:STATE_GOTALAND = {
+		create_state = {
+			country = c:V01
+			owned_provinces = { x0212F4 x04C53E x31D8B4 x46568F x6C9F3E x786C46 xA00120 xA0DB88 xB714A1 xB7733E }
+		}
+		create_state = {
+			country = c:A01
+			owned_provinces = { x06D48F x1B711F x2B5590 x4040DF x41C061 x4539F8 x71C4AC x90B30A xA67CC8 xC62E6A xCD8A76 xDFD8A5 xE5A269 xE70DB3 xEA7E80 }
+		}
+		create_state = {
+			country = c:V03
+			owned_provinces = { x41C0E0 xFCBE2E }
+		}
+		add_homeland = cu:swedish
+	}
+	s:STATE_SCANIA = {
+		create_state = {
+			country = c:V01
+			owned_provinces = { x187CE5 xBE3D27 xD4DC3C }
+		}
+		create_state = {
+			country = c:DEN
+			owned_provinces = { x2F5177 x5D997D xAB6EC7 xC04161 xC0C061 xD19738 xFBA406 }
+		}
+		add_homeland = cu:swedish
+	}
+	s:STATE_NORRLAND = {
+		create_state = {
+			country = c:SMI
+			owned_provinces = { x008BB6 x088E56 x099666 x0AF217 x0B5DDB x0C8979 x137BA3 x14CAC8 x19490C x1B4D60 x1F7647 x2D0B55 x2D39E7 x2FB6A7 x3536B3 x36E9BA x3A414C x3C380F x43613F x45F53A x47F238 x480DD3 x49AFFE x578A4F x5C738D x5D8E92 x5F6273 x611A6B x62CF2F x62F809 x66BF36 x67082A x69CDA6 x7238AF x761B27 x7A8123 x7B5240 x7C4A83 x8039FC x83A641 x84DE76 x86050C x8BB571 x9371B0 x96F571 xA23443 xA27DDB xA37B45 xAAC957 xB44696 xBA8A9D xC202DF xC4C901 xCD1FD5 xD523E3 xD56426 xD56867 xD582BB xD5FBFC xD94B80 xDD78C9 xE04BF5 xE0D494 xE5591E xE56FE5 xE99CC9 xF4B64B xF561EA xFE7B03 xFF6F4B }
+		}
+		create_state = {
+			country = c:H02
+			owned_provinces = { x034858 x09FFED x17F5A8 x1A295F x1B880D x3C0AB2 x41C0C0 x4265D2 x542385 x60D50A x61741A x628C3C x71B772 x8D2552 xA0D2B0 xA61D8D xA7B5CE xB2E726 xDAF45E xEE68C2 xF3C7F6 }
+		}
+		create_state = {
+			country = c:J02
+			owned_provinces = { x03B36A x08D197 x0B904B x1038C8 x151F54 x1DEDA9 x280ADD x36C15B x3755D9 x3B3CE9 x3DF5D6 x4C05DB x4DDB2C x57503D x5F4052 x7D7947 x7EB12E x8009C9 x8EADE6 x988205 x9DC69F x9DE993 xA23906 xA33BA5 xA56D10 xC08CD2 xC13E1E xC24915 xC416A1 xC59B64 xC7CA0F xD11F7D xFAE2CD xFECE8F }
+		}
+		create_state = {
+			country = c:M01
+			owned_provinces = { x09D644 x0B4908 x0D190C x10D8D8 x114DC0 x201348 x254371 x527230 x5A1735 x610180 x65B92F x7D4196 x9001B6 x918BA2 x9250AD xAEC76F xB044F6 xC2087C xC901E8 xCC3115 xD46B93 xD884CA xEAFB06 }
+		}
+		create_state = {
+			country = c:L01
+			owned_provinces = { x0B3385 x12A0A6 x17C5B9 x1B9E26 x23BDCB x2400E6 x3971BD x3DFA21 x4B2FC0 x4D99D0 x6CBB46 x8806E2 x96C8D6 xA5646C xB08854 xB0CD27 xB2359B xC29B05 xD2391D xD2B7E0 xD30875 xD42DD0 xD65AA2 xD85905 xDF0080 xE1AF5C xE612BF xED6A40 xF1329A }
+		}
+		create_state = {
+			country = c:H01
+			owned_provinces = { x2D90A0 x420C00 x5ECC55 x724142 xBAA18C xE08001 }
+		}
+		create_state = {
+			country = c:SWE
+			owned_provinces = { x61C061 x6A76CF xB372EF }
+		}
+		add_homeland = cu:swedish
+		add_homeland = cu:sami
+	}
+	s:STATE_GOTLAND = {
+		create_state = {
+			country = c:G02
+			owned_provinces = { x21C0E0 xF93B61 }
+		}
+		add_homeland = cu:swedish
+	}
+	s:STATE_JUTLAND = {
+		create_state = {
+			country = c:DEN
+			owned_provinces = { x0040DF x00BFDF x1F29B8 x2D2259 x770871 x8041E0 x83E6B1 x94468F x951AF2 xB0B469 xBA6413 xEBF079 }
+		}
+		add_homeland = cu:danish
+	}
+	s:STATE_ZEALAND = {
+		create_state = {
+			country = c:DEN
+			owned_provinces = { x0CAEA7 x7F0BF0 x9000E0 xC16C09 xED2792 }
+		}
+		add_homeland = cu:danish
+	}
+	s:STATE_WESTERN_NORWAY = {
+		create_state = {
+			country = c:A02
+			owned_provinces = { x054DDE x0E3D86 x130906 x1AE434 x261C75 x281240 x3FCBD3 x4427D4 x600120 x6C9016 x713F62 x71D161 x7F0C6C xBD2765 xCD61E8 xCF56A8 xD5D1BC xDBDCD5 xE37D01 xE5E38E xE75551 xFB677C }
+		}
+		create_state = {
+			country = c:H03
+			owned_provinces = { x07973A x12FF9E x2803F8 x3B7813 x43D0DD x4E1EF2 x4F31B0 x7F0E9A xC32D3B }
+		}
+		create_state = {
+			country = c:H04
+			owned_provinces = { x087559 x25D82F x68D9BA x95773A xD32538 xE08020 xF68E1F }
+		}
+		create_state = {
+			country = c:S01
+			owned_provinces = { x14B28C x279380 x639BE2 x68D218 x698566 x818B5C xA68FB9 xBDB05B xF0F6EC }
+		}
+		create_state = {
+			country = c:V03
+			owned_provinces = { x608020 }
+		}
+		create_state = {
+			country = c:F01
+			owned_provinces = { x79D41F x902BE5 xD26499 }
+		}
+		add_homeland = cu:norwegian
+	}
+	s:STATE_NORTHERN_NORWAY = {
+		create_state = {
+			country = c:F02
+			owned_provinces = { x019127 x09C02E x14814F x1D68E4 x1E1123 x1F2ABE x207DC7 x23D076 x2495FE x25FF71 x31968A x33E4D8 x3411CB x3A108F x3C706D x420A56 x46033F x46AD99 x47561E x4A4712 x4E2F0A x4FB481 x592B51 x5AE106 x5BE09E x614319 x61E786 x6278B4 x6480A4 x6F0070 x7005BB x70DE38 x7F2EF1 x81E110 x830022 x86F266 x8B1F54 x9BB6A2 x9BF025 xA49115 xACD6A1 xAFCD48 xBDE8E5 xC1B67D xC82160 xC9D240 xCAC65D xD1393B xD2422B xD27CE2 xE1F410 xE22563 xE6030F xECB406 xF2B264 xF90CF0 xFAFC5B xFEA2FF xFEC50D }
+		}
+		create_state = {
+			country = c:N01
+			owned_provinces = { x041759 x09E374 x1D6E8B x2714DA x2A5968 x3A4A5B x3B2323 x45E6AA x4899E9 x4A17E4 x4FB8C3 x5F553A x618080 x6D989B x74BF34 x7AE985 x80A2FD x9648D4 xB1B071 xB50EB0 xB5F85B xBEEB35 xC30E30 xC3E351 xC456A3 xD7313C xDAD4E4 xE5B868 xEB97D0 xEFBAB6 xF317ED }
+		}
+		create_state = {
+			country = c:S02
+			owned_provinces = { x042C26 x1694B1 x4040C0 x4121CE x4EA73C x54FB07 x72E8FA xBEE0E7 xC040C0 xC6AC2B xCD2ECC xD31959 }
+		}
+		create_state = {
+			country = c:N03
+			owned_provinces = { x0A9659 x3D2F34 x6EEF13 x73F0BB xA7D897 xB359B3 xC0C0C0 xC86A6C xCEC4EF xD09F0A xEE26D3 xFAC5E3 }
+		}
+		create_state = {
+			country = c:N02
+			owned_provinces = { x0DAA5F x0DE95F x1AF7FA x34DA8D x37729A x38427D x474F84 x485E7C x86E184 x882403 x89ED8E x98003F x9CCA2C xA0F892 xC4495B xCB1829 xD642D6 xE1D87A xE4D32D }
+		}
+		add_homeland = cu:norwegian
+		add_homeland = cu:sami
+	}
+	s:STATE_EASTERN_NORWAY = {
+		create_state = {
+			country = c:H03
+			owned_provinces = { x01EB0A x2AAFE1 x35369F x49B529 x4D0D24 x6000A0 xB182B1 }
+		}
+		create_state = {
+			country = c:E01
+			owned_provinces = { x0844FB x549C3A x673DA2 x6AC2AF x777860 x85F71F x907B35 x9DB9F4 xA32B85 xAEEE54 xDE9061 xE8E297 }
+		}
+		create_state = {
+			country = c:S02
+			owned_provinces = { x12548F x8277CF xB9763B xE12212 xFE44C9 }
+		}
+		create_state = {
+			country = c:R01
+			owned_provinces = { x1255CC x2080A0 x3AE094 x8FC6B4 }
+		}
+		create_state = {
+			country = c:G01
+			owned_provinces = { x2F2504 x43B12C x60BE85 x8F7F39 xA57AFC xB88734 xBA99BA xC9D63F xE3582F }
+		}
+		create_state = {
+			country = c:V03
+			owned_provinces = { x5710E5 x95A154 xC041E0 }
+		}
+		add_homeland = cu:norwegian
+	}
+	s:STATE_ICELAND = {
+		create_state = {
+			country = c:ICL
+			owned_provinces = { x004160 x0578F9 x08D106 x09AC69 x0D5D48 x10DC5B x160AFE x1E1FC1 x1FAD4E x22B84A x22E916 x2362E4 x251E56 x2720D0 x27F04F x285571 x2971FB x2A8549 x317A6A x34920F x45F99B x4F18CA x555934 x571934 x581B4C x5AED3F x5CFCC7 x5DEB93 x63D42C x668EB2 x678B7C x6B8B1C x6BE524 x6DF0C4 x70DC28 x74FA3E x7A16C0 x7AA0B3 x7DAE65 x7E9967 x7F72E8 x804040 x808FE7 x853A46 x85D626 x894E8F x8BDAD5 x90A249 x933D7E x943FCD x9832AA x9D7B96 xA6BB87 xB5D7AC xBA991B xBD1A69 xC3D20F xC59154 xC72379 xCC60C4 xCF05D9 xD51DB5 xE2B048 xEB01CE xEBDBE0 xF07C2C xF65D73 xF8054C xFEF5A7 }
+		}
+		create_state = {
+			country = c:C19
+			owned_provinces = { x8B7790 }
+		}
+		add_homeland = cu:icelandic
+	}
+	s:STATE_GREENLAND = {
+		create_state = {
+			country = c:N14
+			owned_provinces = { x000A19 x019043 x045371 x046A22 x0489D2 x04C479 x09BEF7 x0A0235 x0B75AA x0B820F x0BAB3C x0BEE23 x0C2B43 x0C3790 x0C8FC6 x0E081D x1096C5 x10B739 x10C9E8 x1164D0 x1187D1 x1213E4 x12A0C8 x135194 x1376E8 x137F78 x1440C6 x15354C x15940C x15AE5B x173BCB x17C50A x18434C x18820A x189543 x191E0A x1A4267 x1A5496 x1A9422 x1AB55E x1AE570 x1AE7EA x1B77ED x1BAA4F x1BAB17 x1D11A0 x1E0CB2 x1F1EB4 x20083F x20228B x20B5F6 x2204E2 x228995 x22C365 x23A0CB x28EBA7 x28EF12 x293D01 x294234 x2A33C0 x2AC988 x2BE17D x2CEF5A x2D621B x2DDD74 x2E8797 x2EB6AA x2F4B10 x2F616A x2FF14B x315E14 x31DEF7 x31F2A9 x325620 x32DBED x345503 x35427B x35EC65 x36A036 x3792E7 x3A4F58 x3B33B6 x3BEA40 x3C81BD x3DBEF4 x3E0F09 x3E3DBE x3E6BD8 x3E78C3 x3ED2BE x3EF6DB x4061C4 x42DF86 x4352D2 x441330 x451A6D x4602D4 x46BDE7 x47B719 x47C1F2 x485920 x49E5F6 x4A237A x4ACC4E x4BF6A9 x4C6F83 x4D0DB5 x4D34C9 x4D47A2 x4D4904 x50748E x510F90 x51A97F x51FFBC x52511D x52B22D x54716A x550BBD x554C3D x586D77 x59A50C x59D1D2 x5AC0B5 x5B326C x5B3F42 x5B4806 x5D1EE3 x5D9349 x5E2FCE x5E7A77 x5F273C x5FA68A x5FD6D3 x5FF2CC x60AA49 x60CF04 x6190CF x62B357 x63B507 x64794B x664F9B x665F61 x66D327 x67D4D9 x67E452 x680BB5 x6817F7 x698B9B x6BB73A x6CF4E2 x6DB5A6 x6F8095 x6FAF4D x6FFF74 x7023CA x705ADB x71D436 x71E0AB x721C60 x7447EA x74D66A x751C4C x7538BF x75E8EC x76C842 x7847B1 x78CFED x79AB30 x7A1E26 x7AC814 x7B8C27 x7C04E8 x7C9625 x7CA3C1 x7E24C2 x7E458B x8032F6 x80C4C8 x813BEC x816E36 x8225B4 x82F13A x830E78 x832740 x833619 x8391B2 x83A8EE x85BAD0 x86622C x881F10 x884170 x899222 x89E717 x8A3761 x8AC169 x8AD1E9 x8B0F28 x8B199B x8C09AE x8C64F5 x8CC82F x8D1714 x8D72FA x8DAC9C x8E8368 x8EAFCB x8F4B96 x93F601 x949AD5 x9541C5 x96E540 x972E69 x97C242 x992454 x999944 x9A14C0 x9CDC3F x9CEA48 x9D6298 x9DE8E1 x9F438F x9FE3D7 xA0EFE7 xA1E0B3 xA2CFEA xA2EC4A xA4966B xA6199A xA62EAA xA6CE70 xA72096 xA80537 xA9AF29 xA9FDAD xAAE5ED xAB9A68 xABB8A9 xAC5EF8 xACC160 xAD5556 xAD6F70 xAE3205 xAE77E8 xAE86F9 xAE8D8C xB35AD6 xB38065 xB3F025 xB41450 xB460E8 xB52B26 xB63F36 xB6A165 xB736D5 xB944BE xB95090 xBB6ADF xBD5DCF xBD889C xBDA0F3 xBDCB6F xBEBDBB xBFD228 xC06CEF xC12C04 xC13204 xC20A82 xC52DC4 xC6A074 xC6C6EB xC84380 xC9A105 xCB0338 xCBAA78 xCBFA01 xCC0322 xCD02DA xCD8B06 xCDB076 xD0D788 xD20A8F xD274AC xD2DC36 xD353DD xD5115E xD5C48E xD5E317 xD788E8 xD78CF2 xD8B192 xDA4CED xDA8974 xDBB478 xDD4B17 xDDC889 xDE68A4 xDF058C xDF9239 xDFB6F4 xE002A0 xE0DCFA xE12026 xE174E4 xE200D5 xE28564 xE289BC xE3E358 xE43391 xE43641 xE4FA88 xE56D29 xE5B709 xE7C441 xE7CC7E xE83E6C xE917CD xE9617F xE98F5C xEB5453 xEB7FCA xEB9A78 xEBEA77 xEC5065 xED815B xEFAE70 xF0F8D5 xF1014B xF162C2 xF1D239 xF2A511 xF2FD47 xF51FF4 xF5DF93 xF5ED80 xF68608 xF68FCE xF6C505 xF8FE89 xFAC3E4 xFB2EF8 xFB37DA xFC7F77 xFC86C6 xFD03D4 xFEE1AC xFEF0A7 xFEF851 xFF51DC xFFD9F4 }
+		}
+		add_homeland = cu:inuit
+	}
+	s:STATE_HOME_COUNTIES = {
+		create_state = {
+			country = c:S24
+			owned_provinces = { x19CECD x800020 }
+		}
+		create_state = {
+			country = c:K25
+			owned_provinces = { x39F45B x625993 }
+		}
+		create_state = {
+			country = c:M29
+			owned_provinces = { x58D3AE x60E0C0 }
+		}
+		create_state = {
+			country = c:S23
+			owned_provinces = { x7543C8 xE0E0C0 }
+		}
+		create_state = {
+			country = c:W16
+			owned_provinces = { xE060C0 }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+	}
+	s:STATE_LANCASHIRE = {
+		create_state = {
+			country = c:M30
+			owned_provinces = { x137263 }
+		}
+		create_state = {
+			country = c:N19
+			owned_provinces = { x410CE6 x60E000 xA242B2 xE06000 xE0E000 xE74158 }
+		}
+		create_state = {
+			country = c:M29
+			owned_provinces = { x65617C }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+	}
+	s:STATE_WALES = {
+		create_state = {
+			country = c:G17
+			owned_provinces = { x2020C0 }
+		}
+		create_state = {
+			country = c:B22
+			owned_provinces = { x20A040 }
+		}
+		create_state = {
+			country = c:G15
+			owned_provinces = { x633EF5 xA02040 }
+		}
+		create_state = {
+			country = c:B23
+			owned_provinces = { x70D92B }
+		}
+		create_state = {
+			country = c:S22
+			owned_provinces = { x775D55 xB7FC74 }
+		}
+		create_state = {
+			country = c:DY2
+			owned_provinces = { xA0A040 }
+		}
+		create_state = {
+			country = c:G16
+			owned_provinces = { xA2308A }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:welsh
+	}
+	s:STATE_YORKSHIRE = {
+		create_state = {
+			country = c:N19
+			owned_provinces = { x527116 x5544D0 x606000 x606080 x824DB7 x86B021 xB5BF4E xE06080 xEDC0BA }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+	}
+	s:STATE_HIGHLANDS = {
+		create_state = {
+			country = c:SCO
+			owned_provinces = { x0C1520 x314E1F x3CFF08 x5B0884 x637BE8 x662BE7 x84625B x8E7728 xCCBBD1 xF00652 xF78F29 xFACCE3 xFBDD5D }
+		}
+		create_state = {
+			country = c:DR2
+			owned_provinces = { x0E7C03 x47C5CD x80DB90 xB7B8EA }
+		}
+		create_state = {
+			country = c:IC0
+			owned_provinces = { x20E000 x37518E }
+		}
+		add_homeland = cu:scottish
+		add_homeland = cu:scottish_gaelic
+		add_homeland = cu:pictish
+	}
+	s:STATE_MIDLANDS = {
+		create_state = {
+			country = c:P16
+			owned_provinces = { x11C2BB xA220D6 }
+		}
+		create_state = {
+			country = c:M29
+			owned_provinces = { x20A0C0 x2482B4 x528DEE x6020C0 x60E080 x99305F xA0A0C0 xE0E080 }
+		}
+		create_state = {
+			country = c:G16
+			owned_provinces = { xA021B0 }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+		add_homeland = cu:welsh
+	}
+	s:STATE_EAST_ANGLIA = {
+		create_state = {
+			country = c:EA1
+			owned_provinces = { x5024FD x516676 x6D87D7 x73EF57 xE02040 }
+		}
+		create_state = {
+			country = c:E06
+			owned_provinces = { x60A040 x618949 }
+		}
+		create_state = {
+			country = c:M29
+			owned_provinces = { x8C667B xE0A040 }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+	}
+	s:STATE_WEST_COUNTRY = {
+		create_state = {
+			country = c:C20
+			owned_provinces = { x1E38F8 x63EF7E xA2DD9E xC900EF }
+		}
+		create_state = {
+			country = c:W16
+			owned_provinces = { x225544 x6060C0 x65B395 xE0E040 xEB9862 }
+		}
+		create_state = {
+			country = c:T26
+			owned_provinces = { xB78E54 }
+		}
+		create_state = {
+			country = c:H10
+			owned_provinces = { xE020C0 }
+		}
+		add_homeland = cu:british
+		add_homeland = cu:anglo_saxon
+	}
+	s:STATE_LOWLANDS = {
+		create_state = {
+			country = c:SCO
+			owned_provinces = { x002C82 x193EFC x206080 x832656 x9B6ACC xA0E000 }
+		}
+		create_state = {
+			country = c:N19
+			owned_provinces = { x0B53FA x20E080 x363883 x80F634 xA0E080 xB2A15E xD01BE2 xDCD566 }
+		}
+		create_state = {
+			country = c:AC1
+			owned_provinces = { x676072 xA06080 }
+		}
+		add_homeland = cu:scottish
+		add_homeland = cu:scottish_gaelic
+		add_homeland = cu:pictish
+	}
+	s:STATE_ULSTER = {
+		create_state = {
+			country = c:TE1
+			owned_provinces = { x0A38AF x20E040 x2BE1C8 xAA6FA1 xCFCD2B }
+		}
+		create_state = {
+			country = c:U06
+			owned_provinces = { x688E79 }
+		}
+		create_state = {
+			country = c:B25
+			owned_provinces = { xA06040 }
+		}
+		create_state = {
+			country = c:TC1
+			owned_provinces = { xA0C0E0 }
+		}
+		add_homeland = cu:irish
+		add_homeland = cu:british
+		add_homeland = cu:scottish
+	}
+	s:STATE_MUNSTER = {
+		create_state = {
+			country = c:M32
+			owned_provinces = { x02061B x849939 xA0E0C0 xECB3A5 }
+		}
+		create_state = {
+			country = c:U07
+			owned_provinces = { x969279 xBDAB32 xD9BB34 }
+		}
+		create_state = {
+			country = c:DE3
+			owned_provinces = { xE06040 xEF3F71 xF53F9B }
+		}
+		add_homeland = cu:irish
+	}
+	s:STATE_LEINSTER = {
+		create_state = {
+			country = c:W17
+			owned_provinces = { x1E9CB2 xCC3E24 }
+		}
+		create_state = {
+			country = c:O07
+			owned_provinces = { x2060C0 x5086D4 }
+		}
+		create_state = {
+			country = c:L14
+			owned_provinces = { x5B3F6F x60E040 }
+		}
+		create_state = {
+			country = c:M31
+			owned_provinces = { xA0E040 xA2A933 xAEAF93 }
+		}
+		add_homeland = cu:irish
+	}
+	s:STATE_CONNAUGHT = {
+		create_state = {
+			country = c:UM1
+			owned_provinces = { x20E0C0 xA060C0 }
+		}
+		create_state = {
+			country = c:C21
+			owned_provinces = { x5DEF58 x641238 x656D90 x85F13B xC7847D xE5C4FE }
+		}
+		add_homeland = cu:irish
+	}
+	s:STATE_ILE_DE_FRANCE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x12462D x7080DF x71DA2E x906000 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_PROVENCE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x3040E0 x31C0DF x6D5E3F xB040E0 xB0C0E0 xC03918 }
+		}
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x5080E0 xB0C060 xCB9C34 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:frankish
+	}
+	s:STATE_NORMANDY = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x065CAE x0B7098 x1020C0 x65728E x79C0E6 x9020C0 x90A040 xA786BB xB06080 xB8903B xD642B5 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_LANGUEDOC = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x106040 x1060C0 x1727F7 x306080 x3784B2 x5615DD x7C1D57 x906080 xB0E000 xBBB6AD xCF9FBF xECF077 xF0C060 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:frankish
+	}
+	s:STATE_RHONE = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x1B4B66 }
+		}
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x30C060 x3369C6 x704060 x71A804 x73F176 x7516B6 x8E88DA xB04060 xB8E48D xEF4060 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:francoprovencal
+		add_homeland = cu:frankish
+	}
+	s:STATE_FRENCH_LOW_COUNTRIES = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x106000 x5362AC x70C020 xA0A080 xD0854D xE0A0C0 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:flemish
+		add_homeland = cu:frankish
+	}
+	s:STATE_PICARDY = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x075199 x10A0C0 x7040A0 xC4C61A xCF1F6D xE0A624 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_ALSACE_LORRAINE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x4899A2 x6E4891 xCC3250 xF0C0A0 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:south_german
+		add_homeland = cu:alemannic
+		add_homeland = cu:frankish
+	}
+	s:STATE_POITOU = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x19234B x3F74AF x50A040 x9401C7 xD020C0 xD0A040 xDD4DD0 xE269A3 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_GUYENNE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x061121 x106080 x306000 x30E000 x7BCDC4 xA2BBE9 xAF89BC xF3D359 }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x086618 x5020C0 xB06000 xC8CD2F }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:frankish
+	}
+	s:STATE_AUVERGNE_LIMOUSIN = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x01FD5F x07BCC1 x368F00 x3FE149 x50A0C0 x61609A x70C060 xA27EFD xA8AE71 xABE045 xBED0F4 xDF5770 xF080E0 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:frankish
+	}
+	s:STATE_BRITTANY = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x10A040 x50F4A7 x706000 x85E5AC xA0B0D1 xF91DD2 }
+		}
+		create_state = {
+			country = c:T26
+			owned_provinces = { x2368E7 x55607E xC4D7A2 }
+		}
+		create_state = {
+			country = c:B24
+			owned_provinces = { x2BD902 xABF468 }
+		}
+		create_state = {
+			country = c:L13
+			owned_provinces = { x32C2E2 xD584A0 }
+		}
+		create_state = {
+			country = c:K26
+			owned_provinces = { xD0E080 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:breton
+		add_homeland = cu:frankish
+	}
+	s:STATE_BURGUNDY = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x09BB96 x10DF00 x380D42 x6D7896 x7000E0 x708060 x79B85C x8329EC x8C3297 x999D4B xC69235 xF08060 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_CHAMPAGNE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x4B7684 x5FEA2F x600883 x8AE8D1 xD6A06D xE280FC xEF00DF xEF40A0 }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x669027 xEFBF20 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_FRANCHE_COMTE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x3D8EF9 x700060 xA9D961 xB000E0 xCF46D1 xF00060 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_LORRAINE = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x282DCC x3080E0 x70BFA0 x7FC1E6 xB080E0 xC5F13A }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+		add_homeland = cu:occitan
+	}
+	s:STATE_AQUITAINE = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x073FC4 x5F7F2D x606DEC x6E16BB x70A080 x76BA85 xA220D0 xBBF036 xCD8E77 xD957E6 xF02080 xF0A080 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:occitan
+		add_homeland = cu:frankish
+	}
+	s:STATE_ORLEANS = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x14F855 x47B641 x50CE72 x6E4717 x886277 x90A0C0 x90E000 xD8BA95 xE13BC2 xE3E249 xE7B296 xF0E39E }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { xF522D9 }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+	s:STATE_HOLLAND = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x01C0A0 x777732 x80C0A0 xC04021 }
+		}
+		add_homeland = cu:dutch
+	}
+	s:STATE_FRIESLAND = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x4141A0 x41C021 x5A48A2 xC041A0 }
+		}
+		create_state = {
+			country = c:OLD
+			owned_provinces = { xC0C021 }
+		}
+		add_homeland = cu:dutch
+	}
+	s:STATE_GELRE = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x0000DF x41C0A0 x4C4894 xAF3A54 xC0C0A0 }
+		}
+		add_homeland = cu:dutch
+	}
+	s:STATE_WALLONIA = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x2D32D7 x3A5FB9 x5180A0 x8080A0 x916574 xB0A0C0 xD001A0 xEF2040 }
+		}
+		add_homeland = cu:wallonian
+	}
+	s:STATE_FLANDERS = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x0141A0 x018061 x800060 x8041A0 x808061 x93FB2E }
+		}
+		add_homeland = cu:flemish
+	}
+	s:STATE_AUSTRIA = {
+		create_state = {
+			country = c:SLO
+			owned_provinces = { x0CBB8F x1180A0 x316141 x84C7C3 }
+		}
+		create_state = {
+			country = c:BAV
+			owned_provinces = { x20CF50 x9001A0 xFDA6CB }
+		}
+		create_state = {
+			country = c:CZH
+			owned_provinces = { x62F70E x7F2E4E xA40093 xA9793B }
+		}
+		add_homeland = cu:south_german
+	}
+	s:STATE_BOHEMIA = {
+		create_state = {
+			country = c:BOH
+			owned_provinces = { x0B9B4F x1D6B94 x2ED2B3 x400226 x465A13 x61902F x67FE18 x716141 x71E041 x74C71F x81C142 x9080A0 x9C175D xA40163 xAFD2D1 xCDE96E xD286DB xEE1941 xF06141 xF0E041 }
+		}
+		create_state = {
+			country = c:CZH
+			owned_provinces = { xFA371D }
+		}
+		add_homeland = cu:czech
+		add_homeland = cu:south_german
+	}
+	s:STATE_MORAVIA = {
+		create_state = {
+			country = c:CZH
+			owned_provinces = { x08AA4B x12778D x1D088E x49C8F7 x4B3444 xD9A784 xEF6080 }
+		}
+		create_state = {
+			country = c:KRA
+			owned_provinces = { x10DFDF }
+		}
+		create_state = {
+			country = c:S18
+			owned_provinces = { x71E080 xF0E080 }
+		}
+		add_homeland = cu:czech
+		add_homeland = cu:south_german
+	}
+	s:STATE_STYRIA = {
+		create_state = {
+			country = c:SLO
+			owned_provinces = { x017E3C x1101A0 x155A44 x86FD73 x8F8020 xB06141 }
+		}
+		create_state = {
+			country = c:BAV
+			owned_provinces = { x59D927 xB4D292 }
+		}
+		add_homeland = cu:south_german
+	}
+	s:STATE_TYROL = {
+		create_state = {
+			country = c:BAV
+			owned_provinces = { x4A9C68 x51C0E0 x5D4166 xAB7EB0 xC74CD7 xEC6873 xF061C0 xF0E0C0 }
+		}
+		create_state = {
+			country = c:OCC
+			owned_provinces = { xD0C0E0 }
+		}
+		add_homeland = cu:south_german
+	}
+	s:STATE_SOUTH_TYROL = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x039D0F x1120FF xD040E0 xD0BF60 }
+		}
+		add_homeland = cu:south_german
+		add_homeland = cu:north_italian
+	}
+	s:STATE_POMERANIA = {
+		create_state = {
+			country = c:POM
+			owned_provinces = { x0180A0 x19AE19 x3C26DD x3E3572 x6A53CF x8001A0 x86E6F2 x89A2A9 x8C6982 x8D1E12 xA0C020 xA9BD82 xCDEAE4 xD4C37D xEF5730 }
+		}
+		create_state = {
+			country = c:W15
+			owned_provinces = { x567452 xA04121 xE1A03A }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:old_pommeranian
+	}
+	s:STATE_ELBE = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x392FDA x418061 x587297 x68BE66 x7C8FD3 xA5E2E8 xC08061 xC080E0 xF54C13 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_EAST_SWITZERLAND = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x11C0E0 x5FB41E x7E4B86 x90C0E0 xD00161 }
+		}
+		add_homeland = cu:alemannic
+	}
+	s:STATE_WEST_SWITZERLAND = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x117FE0 x508060 x7ACC0B x9041E0 x9080E0 xA042B5 xD08060 xE51E78 xEBF5B1 xED07F7 }
+		}
+		add_homeland = cu:alemannic
+		add_homeland = cu:francoprovencal
+	}
+	s:STATE_WESTPHALIA = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x1BA4F6 x1DD141 x218061 x4101A0 x418021 x910095 x9F0060 xA08061 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_ANHALT = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x12694A xA51232 xCBA4A5 }
+		}
+		create_state = {
+			country = c:SRB
+			owned_provinces = { x34386E x8A448C xA080E0 xCF5D8E xE0C0A0 }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x3C9B93 x618061 xED8F7B }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_RHINELAND = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x11C021 x5D7A68 x707505 x904020 xC1B963 xD080A0 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_NORTH_RHINE = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x29CCD6 x486F6A x518021 x8001E0 x834B66 x9F4072 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_BRANDENBURG = {
+		create_state = {
+			country = c:W15
+			owned_provinces = { x069CFB }
+		}
+		create_state = {
+			country = c:S18
+			owned_provinces = { x28CEC2 xB90BFF }
+		}
+		create_state = {
+			country = c:POL
+			owned_provinces = { x514C51 xF77289 }
+		}
+		create_state = {
+			country = c:SRB
+			owned_provinces = { x60BF20 x61C0A0 x76EF4E x82F9A8 x83B1A8 x9B9076 x9E7304 xA040A0 xA65DA6 xDF4020 xF8D457 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:polish
+	}
+	s:STATE_SCHLESWIG_HOLSTEIN = {
+		create_state = {
+			country = c:DEN
+			owned_provinces = { x00C060 x78B203 xBFCC21 xE3C876 }
+		}
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x60809F x64824C x804160 xE000A0 }
+		}
+		add_homeland = cu:danish
+		add_homeland = cu:north_german
+	}
+	s:STATE_WURTTEMBERG = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x100060 x118060 x8F0060 x908060 xC541D2 xDBB84C }
+		}
+		add_homeland = cu:south_german
+		add_homeland = cu:alemannic
+	}
+	s:STATE_BADEN = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x318061 }
+		}
+		create_state = {
+			country = c:OCC
+			owned_provinces = { xAEBA2A xB00160 xB08061 xE0A2B9 }
+		}
+		add_homeland = cu:south_german
+		add_homeland = cu:alemannic
+	}
+	s:STATE_HANNOVER = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x165E05 x4101E0 x4D62A0 x694B91 x784B8E x8080E0 xBBA504 xBF00DF xC00161 xECC3B4 }
+		}
+		create_state = {
+			country = c:OLD
+			owned_provinces = { xF9DCA2 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_BRUNSWICK = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x2180E0 x43D537 x4C16EA xA001E0 xA61E6E }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_BAVARIA = {
+		create_state = {
+			country = c:BAV
+			owned_provinces = { x010AD7 x18A2E1 x3101A0 x318021 x565185 x68CE1C x6EA29B x704A5F x82F4B9 x8C26DD xA7094D xB00121 xB08021 xC347B1 xE75868 xE76994 xFE59E7 }
+		}
+		add_homeland = cu:south_german
+	}
+	s:STATE_FRANCONIA = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x0B0DBA x51C0A0 x648AD1 x9040A0 xA55FB1 xD041A0 xF91154 }
+		}
+		create_state = {
+			country = c:BAV
+			owned_provinces = { xD0C0A0 }
+		}
+		add_homeland = cu:south_german
+	}
+	s:STATE_SAXONY = {
+		create_state = {
+			country = c:SCW
+			owned_provinces = { x169073 x31E0C0 x43CE26 x795368 xAFDFBF }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x5141A0 x51C021 x66FE0A x917939 xC00A37 xD0C021 }
+		}
+		add_homeland = cu:north_german
+		add_homeland = cu:sorb
+	}
+	s:STATE_HESSE = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x1141A0 x11C0A0 x1357DB x2248E2 x3E794B x8B7C67 x90C020 x90C0A0 xC08020 xD04121 xFF1DBB }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_MECKLENBURG = {
+		create_state = {
+			country = c:W15
+			owned_provinces = { x12E54F x24CA48 x4545BE xD9A469 xE041A0 }
+		}
+		create_state = {
+			country = c:MEC
+			owned_provinces = { xD8F441 xE080A0 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_RUHR = {
+		create_state = {
+			country = c:SAX
+			owned_provinces = { x0180E0 }
+		}
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x2101E0 x5101A0 xD08021 }
+		}
+		add_homeland = cu:north_german
+	}
+	s:STATE_MAINE_ANJOU = {
+		create_state = {
+			country = c:FRA
+			owned_provinces = { x093DF5 x192CA5 x30E080 x56E158 x6B5474 x7CAE05 xB0E080 xD02040 xF6A48C }
+		}
+		add_homeland = cu:french
+		add_homeland = cu:frankish
+	}
+}

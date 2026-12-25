@@ -2,7 +2,7 @@
 #
 # This file allows cultural traits to affect westernization of the country, should this option be enabled in the converter. 
 # This is done by describing a level of westernization, industry and literacy for a country with a culture (or multiples) that have these traits.
-# This file completely supercedes ANY EU4 tech levels.
+# Westernization 10 supercedes any EU4 tech level, anything lower caps it.
 # 
 # Scale for westernization is 0 to 10 where:
 # 0 - These are stone-age people - ["euro-civlevel" zet to 0]
@@ -29,14 +29,11 @@
 # 	124 - missingTechs * 4 - missingInstitutions * 8, capped at 100.
 # meaning one can be 6 techs behind the world leader and will still be considered civilized. 
 # If the score is below 100, that's "unrecognized" territory.
-# If the score is below 20, that's "decentralized" territory.
+# If the score is 20 or less, that's "decentralized" territory for tribes (see political_defines.txt), everyone else stays unrecognized.
 # 
 # With eurocentrism, we override that civlevel score with euro-civlevel 100 for westernization 10 countries, completely ignoring tech.
-# For others we have 2 cases:
-# - if civlevel (from tech) is >20 and <100, we take the minimum from civlevel and euro-civlevel, so there is greater variety
-# 	in technological levels across the world. This also means westernization [0,1] countries will always be decentralized.
-# - if civlevel <20 (horrible horrible tech, potentially "eurocentric institutions etc") we take the higher of civlevel and euro-civlevel,
-#	so that countries that's normally score higher get out of decentralized territory.
+# For everyone else euro-civlevel is a ceiling: we take the lower of civlevel (from tech) and euro-civlevel. It never lifts a country, so
+# whoever fell behind in EU4 stays behind.
 
 # NOTE: trait can be anything related to a culture - a heritage, a language or a tradition.
 

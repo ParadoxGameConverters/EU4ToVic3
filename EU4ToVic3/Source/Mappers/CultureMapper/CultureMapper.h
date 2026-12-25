@@ -3,12 +3,14 @@
 #include "ColonialRegionMapper/ColonialRegionMapper.h"
 #include "CultureDefinitionLoader/CultureDef.h"
 #include "CultureMappingRule.h"
+#include "Helpers/LocKeyRegistry.h"
 #include "ModLoader/ModFilesystem.h"
 #include "NewEU4CultureMapper/NewEU4CultureMapper.h"
 #include "Parser.h"
 #include "TraitDefinitionLoader/TraitDef.h"
 #include "WesternizationMapper/WesternizationMapper.h"
 #include <filesystem>
+#include <memory>
 
 namespace EU4
 {
@@ -28,6 +30,7 @@ namespace mappers
 {
 class NameListLoader;
 class NameListMapper;
+class NameListMapping;
 class NameListEntry;
 class CultureTraitMapper;
 class CultureDefinitionLoader;
@@ -89,6 +92,7 @@ class CultureMapper: commonItems::parser
 		 const EU4::EU4LocalizationLoader& eu4Locs);
 
 	void loadCultureDefinitions(const commonItems::ModFilesystem& modFS);
+	void setLocKeyRegistry(const std::shared_ptr<helpers::LocKeyRegistry>& registry) { locKeys = registry; }
 	void loadTraitDefinitions(const commonItems::ModFilesystem& modFS);
 
 	void injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager);
@@ -117,8 +121,13 @@ class CultureMapper: commonItems::parser
 		 const EU4::EU4LocalizationLoader& eu4Locs,
 		 const std::string& seedName = {});
 
+	bool copyMappedNames(CultureDef& newDef,
+		 const std::string& eu4CultureName,
+		 const NameListMapping& nameListMatch,
+		 const NameListLoader& nameListLoader) const;
 	void recordCultureMapping(const auto& eu4Culture, const auto& v3Culture);
 	void markNeoCultureOverrides();
+	void claimNameKeys(); // names whose keys would take the place of the game's texts get another key.
 
 	void registerKeys();
 
@@ -136,6 +145,8 @@ class CultureMapper: commonItems::parser
 	std::set<std::string>
 		 eu4OverriddenNeoCultureGroups; // Stuff like norse_g for vinland, spartakian_group etc, mostly Third Odyssey  - these must not generate neocultures
 	std::map<std::string, std::string> eu4CultureToGroup; // Simple map castillian->iberian for eu4 cultures.
+
+	std::shared_ptr<helpers::LocKeyRegistry> locKeys;
 
 	ColonialRegionMapper colonialRegionMapper;
 	WesternizationMapper westernizationMapper;

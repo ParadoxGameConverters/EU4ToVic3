@@ -37,7 +37,7 @@ ALD = { #Algeria
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { maghrebi berber }
 	
@@ -58,7 +58,7 @@ ANL = { # Umayyads (Andalusia)
 	
 	country_type = decentralized
 
-	tier = empire
+	tier = principality
 	
 	cultures = { bedouin visigothic }
 	capital = STATE_LOWER_ANDALUSIA
@@ -68,7 +68,7 @@ ARA = { # Abbasids (Arabia)
 	
 	country_type = decentralized
 	
-	tier = empire
+	tier = principality
 	religion = sunni
 	
 	cultures = { mashriqi bedouin misri yemenite }
@@ -79,7 +79,7 @@ ARM = { # Armenia
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	religion = sunni
 	
@@ -91,7 +91,7 @@ ASH = { #Ashanti
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { akan }
 	capital = STATE_GOLD_COAST
@@ -101,7 +101,7 @@ ASM = { #Mlechchhas (Assam)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	religion = hindu
 	
 	cultures = { assamese }
@@ -133,7 +133,7 @@ BAV = { #Bavaria
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { south_german }
 	capital = STATE_BAVARIA
@@ -172,7 +172,7 @@ BGL = { #Palas (Bengal)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	religion = hindu
 	
 	cultures = { bengali }
@@ -185,7 +185,7 @@ BGM = { #Bedemder
 	tier = principality
 	
 	cultures = { amhara oromo tigray }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 BKR = { #Bashkiria
 	color = { 71 219 129 }
@@ -313,7 +313,7 @@ BUL = { #Bulgaria
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	religion = animist
 	
 	cultures = { bulgarian }	
@@ -324,7 +324,7 @@ BYZ = { #Byzantium
 	
 	country_type = decentralized
 
-	tier = empire
+	tier = principality
 	
 	cultures = { greek }	
 	capital = STATE_EASTERN_THRACE
@@ -334,7 +334,7 @@ CAS = { #Asturias (Castile)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { visigothic }
 	capital = STATE_ASTURIAS
@@ -344,7 +344,7 @@ CEY = { #Lambakanna (Ceylon)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	religion = theravada
 	
 	cultures = { sinhala }
@@ -359,14 +359,14 @@ CHE = { # Cherokee
 	religion = animist
 	
 	cultures = { cherokee }
-	capital = STATE_ARKANSAS
+	capital = STATE_TENNESSEE
 }
 CHI = { # Tang (China)
 	color = { 252 185 61 }
 	
 	country_type = decentralized
 	
-	tier = empire
+	tier = principality
 	
 	cultures = { han } 
 	capital = STATE_XIAN #Chang'an
@@ -407,7 +407,7 @@ DEN = { # Denmark
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	religion = animist
 	
 	cultures = { norse danish }
@@ -428,7 +428,7 @@ EGY = { #Egypt
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { misri }
 	capital = STATE_LOWER_EGYPT
@@ -472,22 +472,10 @@ FRA = { #West Francia
 
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { frankish french }
 	capital = STATE_CHAMPAGNE
-}
-FRS = { # Formosa
-	color = { 218 234 15 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { yuanzhumin min }
-	
-	capital = STATE_FORMOSA
-	#is_named_from_capital = yes
 }
 FTJ = { #Futa Jallon
 	color = { 230 125 127 }
@@ -536,7 +524,7 @@ GJM = { #Gojjam
 	tier = principality
 	
 	cultures = { amhara oromo }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 HAR = { #Harar
 	color = { 175 75 15 }
@@ -560,7 +548,7 @@ HAU = { #Gobir
 HAW = { # Hawaii
 	color = { 48  169  96 }
 	
-	tier = kingdom
+	tier = principality
 	
 	country_type = decentralized
 	
@@ -575,11 +563,11 @@ HUN = { #Magyar (Hungary)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	religion = animist
 	
 	cultures = { avar hungarian }
-	capital = STATE_CENTRAL_HUNGARY
+	capital = STATE_KHARKOV
 }
 HZJ = { # Hazarajat
 	color = { 236 159 90 }
@@ -599,7 +587,7 @@ ICL = { # Papars (Iceland)
 	
 	country_type = decentralized
 
-	tier = city_state
+	tier = principality
 	religion = catholic
 	
 	cultures = { irish }
@@ -610,7 +598,7 @@ IRO = { # Haudenosaunee, archaically known as the Iroquois Confederacy
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { iroquoian }
 	
@@ -626,21 +614,11 @@ ISQ = { #Isaaq
 	cultures = { somali }
 	capital = STATE_SOMALILAND
 }
-JAN = { # Jan Mayen
-	color = { 17 225 48 }
-	country_type = decentralized
-	
-	tier = city_state
-	religion = animist
-	
-	cultures = { bear }
-	capital = STATE_NORTHERN_NORWAY
-}
 JAP = { # Yamato (Japan)
 	color = { 194 53 60 }
 	country_type = decentralized
 	
-	tier = empire
+	tier = principality
 	
 	cultures = { japanese }
 	capital = STATE_KANSAI
@@ -662,7 +640,7 @@ KAL = { #Kalat
 	
 	religion = mahayana
 	
-	tier = city_state
+	tier = principality
 	
 	cultures = { pashtun baluchi }
 	capital = STATE_BALUCHISTAN
@@ -672,7 +650,7 @@ KAS = { #Karkotas (Kashmir)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	religion = sunni
 	
@@ -705,7 +683,7 @@ KRA = { #Krakow
 	
 	country_type = decentralized
 
-	tier = city_state
+	tier = principality
 	religion = animist
 	
 	capital = STATE_WEST_GALICIA
@@ -769,10 +747,10 @@ KOR = { #Gojoseon, but is it Go when it exists in this timeline?
 	
 	country_type = decentralized 
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { korean }
-	capital = STATE_SEOUL
+	capital = STATE_PYONGYANG
 }
 KTI = { # Kutai
 	color = { 137 88 58 }
@@ -789,7 +767,7 @@ KUT = { #Kutch
 	
 	country_type = decentralized
 	
-	tier = city_state
+	tier = principality
 	religion = jain
 	
 	cultures = { gujarati }
@@ -803,7 +781,7 @@ KYR = { #Kirghiz (Kirgizia)
 	tier = principality
 	
 	cultures = { kirgiz }
-	capital = STATE_KIRGHIZIA
+	capital = STATE_TOMSK
 }
 LAN = { # Lanfang
 	color = { 141  89  174 }
@@ -820,7 +798,7 @@ LAT = { #Latgale (Latvia)
 	
 	country_type = decentralized
 
-	tier = city_state
+	tier = principality
 	religion = animist
 	
 	cultures = { latvian }	
@@ -842,7 +820,7 @@ LOM = { #Lombardy (Lombardia)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { old_lombard north_italian }
 	capital = STATE_LOMBARDY
@@ -852,7 +830,7 @@ MAD = { #Merina
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { malagasy }
 	capital = STATE_NORTH_MADAGASCAR
@@ -874,7 +852,7 @@ MAY = { # Luub Mayapan (Maya)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { mayan }
 	capital = STATE_YUCATAN
@@ -884,7 +862,7 @@ MCH = { #Balhae (Manchu)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	religion = animist
 	
 	cultures = { manchu }
@@ -944,22 +922,12 @@ MNP = { # Manipur
 	
 	capital = STATE_ASSAM
 }
-MON = { #Dyrrachion (Montenegro)
-	color = { 39 108 140 }
-	
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { albanian }
-	capital = STATE_ALBANIA
-}
 MOR = { #Morocco
 	color = { 224 146 113 }
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { maghrebi berber }
 	capital = STATE_FEZ
@@ -1001,7 +969,7 @@ NAH = { # #Ēxcān Tlahtōlōyān (Anahuac)
 	
 	country_type = decentralized
 	
-	tier = empire
+	tier = principality
 	
 	cultures = { nahua mixtec zapotec tarascan }
 	capital = STATE_MEXICO
@@ -1011,7 +979,7 @@ OCC = { # Middle Francia
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { frankish occitan }
 	capital = STATE_ILE_DE_FRANCE
@@ -1052,7 +1020,7 @@ PAP = { # Papal States (Rome)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { south_italian old_lombard north_italian }
 	capital = STATE_LAZIO
@@ -1157,7 +1125,7 @@ SAX = { #Saxony
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	religion = animist
 	
 	cultures = { north_german }
@@ -1168,7 +1136,7 @@ SCO = { # Pictland (Scotland)
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { pictish scottish }
 	capital = STATE_LOWLANDS
@@ -1178,7 +1146,7 @@ SCW = { #Nisani (Schwarzburg)
 	
 	country_type = decentralized
 	
-	tier = city_state
+	tier = principality
 	
 	cultures = { old_pommeranian }
 	capital = STATE_SAXONY
@@ -1197,7 +1165,7 @@ SER = { #Serbia
 	
 	country_type = decentralized
 
-	tier = kingdom
+	tier = principality
 	
 	cultures = { serb }
 	capital = STATE_EASTERN_SERBIA
@@ -1248,23 +1216,13 @@ SIN = { #Taghlibids (Sindh)
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	religion = sunni
 	
 	cultures = { bedouin sindi }
 	capital = STATE_SINDH
 	is_named_from_capital = yes
-}
-SKH = { # Ohtosk (Sakhalin)
-	color = { 54 102 190 }
-	
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { ainu }
-	capital = STATE_SAKHALIN
 }
 SLO = { #Carantania (Slovenia)
 	color = { 65  91  126 }
@@ -1315,7 +1273,7 @@ SOK = { #Sokoto
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { hausa fulbe }
 	capital = STATE_HAUSALAND
@@ -1379,14 +1337,14 @@ TGR = { #Tigray
 	tier = principality
 	
 	cultures = { tigray amhara }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 TIB = { #Tibet
 	color = { 65  127  186 }
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { tibetan }
 	capital = STATE_LHASA
@@ -1417,7 +1375,7 @@ TUN = { #Tunis
 	
 	country_type = decentralized
 	
-	tier = kingdom
+	tier = principality
 	
 	cultures = { maghrebi }
 	capital = STATE_TUNISIA
@@ -1428,7 +1386,7 @@ TWT = { # Tawantinsuyu
 	
 	country_type = decentralized
 	
-	tier = empire
+	tier = principality
 	religion = animist
 	
 	cultures = { quechua aimara }
@@ -1481,7 +1439,7 @@ WLO = { #Wello
 	tier = principality
 	
 	cultures = { amhara }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 WSG = { #Warsangali
 	color = { 18 97 128 }

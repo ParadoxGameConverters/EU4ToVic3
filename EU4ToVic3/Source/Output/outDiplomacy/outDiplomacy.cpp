@@ -56,6 +56,33 @@ void outCountryTruces(std::ostream& output, const std::string& tag, const std::m
 	output << "\t}\n";
 }
 
+void outTreaty(std::ostream& output, const V3::Treaty& treaty, const std::string& indent)
+{
+	output << indent << "create_treaty = {\n";
+	output << indent << "\tfirst_country = c:" << treaty.first << "\n";
+	output << indent << "\tsecond_country = c:" << treaty.second << "\n";
+	output << "\n";
+	output << indent << "\tis_draft = no\n";
+	output << indent << "\tentered_into_force_on = " << treaty.start_date << "\n";
+	output << indent << "\tbinding_period = { years = " << treaty.bindingYears << " }\n";
+	output << "\n";
+	output << indent << "\tarticles_to_create = {\n";
+	for (const auto& article: treaty.articles)
+	{
+		output << indent << "\t\t{\n";
+		output << indent << "\t\t\tarticle = " << article.article << "\n";
+		if (!article.source.empty())
+			output << indent << "\t\t\tsource_country = c:" << article.source << "\n";
+		if (!article.target.empty())
+			output << indent << "\t\t\ttarget_country = c:" << article.target << "\n";
+		if (!article.state.empty())
+			output << indent << "\t\t\tinputs = { { state = s:" << article.state << ".region_state:" << article.source << " } }\n";
+		output << indent << "\t\t}\n";
+	}
+	output << indent << "\t}\n";
+	output << indent << "}\n";
+}
+
 void outPowerBloc(std::ostream& output, const V3::PowerBloc& bloc)
 {
 	output << "\tc:" << bloc.owner << " ?= {\n";
@@ -83,15 +110,12 @@ void OUT::exportDiplomacy(const std::filesystem::path& outputName, const V3::Pol
 	exportRelations(outputName, politicalManager.getCountries());
 	exportRivals(outputName, politicalManager.getCountries());
 	exportTruces(outputName, politicalManager.getCountries());
+	exportTreaties(outputName, politicalManager.getTreaties());
 	exportPowerBlocs(outputName, politicalManager.getPowerBlocs());
 }
 
 void OUT::exportPacts(const std::filesystem::path& outputName, const std::vector<V3::Agreement>& agreements)
 {
-	// std::ofstream defensivePacts("output" / outputName / "common/history/diplomacy/00_defensive_pacts.txt");
-	// if (!defensivePacts.is_open())
-	// 	throw std::runtime_error("Could not create " + outputName.string() + "/common/history/diplomacy/00_defensive_pacts.txt");
-
 	std::ofstream subjects("output" / outputName / "common/history/diplomacy/00_subject_relationships.txt");
 	if (!subjects.is_open())
 		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/diplomacy/00_subject_relationships.txt");
@@ -104,17 +128,13 @@ void OUT::exportPacts(const std::filesystem::path& outputName, const std::vector
 	if (!rivals.is_open())
 		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/diplomacy/00_additional_rivalries.txt");
 
-	// defensivePacts << commonItems::utf8BOM << "DIPLOMACY = {\n";
 	subjects << commonItems::utf8BOM << "DIPLOMACY = {\n";
 	// trades << commonItems::utf8BOM << "DIPLOMACY = {\n";
 	rivals << commonItems::utf8BOM << "DIPLOMACY = {\n";
 
 	for (const auto& agreement: agreements)
 	{
-		if (agreement.type == "defensive_pact")
-			// outAgreement(defensivePacts, agreement);
-			continue;
-		else if (agreement.type == "trade_agreement")
+		if (agreement.type == "trade_agreement")
 			//	outAgreement(trades, agreement);
 			continue;
 		else if (agreement.type == "rivalry") // VN-imported rivalries are agreements, not country-bound rivalries, so they end up here.
@@ -125,11 +145,9 @@ void OUT::exportPacts(const std::filesystem::path& outputName, const std::vector
 			outAgreement(subjects, agreement);
 	}
 
-	// defensivePacts << "}\n";
 	subjects << "}\n";
 	// trades << "}\n";
 	rivals << "}\n";
-	// defensivePacts.close();
 	subjects.close();
 	// trades.close();
 	rivals.close();
@@ -178,6 +196,41 @@ void OUT::exportTruces(const std::filesystem::path& outputName, const std::map<s
 
 	truces << "}\n";
 	truces.close();
+}
+
+void OUT::outTreaties(std::ostream& output, const std::vector<V3::Treaty>& treaties)
+{
+	output << "TREATIES = {\n";
+	for (const auto& treaty: treaties)
+	{
+		if (treaty.dlcFeatures.empty())
+		{
+			outTreaty(output, treaty, "\t");
+			continue;
+		}
+		// Some articles only exist with DLC. Vanilla wraps such treaties like so.
+		output << "\tif = {\n";
+		output << "\t\tlimit = {\n";
+		output << "\t\t\tOR = {\n";
+		for (const auto& feature: treaty.dlcFeatures)
+			output << "\t\t\t\thas_dlc_feature = " << feature << "\n";
+		output << "\t\t\t}\n";
+		output << "\t\t}\n";
+		outTreaty(output, treaty, "\t\t");
+		output << "\t}\n";
+	}
+	output << "}\n";
+}
+
+void OUT::exportTreaties(const std::filesystem::path& outputName, const std::vector<V3::Treaty>& treaties)
+{
+	std::ofstream treatyFile("output" / outputName / "common/history/treaties/00_treaties.txt");
+	if (!treatyFile.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/treaties/00_treaties.txt");
+
+	treatyFile << commonItems::utf8BOM;
+	outTreaties(treatyFile, treaties);
+	treatyFile.close();
 }
 
 void OUT::exportPowerBlocs(const std::filesystem::path& outputName, const std::vector<V3::PowerBloc>& powerBlocs)

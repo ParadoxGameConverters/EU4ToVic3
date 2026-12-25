@@ -58,6 +58,7 @@ class World
 	mappers::NamedColors namedColors;
 	mappers::UnitTypeMapper unitTypeMapper;
 	std::shared_ptr<mappers::CountryMapper> countryMapper;
+	std::shared_ptr<helpers::LocKeyRegistry> locKeyRegistry = std::make_shared<helpers::LocKeyRegistry>();
 	FlagCrafter flagCrafter;
 };
 
