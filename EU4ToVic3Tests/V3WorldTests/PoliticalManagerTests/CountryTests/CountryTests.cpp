@@ -25,6 +25,45 @@ namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
 
+// Everyone starts out 40% literate. Cultures: vculture1 is held at civLevel 50 with literacy 4, vculture2 is the west.
+double literacyOf(const std::string& culture,
+	 const std::string& religion,
+	 const Configuration::STARTDATE startDate,
+	 const Configuration::EUROCENTRISM eurocentrism = Configuration::EUROCENTRISM::EuroCentric)
+{
+	mappers::CultureMapper cultureMapper;
+	std::stringstream westernization;
+	westernization << "link = { westernization = 5 literacy = 4 traits = { heritage_trait_1 } }\n";
+	westernization << "link = { westernization = 10 literacy = 5 traits = { heritage_trait_2 } }\n";
+	cultureMapper.loadWesternizationRules(westernization);
+	cultureMapper.loadCultureDefinitions(modFS);
+	mappers::PopulationSetupMapper populationSetupMapper;
+	std::stringstream setup("link = { effect = any_literacy literacy = 0 } link = { effect = any_wealth averagedev = 0 }");
+	populationSetupMapper.loadMappingRules(setup);
+	DatingData datingData;
+	datingData.lastEU4Date = date("1650.1.1");
+
+	std::stringstream input;
+	input << "technology = { adm_tech = 90 dip_tech = 0 mil_tech = 0 }\n";
+	input << "religion = " << religion << "\n";
+	V3::Country country;
+	country.setSourceCountry(std::make_shared<EU4::Country>("TAG", input));
+	V3::ProcessedData data;
+	data.cultures = {culture};
+	country.setProcessedData(data);
+
+	country.determineWesternizationWealthAndLiteracy(90,
+		 0,
+		 cultureMapper,
+		 mappers::ReligionMapper(),
+		 eurocentrism,
+		 startDate,
+		 datingData,
+		 populationSetupMapper,
+		 V3::PoliticalDefinesLoader());
+	return country.getProcessedData().literacy;
+}
+
 std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName)
 {
 	const auto state = std::make_shared<V3::State>();
@@ -835,4 +874,25 @@ TEST(V3World_CountryTests, AdministrationsCoverTheTargetAndNoMore)
 	EXPECT_EQ(1, countLevels(50));
 	EXPECT_EQ(2, countLevels(60));
 	EXPECT_EQ(2, countLevels(100));
+}
+
+TEST(V3World_CountryTests, EurocentrismLimitsLiteracyAtAnyStartDate)
+{
+	using enum Configuration::STARTDATE;
+
+	EXPECT_NEAR(0.4, literacyOf("vculture2", "catholic", Vanilla), 0.001);	 // the west keeps all of it.
+	EXPECT_NEAR(0.128, literacyOf("vculture1", "catholic", Vanilla), 0.001); // x 0.9 for the culture, x 0.355 for civLevel 50
+	EXPECT_NEAR(0.36, literacyOf("vculture1", "shinto", Vanilla), 0.001);	 // japan-likes only lose the culture's share.
+
+	// Without eurocentrism, someone as advanced as the west is as literate.
+	EXPECT_NEAR(0.4, literacyOf("vculture1", "catholic", Vanilla, Configuration::EUROCENTRISM::VanillaImport), 0.001);
+}
+
+TEST(V3World_CountryTests, OnlyEarlierStartsLoseLiteracyToTheirDate)
+{
+	using enum Configuration::STARTDATE;
+
+	const auto west = literacyOf("vculture2", "catholic", Dynamic);
+	EXPECT_LT(west, literacyOf("vculture2", "catholic", Vanilla));
+	EXPECT_NEAR(0.128 / 0.4, literacyOf("vculture1", "catholic", Dynamic) / west, 0.001); // the date takes the same share from everyone.
 }
