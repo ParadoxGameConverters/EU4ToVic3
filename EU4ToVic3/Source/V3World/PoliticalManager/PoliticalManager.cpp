@@ -144,6 +144,16 @@ void V3::PoliticalManager::loadDiplomaticMapperRules(const std::filesystem::path
 	diplomaticMapper.loadMappingRules(filePath);
 }
 
+void V3::PoliticalManager::loadSubjectTypes(const commonItems::ModFilesystem& modFS)
+{
+	subjectTypeLoader.loadSubjectTypes(modFS);
+}
+
+void V3::PoliticalManager::loadSubjectTypes(std::istream& theStream)
+{
+	subjectTypeLoader.loadSubjectTypes(theStream);
+}
+
 void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::path& filePath)
 {
 	characterTraitMapper.loadMappingRules(filePath);
@@ -453,6 +463,15 @@ void V3::PoliticalManager::fitLawsToVic3Variants(Country& country, const ClayMan
 		swap("law_chiefdom", "law_monarchy");
 }
 
+void V3::PoliticalManager::fitLawsToSubjects(Country& country)
+{
+	// The Danubian principalities under an overlord have the Organic Regulation instead of Oligarchy.
+	if (country.getOverlord().empty() || !country.getProcessedData().cultures.contains("romanian") || !country.getProcessedData().laws.contains("law_oligarchy"))
+		return;
+	country.removeLaw("law_oligarchy");
+	country.addLaw("law_organic_regulation");
+}
+
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
@@ -589,7 +608,6 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 {
 	Log(LogLevel::Info) << "-> Transcribing diplomatic agreements.";
 
-	const std::set<std::string> subjects = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal"};
 	auto skippedSubjects = 0;
 
 	for (auto& agreement: eu4Agreements)
@@ -697,7 +715,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 				continue;
 		}
 
-		if (subjects.contains(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
+		if (subjectTypeLoader.isSubjectType(newAgreement.type) && (!canHoldSubjectPact(*country1->second) || !canHoldSubjectPact(*country2->second)))
 		{
 			// Vic3 1.15 subject types take no decentralized countries on either side, and breaks such pacts on day one.
 			// Relations keep their boost.
@@ -705,12 +723,13 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			continue;
 		}
 
-		if (subjects.contains(newAgreement.type))
+		if (subjectTypeLoader.isSubjectType(newAgreement.type))
 		{
 			// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50.
 			newAgreement.libertyDesire = country2->second->getSourceCountry()->getLibertyDesire() - 50;
 			// and record overlordship locally for further use.
 			country2->second->setOverlord(V3Tag1);
+			fitLawsToSubjects(*country2->second);
 		}
 
 		// store agreement
@@ -739,7 +758,8 @@ void V3::PoliticalManager::createPowerBlocs()
 	std::map<std::string, std::set<std::string>> ownerSubjects;
 	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
 	std::map<std::string, std::string> subjectOwner;
-	std::set<std::string> subjectTypes = {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "power_bloc"};
+	auto subjectTypes = subjectTypeLoader.getSubjectTypes();
+	subjectTypes.emplace("power_bloc");
 	std::map<std::string, date> blocStartDates;
 
 	for (const auto& agreement: agreements)
@@ -773,7 +793,7 @@ void V3::PoliticalManager::createPowerBlocs()
 	// For subject chains, we need to throw everything under the overlord, including the owners.
 	for (const auto& [owner, subjects]: ownerSubjects)
 	{
-		if (subjects.contains(owner))
+		if (subjectOwner.contains(owner))
 		{
 			// This nation is both a subject and an owner, possibly a colonial nation or PU having own vassals.
 			auto overlord = subjectOwner.at(owner);
@@ -791,7 +811,7 @@ void V3::PoliticalManager::createPowerBlocs()
 		}
 		else
 		{
-			mergedOwnerSubjects.emplace(owner, subjects);
+			mergedOwnerSubjects[owner].insert(subjects.begin(), subjects.end());
 		}
 		// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
 	}
@@ -804,8 +824,8 @@ void V3::PoliticalManager::createPowerBlocs()
 		std::string locSuffix;
 
 		auto owner = countries.at(overlord);
-		// Ignore dead people.
-		if (owner->getSubStates().empty())
+		// Ignore dead people, and those somebody else leads. Their chain went to the top already.
+		if (owner->getSubStates().empty() || subjectOwner.contains(overlord))
 			continue;
 
 		// Are we, perchance, a revolutionary target?
@@ -1044,8 +1064,10 @@ void V3::PoliticalManager::convertTruces(const date& lastEU4Date)
 			auto nominalExpiry = *relation.getTruceExpiry();
 			const int conversionDateDays = lastEU4Date.getYear() * 365 + lastEU4Date.getMonth() * 30 + lastEU4Date.getDay(); // approximating
 
-			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 12 + nominalExpiry.getDay() - conversionDateDays;
+			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 30 + nominalExpiry.getDay() - conversionDateDays;
 			const auto remainingTruceMonths = static_cast<int>(std::round(static_cast<double>(remainingTruceDays) / 30.417)); // let's .. approximate.
+			if (remainingTruceMonths <= 0)
+				continue; // The truce ran out before the save's last day.
 
 			country->addTruce(*targetTag, remainingTruceMonths);
 			counter++;
@@ -1101,6 +1123,45 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	std::map<std::string, std::string> tagsToUpdate; // new->old
 	std::set<std::string> reservedTags;					 // set aside for renamed colonies, see below.
 
+	auto colonies = getReplaceableColonies();
+
+	// Six colonies around Quebec can't all be Quebec. The biggest gets first pick, and the others take whatever fits them next.
+	std::ranges::stable_sort(colonies, [](const auto& lhs, const auto& rhs) {
+		return lhs.second->getSubStates().size() > rhs.second->getSubStates().size();
+	});
+	for (const auto& [tag, country]: colonies)
+	{
+		for (const auto& candidate: colonialTagMapper.getColonialTagCandidates(*country, colonialRegionMapper, clayManager))
+		{
+			if (!isValidForColonialReplacement(candidate) || tagsToUpdate.contains(candidate) || reservedTags.contains(candidate))
+				continue;
+
+			// A colony its player named, still under its overlord, is no longer Mexico or Peru, but whatever they called it. It keeps
+			// its tag and its name, and Mexico waits for it: should it break free, a decision lets it become Mexico. Colonies that are
+			// free already get Mexico right away, whatever they were called.
+			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverLord().empty())
+			{
+				reservedTags.emplace(candidate);
+				colonialRenames.emplace(tag, candidate);
+			}
+			else
+			{
+				tagsToUpdate.emplace(candidate, tag);
+			}
+			break;
+		}
+	}
+
+	for (const auto& [replacement, tag]: tagsToUpdate)
+		changeTag(replacement, tag);
+
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags, and set " << colonialRenames.size()
+							  << " aside for renamed colonies.";
+}
+
+std::vector<std::pair<std::string, std::shared_ptr<V3::Country>>> V3::PoliticalManager::getReplaceableColonies() const
+{
+	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
@@ -1112,30 +1173,9 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 		const auto& eu4tag = country->getSourceCountry()->getTag();
 		if (!eu4tag.starts_with("C") || !countryMapper->tagIsDynamic(eu4tag) || !countryMapper->tagIsDynamic(tag))
 			continue;
-
-		if (const auto replacement = colonialTagMapper.matchColonialTag(*country, colonialRegionMapper, clayManager); replacement)
-		{
-			if (!isValidForColonialReplacement(*replacement) || tagsToUpdate.contains(*replacement) || reservedTags.contains(*replacement))
-				continue;
-
-			// A colony its player named, still under its overlord, is no longer Mexico or Peru, but whatever they called it. It keeps
-			// its tag and its name, and Mexico waits for it: should it break free, a decision lets it become Mexico. Colonies that are
-			// free already get Mexico right away, whatever they were called.
-			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverLord().empty())
-			{
-				reservedTags.emplace(*replacement);
-				colonialRenames.emplace(tag, *replacement);
-				continue;
-			}
-			tagsToUpdate.emplace(*replacement, tag);
-		}
+		colonies.emplace_back(tag, country);
 	}
-
-	for (const auto& [replacement, tag]: tagsToUpdate)
-		changeTag(replacement, tag);
-
-	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags, and set " << colonialRenames.size()
-							  << " aside for renamed colonies.";
+	return colonies;
 }
 
 bool V3::PoliticalManager::isValidForColonialReplacement(const std::string& tag) const

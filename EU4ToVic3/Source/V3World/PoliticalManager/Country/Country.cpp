@@ -54,6 +54,15 @@ void V3::Country::storeVanillaCountryType(std::istream& theStream)
 	clearRegisteredKeywords();
 }
 
+bool V3::Country::isVanillaEmpire() const
+{
+	if (!vanillaData)
+		return false;
+	// Decentralized World makes tribal principalities out of the likes of France and China, so ask vanilla first.
+	const auto& tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
+	return tier == "empire" || tier == "hegemony";
+}
+
 std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop(const double percentile) const
 {
 	std::vector<std::shared_ptr<SubState>> incorporatedStates;
@@ -198,10 +207,15 @@ void V3::Country::distributeGovAdmins(const double target,
 	 const std::map<std::string, V3::Tech>& techMap,
 	 const Building& blueprint) const
 {
+	// The bureaucracy every country gets for free may be all it needs.
+	if (target <= 0 || PMGeneration <= 0)
+		return;
 	const auto topSubstates = topPercentileStatesByPop(0.3);
 	if (topSubstates.empty())
 		return;
 	const auto topPop = getPopCount(topSubstates);
+	if (topPop <= 0)
+		return;
 
 	// Pass out buildings by pop proportion of this subset of States. Generate production targets and account for throughput bonuses.
 	double generated = 0;
@@ -233,6 +247,9 @@ void V3::Country::distributeGovAdmins(const double target,
 	// Treating throughput bonuses as negligible here
 	for (const auto& substate: topSubstates)
 	{
+		if (generated >= target)
+			break;
+
 		auto isGovAdmin = [](const std::shared_ptr<Building>& b) {
 			return b->getName() == "building_government_administration";
 		};
@@ -243,11 +260,6 @@ void V3::Country::distributeGovAdmins(const double target,
 			govAdmin->get()->setLevel(levels + 1);
 			// govAdmin->get()->addShareholderLevels(1, "national_service");
 			generated += PMGeneration;
-
-			if (target <= generated + PMGeneration)
-			{
-				break;
-			}
 		}
 		else
 		{
@@ -301,6 +313,9 @@ void V3::Country::registerVanillaTypeKeys()
 {
 	registerKeyword("country_type", [this](std::istream& theStream) {
 		vanillaData->vanillaType = commonItems::getString(theStream);
+	});
+	registerKeyword("tier", [this](std::istream& theStream) {
+		vanillaData->vanillaTier = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -444,26 +459,28 @@ void V3::Country::convertFromEU4Country(const ClayManager& clayManager,
 
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers, const bool vn)
 {
-	if (downTiers && vanillaData && !vanillaData->tier.empty())
-	{
-		processedData.tier = vanillaData->tier;
-		return;
-	}
-
 	auto startingRank = sourceCountry->getGovernmentRank();
-	if (downTiers)
-	{
-		if (startingRank > 2)
-			--startingRank;
-	}
+	// Downtiering: an empire steps down to a kingdom so it can form something, unless it's an empire in Vic3 as well.
+	if (downTiers && startingRank > 2 && !isVanillaEmpire())
+		--startingRank;
 
-	if (const auto& match = countryTierMapper.matchCountryTier(startingRank, subStates.size(), vn); match)
+	if (const auto& match = countryTierMapper.matchCountryTier(startingRank, subStates.size(), countProvinces(), vn); match)
 	{
 		processedData.tier = *match;
 	}
 	else
 		Log(LogLevel::Warning) << "No match for government rank " << sourceCountry->getGovernmentRank() << " (size " << subStates.size()
 									  << ") in country_tiers.txt!";
+}
+
+std::optional<int> V3::Country::countProvinces() const
+{
+	auto provinces = 0;
+	for (const auto& subState: subStates)
+		provinces += static_cast<int>(subState->getProvinces().size());
+	if (provinces == 0) // no land, nothing to measure.
+		return std::nullopt;
+	return provinces;
 }
 
 void V3::Country::convertCulture(const ClayManager& clayManager,
@@ -537,6 +554,13 @@ void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
 		Log(LogLevel::Warning) << "Could not determine religion for country: " << tag;
 }
 
+bool V3::Country::ownsState(const std::string& stateName) const
+{
+	return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
+		return subState->getHomeStateName() == stateName;
+	});
+}
+
 void V3::Country::convertCapital(const ClayManager& clayManager)
 {
 	for (const auto& subState: subStates)
@@ -547,16 +571,24 @@ void V3::Country::convertCapital(const ClayManager& clayManager)
 		}
 
 	// If that fails (capitals can get lost in transition, dead countries have no substates...), try anything.
-	// maybe historical?
-	if (const auto& historicalMatch = clayManager.getHistoricalCapitalState(sourceCountry->getTag()); historicalMatch)
+	// maybe historical? A capital in someone else's state is no capital, so only if we hold something there - or nothing at all.
+	const auto& historicalMatch = clayManager.getHistoricalCapitalState(sourceCountry->getTag());
+	if (historicalMatch && (subStates.empty() || ownsState(*historicalMatch)))
 	{
 		processedData.capitalStateName = *historicalMatch;
 		return;
 	}
 
 	// still nothing?
-	if (processedData.capitalStateName.empty() && !subStates.empty())
+	if (!subStates.empty())
+	{
 		processedData.capitalStateName = subStates[0]->getHomeStateName();
+		return;
+	}
+
+	// A landless country. It won't exist when the game starts, but its definition still wants a capital, and vanilla's will do.
+	if (vanillaData)
+		processedData.capitalStateName = vanillaData->capitalStateName;
 
 	// TODO: Try anything harder. At least try to determine the majority of land?
 	// TODO: After resource calc is called (call it early along with landshares!) use that.
@@ -648,6 +680,13 @@ void V3::Country::copyVanillaData(const LocalizationLoader& v3LocLoader, const E
 	processedData.religion = vanillaData->religion;
 	processedData.capitalStateName = vanillaData->capitalStateName;
 	processedData.is_named_from_capital = vanillaData->is_named_from_capital;
+
+	// Vanilla's capital may well have gone to an EU4 country while we kept the rest. A capital we don't own is no capital at all.
+	if (!subStates.empty() && !ownsState(processedData.capitalStateName))
+	{
+		processedData.capitalStateName = subStates.front()->getHomeStateName();
+		processedData.is_named_from_capital = false; // and we're not naming ourselves after someone else's city.
+	}
 
 	// By default we're copying DECENTRALIZED nations. This means their effects should be set as if they were decentralized.
 	if (!vn)

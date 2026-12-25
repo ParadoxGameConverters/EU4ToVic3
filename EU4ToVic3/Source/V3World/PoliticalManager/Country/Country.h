@@ -46,6 +46,7 @@ struct VanillaCommonCountryData
 {
 	std::string type;
 	std::string vanillaType;
+	std::string vanillaTier;
 	std::string tier;
 	std::set<std::string> cultures;
 	std::string religion;
@@ -263,6 +264,7 @@ class Country: commonItems::parser
 
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	[[nodiscard]] bool isCapitalSilkProducer() const;
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL& discrimination) { processedData.discriminationLevel = discrimination; }
 	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;
@@ -278,7 +280,9 @@ class Country: commonItems::parser
 		 mappers::CultureMapper& cultureMapper,
 		 const EU4::CultureLoader& cultureLoader,
 		 const EU4::ReligionLoader& religionLoader);
+	[[nodiscard]] bool isVanillaEmpire() const;
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers, bool vn);
+	[[nodiscard]] std::optional<int> countProvinces() const;
 	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU4::EU4LocalizationLoader& eu4LocLoader);
 	void calculateBaseLiteracy(const mappers::ReligionMapper& religionMapper);
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);

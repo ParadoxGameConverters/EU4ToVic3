@@ -364,6 +364,9 @@
     <Filter Include="Vic3World\Loaders\DemandLoader">
       <UniqueIdentifier>{d845ec1d-2a02-4af7-adac-d867b5f6f48c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\SubjectTypeLoader">
+      <UniqueIdentifier>{4bfc2bed-a235-4d1c-8f82-68ed804d18f1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\NamedColors">
       <UniqueIdentifier>{a33c2d2d-fa43-47ef-82e6-df790fb60bed}</UniqueIdentifier>
     </Filter>
@@ -1057,6 +1060,9 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.cpp">
       <Filter>Vic3World\Loaders\PopLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\V3World\EconomyManager\Demand\Market.cpp">
       <Filter>Vic3World\EconomyManager\Demand</Filter>
     </ClCompile>
@@ -1271,6 +1277,12 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\EU4World\WarParser\WarParser.h">
       <Filter>EU4World\WarParser</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\LocKeyRegistry.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\MurmurHash.h">
+      <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
@@ -1839,6 +1851,9 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.h">
       <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\EconomyManager\Demand\Market.h">
       <Filter>Vic3World\EconomyManager\Demand</Filter>

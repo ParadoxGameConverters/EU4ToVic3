@@ -33,7 +33,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	}
 	else
 	{
-		clayManager.initializeVanillaStates(dwFS);
+		clayManager.initializeVanillaStates(allFS); // blankMod opens up impassable wastelands.
 	}
 
 	clayManager.loadTerrainsIntoProvinces(dwFS);
@@ -74,6 +74,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadLawMapperRules("configurables/law_map.txt");
 	politicalManager.loadLawDefinitions(dwFS);
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	politicalManager.loadSubjectTypes(allFS);
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
@@ -87,6 +88,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	vanillaLocalizationLoader.registerKeys(*locKeyRegistry); // the game's texts, and blankMod's
+	countryMapper->setLocKeyRegistry(locKeyRegistry);
+	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);

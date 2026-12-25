@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "PoliticalManager/Country/Country.h"
+#include <algorithm>
 
 mappers::ColonialTagMapping::ColonialTagMapping(std::istream& theStream)
 {
@@ -17,7 +18,7 @@ mappers::ColonialTagMapping::ColonialTagMapping(std::istream& theStream)
 void mappers::ColonialTagMapping::registerKeys()
 {
 	registerKeyword("region", [this](std::istream& theStream) {
-		region = commonItems::getString(theStream);
+		regions.emplace_back(commonItems::getString(theStream));
 	});
 	registerKeyword("alone", [this](std::istream& theStream) {
 		aloneName = commonItems::getString(theStream);
@@ -32,44 +33,36 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 	 const ColonialRegionMapper& colonialRegionMapper,
 	 const V3::ClayManager& clayManager) const
 {
-	const auto& subStates = country.getSubStates();
-	if (subStates.empty())
+	// A tag goes to the colony whose capital is in the regions; an alone name to a colony present across all of them.
+	if (country.getSubStates().empty())
 		return std::nullopt;
-
-	const auto& capitalStateName = country.getProcessedData().capitalStateName;
-	if (capitalStateName.empty() && !tag.empty())
-		return std::nullopt;
-
-	// first the capital matches
 	if (!tag.empty())
-	{
-		if (capitalStateName == region)
-			return tag;
-		return std::nullopt;
-	}
+		return matchByCapital(country, clayManager);
+	return matchByWholeRegion(country, colonialRegionMapper, clayManager);
+}
 
+std::optional<std::string> mappers::ColonialTagMapping::matchByCapital(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	const auto& capitalStateName = country.getProcessedData().capitalStateName;
+	if (capitalStateName.empty())
+		return std::nullopt;
+	if (regionsHoldState(capitalStateName, clayManager))
+		return tag;
+	return std::nullopt;
+}
+
+std::optional<std::string> mappers::ColonialTagMapping::matchByWholeRegion(const V3::Country& country,
+	 const ColonialRegionMapper& colonialRegionMapper,
+	 const V3::ClayManager& clayManager) const
+{
 	if (aloneName.empty())
 	{
-		Log(LogLevel::Warning) << "There is an error with " << region << " mapping in colonial_tags.txt. No alone entry.";
+		Log(LogLevel::Warning) << "There is an error with " << describeRegions() << " mapping in colonial_tags.txt. No alone entry.";
 		return std::nullopt;
 	}
-
-	// then the whole region match.
-	const auto& colonialRegions = colonialRegionMapper.getColonialRegions();
-	if (!colonialRegions.contains(region))
-	{
-		Log(LogLevel::Warning) << "Attempting to colonial region match " << region << " which isn't defined in colonial_regions.txt!";
+	const auto& requiredStates = getRequiredStates(colonialRegionMapper, clayManager);
+	if (!requiredStates)
 		return std::nullopt;
-	}
-
-	// what is required
-	const auto& requiredRegions = colonialRegions.at(region).getRegions();
-	std::set<std::string> requiredStates;
-	for (const auto& theRegion: requiredRegions)
-	{
-		auto states = clayManager.getStateNamesForRegion(theRegion);
-		requiredStates.insert(states.begin(), states.end());
-	}
 
 	// what is owned
 	std::set<std::string> ownedStates;
@@ -77,9 +70,67 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 		ownedStates.emplace(state->getHomeStateName());
 
 	// do we have presence in each of the required states? No need to check for 100% ownership, presence is sufficient.
-	for (const auto& requiredState: requiredStates)
-		if (!ownedStates.contains(requiredState))
-			return std::nullopt;
+	if (std::ranges::all_of(*requiredStates, [&ownedStates](const auto& requiredState) {
+			 return ownedStates.contains(requiredState);
+		 }))
+		return aloneName;
+	return std::nullopt;
+}
 
-	return aloneName;
+std::optional<std::string> mappers::ColonialTagMapping::matchColonialTagByLand(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	// A colony whose capital sits on the edge of things is still where most of its land is.
+	if (tag.empty() || country.getSubStates().empty())
+		return std::nullopt;
+
+	const auto inRegion = std::ranges::count_if(country.getSubStates(), [this, &clayManager](const auto& subState) {
+		return regionsHoldState(subState->getHomeStateName(), clayManager);
+	});
+	if (inRegion * 2 > static_cast<long long>(country.getSubStates().size()))
+		return tag;
+	return std::nullopt;
+}
+
+std::optional<std::set<std::string>> mappers::ColonialTagMapping::getRequiredStates(const ColonialRegionMapper& colonialRegionMapper,
+	 const V3::ClayManager& clayManager) const
+{
+	// Each region is a colonial region from colonial_regions.txt, or anything Vic3 knows: a state, a strategic or geographic region.
+	std::set<std::string> requiredStates;
+	const auto& colonialRegions = colonialRegionMapper.getColonialRegions();
+	for (const auto& region: regions)
+	{
+		std::set<std::string> parts{region};
+		if (colonialRegions.contains(region))
+			parts = colonialRegions.at(region).getRegions();
+		else if (!clayManager.regionIsValid(region))
+		{
+			Log(LogLevel::Warning) << "Colonial tag " << aloneName << " in colonial_tags.txt wants " << region
+										  << ", which is neither in colonial_regions.txt nor a Vic3 region!";
+			return std::nullopt;
+		}
+		for (const auto& part: parts)
+		{
+			const auto& states = clayManager.getStateNamesForRegion(part);
+			requiredStates.insert(states.begin(), states.end());
+		}
+	}
+	if (requiredStates.empty())
+		return std::nullopt;
+	return requiredStates;
+}
+
+bool mappers::ColonialTagMapping::regionsHoldState(const std::string& stateName, const V3::ClayManager& clayManager) const
+{
+	// A region can be a state, or anything larger that holds states (region_gran_colombia).
+	return std::ranges::any_of(regions, [&stateName, &clayManager](const auto& region) {
+		return stateName == region || clayManager.stateIsInRegion(stateName, region);
+	});
+}
+
+std::string mappers::ColonialTagMapping::describeRegions() const
+{
+	std::string description;
+	for (const auto& region: regions)
+		description += (description.empty() ? "" : " ") + region;
+	return description;
 }
