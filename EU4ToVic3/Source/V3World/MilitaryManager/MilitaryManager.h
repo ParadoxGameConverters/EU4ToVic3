@@ -79,13 +79,11 @@ class MilitaryManager
 
   private:
 	void countForces(const std::map<std::string, std::shared_ptr<Country>>& countries);
-	[[nodiscard]] std::optional<std::string> getStrategicRegionName(const ClayManager& clayManager, const std::string& stateName);
 
 	int vanillaBattalions = 0;
 	int vanillaShips = 0;
 	int eu4Regiments = 0;
 	int eu4Ships = 0;
-	std::map<std::string, std::optional<std::string>> strategicRegions;								  // state -> strategic region, asked a lot
 	std::map<std::string, std::map<std::tuple<std::string, std::string, bool>, int>> regiments; // tag -> (state, category, levy) -> count
 	std::map<std::string, std::map<std::pair<std::string, std::string>, int>> ships;				  // tag -> (state, category) -> count
 
