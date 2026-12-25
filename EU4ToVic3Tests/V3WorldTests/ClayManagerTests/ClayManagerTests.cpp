@@ -122,6 +122,22 @@ TEST(V3World_ClayManagerTests, clayManagerCanInitializeVanillaStates)
 	EXPECT_TRUE(clayManager.getStates().contains("STATE_TEST_4"));
 }
 
+TEST(V3World_ClayManagerTests, SeveredProvincesAreSplitButIslandsStayTogether)
+{
+	V3::ClayManager clayManager;
+	std::stringstream adjacencies("x1 = { x2 } x2 = { x1 x3 } x3 = { x2 x4 } x4 = { x3 x5 } x5 = { x4 } xISLE = { }");
+	clayManager.loadAdjacencies(adjacencies);
+	V3::ProvinceMap available; // x3 went to somebody else
+	for (const auto& provinceID: {"x1", "x4", "x5", "xISLE"})
+		available.emplace(provinceID, nullptr);
+
+	const auto parts = clayManager.splitSeveredProvinces({"x1", "x2", "x3", "x4", "x5", "xISLE"}, available);
+
+	EXPECT_THAT(parts,
+		 testing::ElementsAre(testing::UnorderedElementsAre(testing::Key("x4"), testing::Key("x5"), testing::Key("xISLE")),
+			  testing::UnorderedElementsAre(testing::Key("x1"))));
+}
+
 TEST(V3World_ClayManagerTests, clayManagerCanLoadTerrainsIntoStateProvinces)
 {
 	V3::ClayManager clayManager;

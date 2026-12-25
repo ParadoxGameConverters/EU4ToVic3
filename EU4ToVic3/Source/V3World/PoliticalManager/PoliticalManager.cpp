@@ -16,6 +16,7 @@
 #include "Mappers/CountryMapper/CountryMapper.h"
 #include "PopManager/PopManager.h"
 #include "TechValues/TechValues.h"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -172,6 +173,11 @@ void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::
 void V3::PoliticalManager::loadPoliticalDefines(const std::filesystem::path& filePath)
 {
 	politicalDefines.loadPoliticalDefines(filePath);
+}
+
+void V3::PoliticalManager::loadPoliticalDefines(std::istream& theStream)
+{
+	politicalDefines.loadPoliticalDefines(theStream);
 }
 
 void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
@@ -411,6 +417,222 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		}
 	}
 	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
+}
+
+void V3::PoliticalManager::limitCountries(const ClayManager& clayManager)
+{
+	const auto landed = std::ranges::count_if(countries | std::views::values, [](const auto& country) {
+		return !country->getSubStates().empty();
+	});
+	const auto surplus = static_cast<int>(landed) - politicalDefines.getMostCountries();
+	if (surplus <= 0)
+		return;
+
+	Log(LogLevel::Info) << "-> Merging decentralized countries, as Vic3 slows down with " << landed << " countries.";
+	const auto merged = mergeNeighboringTribes(surplus, clayManager);
+	Log(LogLevel::Info) << "<> Merged " << merged << " countries with their neighbors, " << landed - merged << " remain.";
+}
+std::map<std::string, std::string> V3::PoliticalManager::getTribalProvinces() const
+{
+	std::map<std::string, std::string> tribalProvinces;
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->getProcessedData().type != "decentralized")
+			continue;
+		for (const auto& subState: country->getSubStates())
+			for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+				tribalProvinces.emplace(provinceID, tag);
+	}
+	return tribalProvinces;
+}
+std::vector<std::vector<std::shared_ptr<V3::SubState>>> V3::PoliticalManager::getSeparateLands(const Country& country, const ClayManager& clayManager)
+{
+	std::map<std::string, std::shared_ptr<SubState>> unvisited; // province, its substate
+	for (const auto& subState: country.getSubStates())
+		for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+			unvisited.emplace(provinceID, subState);
+
+	std::vector<std::vector<std::shared_ptr<SubState>>> lands;
+	for (const auto& firstSubState: country.getSubStates())
+	{
+		std::vector<std::shared_ptr<SubState>> land;
+		std::vector queue = {firstSubState};
+		while (!queue.empty())
+		{
+			const auto subState = queue.back();
+			queue.pop_back();
+			if (std::ranges::find(land, subState) != land.end())
+				continue;
+			// Provinces only leave the unvisited together with their entire substate, so this one is either all there or already in another land.
+			const auto& provinces = subState->getProvinces();
+			if (provinces.empty() || !unvisited.contains(provinces.begin()->first))
+				continue;
+			land.push_back(subState);
+			for (const auto& provinceID: provinces | std::views::keys)
+			{
+				unvisited.erase(provinceID);
+				for (const auto& neighborID: clayManager.getProvinceNeighbors(provinceID))
+					if (const auto& neighbor = unvisited.find(neighborID); neighbor != unvisited.end() && neighbor->second != subState)
+						queue.push_back(neighbor->second);
+			}
+		}
+		if (!land.empty())
+			lands.push_back(land);
+	}
+	return lands;
+}
+void V3::PoliticalManager::gatherScatteredTribes(const ClayManager& clayManager) const
+{
+	Log(LogLevel::Info) << "-> Gathering scattered decentralized countries.";
+	auto counter = 0;
+	auto tribalProvinces = getTribalProvinces();
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->getProcessedData().type != "decentralized" || country->humanPlayed())
+			continue;
+		const auto lands = getSeparateLands(*country, clayManager);
+		if (lands.size() < 2)
+			continue;
+
+		// They stay where their capital is, or if they lost it, where most of them live.
+		const auto home = std::ranges::max_element(lands, {}, [&country](const auto& land) {
+			size_t provinces = 0;
+			for (const auto& subState: land)
+				provinces += subState->getProvinces().size();
+			return std::pair(std::ranges::any_of(land,
+										[&country](const auto& subState) {
+											return subState->getHomeState() && subState->getHomeState()->getName() == country->getProcessedData().capitalStateName;
+										}),
+				 provinces);
+		});
+
+		auto keptSubStates = *home;
+		for (auto land = lands.begin(); land != lands.end(); ++land)
+		{
+			if (land == home)
+				continue;
+			std::map<std::string, int> borders;
+			for (const auto& subState: *land)
+				for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+					for (const auto& neighborID: clayManager.getProvinceNeighbors(provinceID))
+						if (const auto& neighbor = tribalProvinces.find(neighborID); neighbor != tribalProvinces.end() && neighbor->second != tag)
+							++borders[neighbor->second];
+			// Nobody can cut off an island, and colonized neighbors don't get anything for free.
+			if (borders.empty())
+			{
+				keptSubStates.insert(keptSubStates.end(), land->begin(), land->end());
+				continue;
+			}
+
+			const auto& [newOwnerTag, length] = *std::ranges::max_element(borders, {}, [](const auto& border) {
+				return border.second;
+			});
+			const auto& newOwner = countries.at(newOwnerTag);
+			for (const auto& subState: *land)
+			{
+				subState->setOwner(newOwner);
+				newOwner->addSubState(subState);
+				for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+					tribalProvinces.at(provinceID) = newOwnerTag;
+			}
+			++counter;
+		}
+		country->setSubStates(keptSubStates);
+	}
+	Log(LogLevel::Info) << "<> Left " << counter << " lands far from home to neighbors.";
+}
+int V3::PoliticalManager::mergeNeighboringTribes(const int surplus, const ClayManager& clayManager) const
+{
+	const auto tribalProvinces = getTribalProvinces();
+	std::map<std::string, int> sizes;								  // tribe, provinces
+	std::map<std::string, std::map<std::string, int>> borders; // tribe, its neighbors and how many provinces they touch with
+	for (const auto& [provinceID, tag]: tribalProvinces)
+	{
+		++sizes[tag];
+		borders.try_emplace(tag);
+		for (const auto& neighborID: clayManager.getProvinceNeighbors(provinceID))
+			if (const auto& neighbor = tribalProvinces.find(neighborID); neighbor != tribalProvinces.end() && neighbor->second != tag)
+				++borders[tag][neighbor->second];
+	}
+	std::map<std::string, std::optional<std::string>> regions; // tribe, strategic region
+	for (const auto& tag: sizes | std::views::keys)
+		regions.emplace(tag, clayManager.getParentRegionName(countries.at(tag)->getProcessedData().capitalStateName));
+
+	const auto getStanding = [this, &sizes](const std::string& tag) {
+		return std::pair(countries.at(tag)->humanPlayed(), sizes.at(tag));
+	};
+	const auto areKin = [this](const std::string& tag, const std::string& otherTag) {
+		const auto& cultures = countries.at(tag)->getProcessedData().cultures;
+		const auto& otherCultures = countries.at(otherTag)->getProcessedData().cultures;
+		return !cultures.empty() && !otherCultures.empty() && *cultures.begin() == *otherCultures.begin();
+	};
+	const auto shareRegion = [&regions](const std::string& tag, const std::string& otherTag) {
+		return regions.at(tag) && regions.at(tag) == regions.at(otherTag);
+	};
+	const auto findPartner = [&](const std::string& tag) -> std::optional<std::string> {
+		// Kin first, then others from the same region, then whoever shares the longest border.
+		if (const auto& neighbors = borders.at(tag); !neighbors.empty())
+			return std::ranges::max_element(neighbors, {}, [&](const auto& neighbor) {
+				return std::tuple(areKin(tag, neighbor.first), shareRegion(tag, neighbor.first), neighbor.second);
+			})->first;
+
+		// Islanders only have other islanders nearby.
+		std::vector<std::string> islanders;
+		for (const auto& [otherTag, neighbors]: borders)
+			if (otherTag != tag && neighbors.empty() && shareRegion(tag, otherTag))
+				islanders.push_back(otherTag);
+		if (islanders.empty())
+			return std::nullopt;
+		return *std::ranges::max_element(islanders, {}, [&](const auto& otherTag) {
+			return std::pair(areKin(tag, otherTag), sizes.at(otherTag));
+		});
+	};
+
+	auto merged = 0;
+	while (merged < surplus)
+	{
+		// The smallest tribe goes first, so that no tribe outgrows the others. Players stay who they are.
+		std::vector<std::string> tribes;
+		for (const auto& tag: sizes | std::views::keys)
+			if (!countries.at(tag)->humanPlayed())
+				tribes.push_back(tag);
+		std::ranges::stable_sort(tribes, {}, getStanding);
+		std::optional<std::string> partner;
+		const auto smallest = std::ranges::find_if(tribes, [&](const auto& tag) {
+			partner = findPartner(tag);
+			return partner.has_value();
+		});
+		if (smallest == tribes.end())
+			break;
+
+		const auto smallestLeads = getStanding(*smallest) > getStanding(*partner);
+		const auto& leader = smallestLeads ? *smallest : *partner;
+		const auto& follower = smallestLeads ? *partner : *smallest;
+
+		mergeCountry(*countries.at(follower), countries.at(leader));
+		sizes.at(leader) += sizes.at(follower);
+		sizes.erase(follower);
+		for (const auto& [neighbor, length]: borders.at(follower))
+		{
+			borders.at(neighbor).erase(follower);
+			if (neighbor == leader)
+				continue;
+			borders.at(neighbor)[leader] += length;
+			borders.at(leader)[neighbor] += length;
+		}
+		borders.erase(follower);
+		++merged;
+	}
+	return merged;
+}
+void V3::PoliticalManager::mergeCountry(Country& follower, const std::shared_ptr<Country>& leader)
+{
+	for (const auto& subState: follower.getSubStates())
+	{
+		subState->setOwner(leader);
+		leader->addSubState(subState);
+	}
+	follower.setSubStates({});
 }
 
 void V3::PoliticalManager::setupTech()

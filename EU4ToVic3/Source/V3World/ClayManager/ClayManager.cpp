@@ -569,50 +569,98 @@ bool V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 		const auto& owner = politicalManager.getCountry(ownerTag);
 		const auto& homeState = states.at(stateName);
 
-		// form new substate.
-		auto newSubState = std::make_shared<SubState>();
-		newSubState->setOwner(owner);
-		newSubState->setProvinces(availableProvinces);
-		newSubState->setSubStateTypes(subStateEntry.getSubStateTypes());
-		newSubState->setHomeState(homeState);
-		newSubState->setVanillaSubState();
-
-		// How many provinces did we lose in the transfer? Ie. How many of this substate's original provinces were already assigned to some other substate?
-		// We can use this ratio to cut our popcount. Or we could use any other more involved function.
-		// TODO: Use any other more involved function.
-		const double subStateRatio = static_cast<double>(availableProvinces.size()) / static_cast<double>(subStateEntry.getProvinces().size());
-		auto newPops = prepareInjectedSubStatePops(newSubState, subStateRatio, popManager);
-
-		// For VN, transfer original buildings, unscaled at the moment.
-		// TODO: Scale this if necessary.
-		if (vn && vanillaBuildingLoader.getBuildingElements().contains(stateName) && vanillaBuildingLoader.getBuildingElements().at(stateName).contains(ownerTag))
+		// Those cut off from the rest by EU4 countries stand alone, so that they can join their neighbors later.
+		const auto parts = vn ? std::vector{availableProvinces} : splitSeveredProvinces(subStateEntry.getProvinces(), availableProvinces);
+		for (const auto& provinces: parts)
 		{
-			newSubState->setVanillaBuildingElements(vanillaBuildingLoader.getBuildingElements().at(stateName).at(ownerTag));
+			// form new substate.
+			auto newSubState = std::make_shared<SubState>();
+			newSubState->setOwner(owner);
+			newSubState->setProvinces(provinces);
+			newSubState->setSubStateTypes(subStateEntry.getSubStateTypes());
+			newSubState->setHomeState(homeState);
+			newSubState->setVanillaSubState();
+
+			// How many provinces did we lose in the transfer? Ie. How many of this substate's original provinces were already assigned to some other substate?
+			// We can use this ratio to cut our popcount. Or we could use any other more involved function.
+			// TODO: Use any other more involved function.
+			const double subStateRatio = static_cast<double>(provinces.size()) / static_cast<double>(subStateEntry.getProvinces().size());
+			auto newPops = prepareInjectedSubStatePops(newSubState, subStateRatio, popManager);
+
+			// For VN, transfer original buildings, unscaled at the moment.
+			// TODO: Scale this if necessary.
+			if (vn && vanillaBuildingLoader.getBuildingElements().contains(stateName) &&
+				 vanillaBuildingLoader.getBuildingElements().at(stateName).contains(ownerTag))
+			{
+				newSubState->setVanillaBuildingElements(vanillaBuildingLoader.getBuildingElements().at(stateName).at(ownerTag));
+			}
+
+			// and shove.
+			newSubState->setSubStatePops(newPops);
+
+			// and register.
+			homeState->addSubState(newSubState);
+
+			if (replacementOwner) // now we replace.
+			{
+				const auto& newOwner = politicalManager.getCountry(*replacementOwner);
+				newSubState->setOwner(newOwner);
+				newOwner->addSubState(newSubState);
+			}
+			else
+			{
+				owner->addSubState(newSubState);
+			}
+
+			substates.emplace_back(newSubState);
+			action = true;
 		}
-
-		// and shove.
-		newSubState->setSubStatePops(newPops);
-
-		// and register.
-		homeState->addSubState(newSubState);
-
-		if (replacementOwner) // now we replace.
-		{
-			const auto& newOwner = politicalManager.getCountry(*replacementOwner);
-			newSubState->setOwner(newOwner);
-			newOwner->addSubState(newSubState);
-		}
-		else
-		{
-			owner->addSubState(newSubState);
-		}
-
-		substates.emplace_back(newSubState);
-		action = true;
 	}
 	return action;
 }
 
+std::vector<std::set<std::string>> V3::ClayManager::getContiguousProvinces(std::set<std::string> provinceIDs) const
+{
+	std::vector<std::set<std::string>> landmasses;
+	while (!provinceIDs.empty())
+	{
+		std::set<std::string> landmass;
+		std::vector queue = {*provinceIDs.begin()};
+		provinceIDs.erase(provinceIDs.begin());
+		while (!queue.empty())
+		{
+			const auto provinceID = queue.back();
+			queue.pop_back();
+			landmass.emplace(provinceID);
+			for (const auto& neighborID: coastalMapper.getAdjacencies(provinceID))
+				if (provinceIDs.erase(neighborID) > 0)
+					queue.push_back(neighborID);
+		}
+		landmasses.push_back(landmass);
+	}
+	return landmasses;
+}
+std::vector<V3::ProvinceMap> V3::ClayManager::splitSeveredProvinces(const std::set<std::string>& originalProvinceIDs,
+	 const ProvinceMap& availableProvinces) const
+{
+	std::vector<ProvinceMap> parts(1); // The first holds the largest remains of every island and mainland.
+	for (const auto& landmass: getContiguousProvinces(originalProvinceIDs))
+	{
+		std::set<std::string> remains;
+		for (const auto& provinceID: landmass)
+			if (availableProvinces.contains(provinceID))
+				remains.emplace(provinceID);
+		auto pieces = getContiguousProvinces(remains);
+		std::ranges::stable_sort(pieces, std::ranges::greater{}, &std::set<std::string>::size);
+		for (size_t index = 0; index < pieces.size(); ++index)
+		{
+			auto& part = index == 0 ? parts.front() : parts.emplace_back();
+			for (const auto& provinceID: pieces[index])
+				part.emplace(provinceID, availableProvinces.at(provinceID));
+		}
+	}
+	return parts;
+}
 V3::SubStatePops V3::ClayManager::prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
 	 double subStateRatio,
 	 const PopManager& popManager) const

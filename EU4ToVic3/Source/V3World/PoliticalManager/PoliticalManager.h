@@ -74,6 +74,7 @@ class PoliticalManager
 	void loadTreatyArticles(std::istream& theStream);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadPoliticalDefines(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(std::istream& theStream);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -108,6 +109,8 @@ class PoliticalManager
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData);
+	void gatherScatteredTribes(const ClayManager& clayManager) const; // once westernization settles who is decentralized
+	void limitCountries(const ClayManager& clayManager);
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
@@ -149,6 +152,10 @@ class PoliticalManager
 
   private:
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
+	[[nodiscard]] std::map<std::string, std::string> getTribalProvinces() const; // province, decentralized owner
+	[[nodiscard]] static std::vector<std::vector<std::shared_ptr<SubState>>> getSeparateLands(const Country& country, const ClayManager& clayManager);
+	[[nodiscard]] int mergeNeighboringTribes(int surplus, const ClayManager& clayManager) const;
+	static void mergeCountry(Country& follower, const std::shared_ptr<Country>& leader);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
