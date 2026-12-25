@@ -7,9 +7,9 @@ required third-party packages. With numpy and Pillow installed, `gen_state_regio
 ## Layout
 
 - `tools/gen_eu4_blankmod.py` regenerates the blankMod files that must be derived from vanilla. These are the state
-  regions, `99_dynamic`, history global/ai/cultures/political movements, `common/cultures/00_cultures.txt` (vanilla
-  plus the converter's name lists from `eu4_culture_names.txt`), the objectives patch and the CoA templates. It also
-  deletes obsolete copies. The docstring has the full list. At the end it runs `tools/gen_third_odyssey.py`.
+  regions, `99_dynamic`, history global/ai/cultures/political movements, the objectives patch and the
+  CoA templates. It also deletes obsolete copies. The docstring has the full list. At the end it runs
+  `tools/gen_third_odyssey.py`.
 - `tools/gen_third_odyssey.py` writes `configurables/third_odyssey/map_data/state_regions/05_north_america.txt` from the
   blankMod copy plus the Third Odyssey state split (Elysia takes the Chesapeake). It stops when vanilla moved any of
   the provinces or hubs involved, so the split gets a human look. From the installed Vic3 it also writes the city and
@@ -21,7 +21,7 @@ required third-party packages. With numpy and Pillow installed, `gen_state_regio
   - `loc_key_collisions.py`: finds blankMod loc keys whose hash collides with one of the game's
   - `check_refs.py`: reference checker for the blankMod and DW
   - `check_output.py`: checker for a finished conversion
-- `tools/edit_culture_map.py`, `culturefields.py`, `namecheck.py`, `objdiff.py` and `textdiff.py` are small one-off
+- `tools/edit_culture_map.py`, `objdiff.py` and `textdiff.py` are small one-off
   helpers from the 1.15 update.
 
 ## Paths
@@ -40,8 +40,9 @@ python blankmod_tools/check_output.py <path to a converted mod folder>
 `configurables/decentralized_world` is maintained by hand. States and pops are split by map region, same file names for
 both, and its cultures are in the blankMod's `02_decentralized_cultures.txt`.
 
-`eu4_culture_names.txt` was extracted once with `--extract-names` from the 1.13 blankMod
-`common/cultures/00_cultures.txt` (commit 9d9b223f).
+`common/cultures` stays vanilla: Vic3 cultures keep the names the game gives them, and the blankMod only adds cultures the
+game lacks. A generated culture borrows names from the vic3 cultures `name_list_map.txt` points to. `name_lists.txt` has only
+the peoples Vic3 knows nothing of.
 
-On `check_output.py`: `vanilla_culture_rewritten`, `vanilla_religion_rewritten` and `metadata_replace_path` for
-cultures/religions are expected for EU4ToVic3. It keeps `common/cultures` and `common/religions` in `replace_paths`.
+On `check_output.py`: `vanilla_religion_rewritten` and `metadata_replace_path` for religions are expected for EU4ToVic3. It keeps
+`common/religions` in `replace_paths`.

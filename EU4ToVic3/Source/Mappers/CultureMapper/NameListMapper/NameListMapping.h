@@ -1,6 +1,7 @@
 #ifndef NAME_LIST_MAPPING_H
 #define NAME_LIST_MAPPING_H
 #include "Parser.h"
+#include <vector>
 
 namespace mappers
 {
@@ -11,14 +12,17 @@ class NameListMapping: commonItems::parser
 
 	[[nodiscard]] const auto& getCulture() const { return culture; }
 	[[nodiscard]] const auto& getCultureGroup() const { return cultureGroup; }
-	[[nodiscard]] const auto& getNamePool() const { return namePool; }
+	[[nodiscard]] const auto& getNamePools() const { return namePools; }
+	[[nodiscard]] const auto& getVic3Cultures() const { return vic3Cultures; }
 
   private:
 	void registerkeys();
 
 	std::string culture;
 	std::string cultureGroup;
-	std::string namePool;
+	// More than one means we merge them.
+	std::vector<std::string> namePools;
+	std::vector<std::string> vic3Cultures;
 };
 } // namespace mappers
 

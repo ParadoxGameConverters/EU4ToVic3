@@ -21,7 +21,7 @@ class CultureDefinitionLoader: commonItems::parser
 
 	std::map<std::string, CultureDef> cultureDefinitions;
 	bool skipProcessing = true; // skip processing for cultures not loaded from 99_<...>.txt!
-	bool skipExport = true;		 // skip export for cultures loaded from */blankMod/*
+	bool skipExport = true;		 // skip export for cultures not loaded from 99_<...>.txt!
 };
 } // namespace mappers
 

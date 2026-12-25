@@ -18,7 +18,10 @@ void mappers::NameListMapping::registerkeys()
 		cultureGroup = commonItems::getString(theStream);
 	});
 	registerKeyword("name_pool", [this](std::istream& theStream) {
-		namePool = commonItems::getString(theStream);
+		namePools.emplace_back(commonItems::getString(theStream));
+	});
+	registerKeyword("vic3", [this](std::istream& theStream) {
+		vic3Cultures.emplace_back(commonItems::getString(theStream));
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

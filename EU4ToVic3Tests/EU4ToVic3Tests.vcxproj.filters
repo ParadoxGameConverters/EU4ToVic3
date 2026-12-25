@@ -756,6 +756,15 @@
     <Filter Include="TestFiles\eu4installation\common\country_tags">
       <UniqueIdentifier>{826e227a-3c44-4f98-8599-9251c402a8c9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\mod\culturemod">
+      <UniqueIdentifier>{460f623c-d8d7-4312-b05b-b5bda1433249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\mod\culturemod\common">
+      <UniqueIdentifier>{d904ebe1-2620-4df9-829e-fea42c3e4076}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\mod\culturemod\common\cultures">
+      <UniqueIdentifier>{f4ad3906-41a7-497d-b08e-795803b8530f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="TestFiles\mod\themod">
       <UniqueIdentifier>{837641fe-c3ce-417f-a374-831e6127b64d}</UniqueIdentifier>
     </Filter>
@@ -1156,6 +1165,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu4installation\map\positions.txt">
       <Filter>TestFiles\eu4installation\map</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\mod\culturemod\common\cultures\99_mod_cultures.txt">
+      <Filter>TestFiles\mod\culturemod\common\cultures</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <Filter>TestFiles\mod</Filter>
