@@ -1,0 +1,48 @@
+Checks: "*,
+        -abseil-*,
+        -altera-*,
+        -android-*,
+        -bugprone-exception-escape,
+        -cert-err58-cpp,
+        -clang-diagnostic-padded,
+        -cppcoreguidelines-avoid-goto,
+        -cppcoreguidelines-owning-memory,
+        -fuchsia-*,
+        -google-*,
+        -hicpp-avoid-goto,
+        -hicpp-braces-around-statements,
+        -hicpp-signed-bitwise,
+        -llvm*,
+        -modernize-use-trailing-return-type,
+        -modernize-type-traits,
+        -readability-else-after-return,
+        -readability-braces-around-statements,
+        -readability-static-accessed-through-instance,
+        -readability-avoid-const-params-in-decls,
+        -zircon-*,
+"
+WarningsAsErrors: 'readability-identifier-naming'
+HeaderFilterRegex: ""
+ExcludeHeaderFilterRegex: '.*Fronter|commonItems.*|.*rakaly\.h'
+CheckOptions:
+  # Types are CamelCase, functions, methods, members, parameters and variables camelBack. Names that open with an
+  # acronym (EU4Path, PMs, V3Tag, IDs) or are UPPER_CASE constants (GREAT_POWER_COUNT) are left alone. Namespaces are
+  # not checked: EU4, V3, mappers and commonItems each keep their own.
+  - { key: readability-identifier-naming.ClassCase,                 value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,                value: CamelCase }
+  - { key: readability-identifier-naming.UnionCase,                 value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,                  value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,          value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase,             value: CamelCase }
+  - { key: readability-identifier-naming.TypedefCase,               value: CamelCase }
+  - { key: readability-identifier-naming.ConceptCase,               value: CamelCase }
+  - { key: readability-identifier-naming.TypeTemplateParameterCase, value: CamelCase }
+  - { key: readability-identifier-naming.FunctionCase,              value: camelBack }
+  - { key: readability-identifier-naming.MethodCase,                value: camelBack }
+  - { key: readability-identifier-naming.MemberCase,                value: camelBack }
+  - { key: readability-identifier-naming.MemberIgnoredRegexp,       value: '^[A-Z]([A-Z]|[0-9]).*' }
+  - { key: readability-identifier-naming.ParameterCase,             value: camelBack }
+  - { key: readability-identifier-naming.ParameterIgnoredRegexp,    value: '^[A-Z]([A-Z]|[0-9]).*' }
+  - { key: readability-identifier-naming.VariableCase,              value: camelBack }
+  - { key: readability-identifier-naming.VariableIgnoredRegexp,     value: '^[A-Z]([A-Z]|[0-9]).*' }
+  - { key: readability-identifier-naming.MacroDefinitionCase,       value: UPPER_CASE }

@@ -87,6 +87,7 @@ class CultureMapper: commonItems::parser
 		 const std::filesystem::path& cultureHeritagesPath,
 		 const std::filesystem::path& cultureLanguagesPath,
 		 const std::filesystem::path& cultureTraditionsPath,
+		 const std::filesystem::path& cultureObsessionsPath,
 		 const V3::ClayManager& clayManager,
 		 const EU4::CultureLoader& cultureLoader,
 		 const EU4::ReligionLoader& religionLoader,
