@@ -49,8 +49,10 @@ TEST(V3World_CountryDefinitionLoaderTests, vanillaCountryTypeSurvivesHsv360Color
 	vanilla << "secondary_unit_color = rgb { 1 2 3 }\n";
 	vanilla << "tertiary_unit_color = hsv { 0.5 0.5 0.5 }\n";
 	vanilla << "country_type = colonial\n";
+	vanilla << "tier = kingdom\n";
 	country.storeVanillaCountryType(vanilla);
 
 	ASSERT_TRUE(country.getVanillaData());
 	EXPECT_EQ("colonial", country.getVanillaData()->vanillaType);
+	EXPECT_EQ("kingdom", country.getVanillaData()->vanillaTier);
 }

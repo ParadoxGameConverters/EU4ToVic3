@@ -7,7 +7,6 @@ namespace mappers
 {
 class ProductionMethodEntry: commonItems::parser
 {
-
   public:
 	ProductionMethodEntry() = default;
 	explicit ProductionMethodEntry(std::istream& theStream);

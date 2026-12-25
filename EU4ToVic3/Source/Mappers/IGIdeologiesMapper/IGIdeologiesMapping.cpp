@@ -7,6 +7,7 @@
 #include "ParserHelpers.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include <algorithm>
 
 mappers::IGIdeologiesMapping::IGIdeologiesMapping(std::istream& theStream)
 {
@@ -106,127 +107,81 @@ bool mappers::IGIdeologiesMapping::matchCountry(const V3::Country& country,
 	 const ReligionMapper& religionMapper,
 	 const V3::ClayManager& clayManager) const
 {
-	if (!country.getSourceCountry())
-		return false;
 	const auto& srcCountry = country.getSourceCountry();
+	if (!srcCountry)
+		return false;
+	if (!cultureTraitsMatch(country, cultureMapper) || !religionTraitsMatch(country, religionMapper))
+		return false;
+	if (!eu4ReligionAndGovernmentMatch(*srcCountry) || !standingMatches(*srcCountry))
+		return false;
+	return capitalMatches(country, clayManager) && lawsMatch(country);
+}
 
-	if (!heritageTraits.empty())
+bool mappers::IGIdeologiesMapping::cultureTraitsMatch(const V3::Country& country, const CultureMapper& cultureMapper) const
+{
+	// Each kind of trait the mapping asks for must be found in at least one of the country's cultures.
+	auto heritageFound = heritageTraits.empty();
+	auto languageFound = languageTraits.empty();
+	auto traditionFound = traditionTraits.empty();
+	const auto& definitions = cultureMapper.getV3CultureDefinitions();
+	for (const auto& culture: country.getProcessedData().cultures)
 	{
-		bool match = false;
-		for (const auto& trait: heritageTraits)
-		{
-			for (const auto& culture: country.getProcessedData().cultures)
-				if (cultureMapper.getV3CultureDefinitions().contains(culture) && cultureMapper.getV3CultureDefinitions().at(culture).heritage == trait)
-					match = true;
-		}
-		if (!match)
-			return false;
+		const auto& definitionItr = definitions.find(culture);
+		if (definitionItr == definitions.end())
+			continue;
+		const auto& definition = definitionItr->second;
+		heritageFound |= heritageTraits.contains(definition.heritage);
+		languageFound |= languageTraits.contains(definition.language);
+		traditionFound |= std::ranges::any_of(definition.traditions, [this](const auto& tradition) {
+			return traditionTraits.contains(tradition);
+		});
 	}
-	if (!languageTraits.empty())
-	{
-		bool match = false;
-		for (const auto& trait: languageTraits)
-		{
-			for (const auto& culture: country.getProcessedData().cultures)
-				if (cultureMapper.getV3CultureDefinitions().contains(culture) && cultureMapper.getV3CultureDefinitions().at(culture).language == trait)
-					match = true;
-		}
-		if (!match)
-			return false;
-	}
-	if (!traditionTraits.empty())
-	{
-		bool match = false;
-		for (const auto& trait: traditionTraits)
-		{
-			for (const auto& culture: country.getProcessedData().cultures)
-				if (cultureMapper.getV3CultureDefinitions().contains(culture) && cultureMapper.getV3CultureDefinitions().at(culture).traditions.contains(trait))
-					match = true;
-		}
-		if (!match)
-			return false;
-	}
+	return heritageFound && languageFound && traditionFound;
+}
 
-	if (!religionTraits.empty())
-	{
-		bool match = false;
-		const auto& religion = country.getProcessedData().religion;
-		for (const auto& trait: religionTraits)
-			if (religionMapper.getV3ReligionDefinitions().contains(religion) && religionMapper.getV3ReligionDefinitions().at(religion).heritage == trait)
-				match = true;
-		if (!match)
-			return false;
-	}
+bool mappers::IGIdeologiesMapping::religionTraitsMatch(const V3::Country& country, const ReligionMapper& religionMapper) const
+{
+	if (religionTraits.empty())
+		return true;
+	const auto& definitions = religionMapper.getV3ReligionDefinitions();
+	const auto& definitionItr = definitions.find(country.getProcessedData().religion);
+	return definitionItr != definitions.end() && religionTraits.contains(definitionItr->second.heritage);
+}
 
-	if (!eu4Religions.empty())
-	{
-		if (!eu4Religions.contains(srcCountry->getReligion()))
-			return false;
-	}
+bool mappers::IGIdeologiesMapping::eu4ReligionAndGovernmentMatch(const EU4::Country& srcCountry) const
+{
+	if (!eu4Religions.empty() && !eu4Religions.contains(srcCountry.getReligion()))
+		return false;
+	if (!eu4Govs.empty() && !eu4Govs.contains(srcCountry.getGovernment()))
+		return false;
+	const auto ideaFound = eu4Ideas.empty() || std::ranges::any_of(eu4Ideas, [&srcCountry](const auto& idea) {
+		return srcCountry.getNationalIdeas().contains(idea);
+	});
+	const auto reformFound = eu4Reforms.empty() || std::ranges::any_of(eu4Reforms, [&srcCountry](const auto& reform) {
+		return srcCountry.getReforms().contains(reform);
+	});
+	return ideaFound && reformFound;
+}
 
-	if (!eu4Govs.empty())
-	{
-		if (!eu4Govs.contains(srcCountry->getGovernment()))
-			return false;
-	}
+bool mappers::IGIdeologiesMapping::standingMatches(const EU4::Country& srcCountry) const
+{
+	if (colony && srcCountry.isColony() != *colony)
+		return false;
+	if (emperorOfChina && srcCountry.isCelestialEmperor() != *emperorOfChina)
+		return false;
+	return !HREmperor || srcCountry.isHREmperor() == *HREmperor;
+}
 
-	if (!eu4Ideas.empty())
-	{
-		bool match = false;
-		for (const auto& idea: eu4Ideas)
-			if (srcCountry->getNationalIdeas().contains(idea))
-				match = true;
-		if (!match)
-			return false;
-	}
+bool mappers::IGIdeologiesMapping::capitalMatches(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	return capitals.empty() || std::ranges::any_of(capitals, [&country, &clayManager](const auto& region) {
+		return clayManager.stateIsInRegion(country.getProcessedData().capitalStateName, region);
+	});
+}
 
-	if (!eu4Reforms.empty())
-	{
-		bool match = false;
-		for (const auto& reform: eu4Reforms)
-			if (srcCountry->getReforms().contains(reform))
-				match = true;
-		if (!match)
-			return false;
-	}
-
-	if (!capitals.empty())
-	{
-		bool match = false;
-		for (const auto& region: capitals)
-			if (clayManager.stateIsInRegion(country.getProcessedData().capitalStateName, region))
-				match = true;
-		if (!match)
-			return false;
-	}
-
-	if (!laws.empty())
-	{
-		bool match = false;
-		for (const auto& law: laws)
-			if (country.getProcessedData().laws.contains(law))
-				match = true;
-		if (!match)
-			return false;
-	}
-
-	if (colony)
-	{
-		if (srcCountry->isColony() != *colony)
-			return false;
-	}
-
-	if (emperorOfChina)
-	{
-		if (srcCountry->isCelestialEmperor() != *emperorOfChina)
-			return false;
-	}
-
-	if (HREmperor)
-	{
-		if (srcCountry->isHREmperor() != *HREmperor)
-			return false;
-	}
-
-	return true;
+bool mappers::IGIdeologiesMapping::lawsMatch(const V3::Country& country) const
+{
+	return laws.empty() || std::ranges::any_of(laws, [&country](const auto& law) {
+		return country.getProcessedData().laws.contains(law);
+	});
 }
