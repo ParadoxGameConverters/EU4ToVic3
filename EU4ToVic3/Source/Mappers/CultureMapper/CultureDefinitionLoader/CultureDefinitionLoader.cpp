@@ -161,15 +161,9 @@ void mappers::CultureDefinitionLoader::loadDefinitions(const commonItems::ModFil
 		if (fileName.extension() != ".txt")
 			continue;
 
-		if (fileName.string().find("99_") != std::string::npos)
-			skipProcessing = false;
-		else
-			skipProcessing = true;
-
-		if (fileName.string().find("blankMod") != std::string::npos)
-			skipExport = true;
-		else
-			skipExport = false;
+		// Only 99_ files are ours to key and export. Vic3 has the rest already, from its own files or from blankMod.
+		skipProcessing = !fileName.filename().string().starts_with("99_");
+		skipExport = skipProcessing;
 
 		parseFile(fileName);
 	}

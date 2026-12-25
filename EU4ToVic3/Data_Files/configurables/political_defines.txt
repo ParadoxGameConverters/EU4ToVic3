@@ -1,0 +1,18 @@
+# What the political side of the conversion goes by.
+
+# Who may lead an interest group as ruler (common/government_types). A republic elects its ruler only with a law that gives votes: a
+# presidential republic or a single party seats its ruler as the leader of their group, a parliament the leader of its strongest
+# governing group. Without votes it's an oligarchy or a dictatorship, whose ruler may lead no group, except that the parliaments of these
+# primary cultures elect anyway (gov_american_parliamentary).
+franchise_laws = { law_census_voting law_labour_suffrage law_landed_voting law_single_party_state law_universal_suffrage law_wealth_voting }
+electing_parliament_cultures = { yankee dixie afro_american cajun }
+
+# The group an elected ruler leads when their country's idea groups don't point to any (see idea_effects.txt).
+elected_ruler_interest_group = ig_landowners
+
+# Who becomes decentralized. Of the countries with a civlevel of 20 or less only tribes do, those with one of these EU4 governments. A
+# monarchy, republic or theocracy with poor tech is still a state, and Vic3 has those as unrecognized.
+tribal_governments = { tribal native }
+
+# Hordes have a tribal government in EU4, but they're states as well (the Kazakh hordes in Vic3), so tribes with these reforms are too.
+tribal_state_reforms = { steppe_horde great_mongol_state_reform tribe_becomes_horde_reform }

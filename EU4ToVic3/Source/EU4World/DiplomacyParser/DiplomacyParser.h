@@ -14,6 +14,7 @@ class DiplomacyParser: commonItems::parser
 
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
 	void addAgreement(const EU4Agreement& agreement) { agreements.emplace_back(agreement); }
+	void transferSubjects(const std::string& oldOverlordTag, const std::string& newOverlordTag);
 
   private:
 	void registerKeys();

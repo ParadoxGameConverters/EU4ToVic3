@@ -5,13 +5,16 @@
 #include "CountryManager/EU4Country.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
+#include "DatingData.h"
 #include "Loaders/CultureLoader/CultureLoader.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/LocalizationLoader/EU4LocalizationLoader.h"
 #include "Loaders/ReligionLoader/ReligionLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "PopulationSetupMapper/PopulationSetupMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include "gtest/gtest.h"
@@ -21,7 +24,75 @@
 namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	return std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
 }
+
+// A country that got this far in EU4, in a world whose leader is at 90 techs. Cultures: vculture1 scores 5 for westernization, vculture2 10.
+V3::ProcessedData westernize(const std::string& culture,
+	 const std::string& government,
+	 const int techs,
+	 const Configuration::EUROCENTRISM eurocentrism = Configuration::EUROCENTRISM::EuroCentric,
+	 const bool landed = true)
+{
+	mappers::CultureMapper cultureMapper;
+	std::stringstream westernization;
+	westernization << "link = { westernization = 5 traits = { heritage_trait_1 } }\n";
+	westernization << "link = { westernization = 10 traits = { heritage_trait_2 } }\n";
+	cultureMapper.loadWesternizationRules(westernization);
+	cultureMapper.loadCultureDefinitions(modFS);
+	mappers::PopulationSetupMapper populationSetupMapper;
+	std::stringstream setup("link = { effect = any_literacy literacy = 0 } link = { effect = any_wealth averagedev = 0 }");
+	populationSetupMapper.loadMappingRules(setup);
+
+	std::stringstream input;
+	input << "technology = { adm_tech = " << techs << " dip_tech = 0 mil_tech = 0 }\n";
+	input << "government = { " << government << " }\n";
+	V3::Country country;
+	country.setSourceCountry(std::make_shared<EU4::Country>("TAG", input));
+	if (landed)
+		country.addSubState(std::make_shared<V3::SubState>());
+	V3::ProcessedData data;
+	data.cultures = {culture};
+	country.setProcessedData(data);
+
+	country.determineWesternizationWealthAndLiteracy(90,
+		 0,
+		 cultureMapper,
+		 mappers::ReligionMapper(),
+		 eurocentrism,
+		 Configuration::STARTDATE::Vanilla,
+		 DatingData(),
+		 populationSetupMapper,
+		 V3::PoliticalDefinesLoader());
+	return country.getProcessedData();
+}
+
+// Tibet, whose EU4 capital was in Lhasa.
+V3::Country prepTibet(V3::ClayManager& clayManager)
+{
+	const auto lhasa = makeSubState("STATE_LHASA");
+	lhasa->addHistoricalCapitals({"TIB"});
+	clayManager.addSubState(lhasa);
+
+	const auto eu4Tibet = std::make_shared<EU4::Country>();
+	eu4Tibet->setTag("TIB");
+	V3::Country tibet;
+	tibet.setTag("TIB");
+	tibet.setSourceCountry(eu4Tibet);
+	return tibet;
+}
+
+void convert(V3::Country& country, const V3::ClayManager& clayManager)
+{
+	mappers::CultureMapper cultureMapper;
+	country.convertFromEU4Country(clayManager, cultureMapper, {}, {}, {}, {}, {}, false);
+}
+} // namespace
 
 TEST(V3World_CountryTests, DefaultsDefaultToDefaults)
 {
@@ -138,6 +209,59 @@ TEST(V3World_CountryTests, CountryWillNotOverrideVic3colorWithEU4ColorIfNone)
 	EXPECT_EQ(commonItems::Color(std::array{4, 5, 6}), country.getProcessedData().color);
 }
 
+TEST(V3World_CountryTests, TierComesFromEU4RankEvenIfVic3KnowsTheCountry)
+{
+	const V3::ClayManager clayManager;
+	mappers::CultureMapper culMapper;
+	mappers::CountryTierMapper tierMapper;
+	tierMapper.loadMappingRules("TestFiles/configurables/country_tiers.txt");
+
+	V3::Country france;
+	std::stringstream vanilla("country_type = recognized tier = empire");
+	france.initializeCountry(vanilla);
+	const auto srcCountry = std::make_shared<EU4::Country>();
+	srcCountry->setTag("FRA");
+	srcCountry->setGovernmentRank(2);
+	france.setSourceCountry(srcCountry);
+
+	france.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, tierMapper, true);
+	EXPECT_EQ("grand_principality", france.getProcessedData().tier); // a kingdom without any states is a small one.
+}
+
+TEST(V3World_CountryTests, DownTieringSparesOnlyVic3Empires)
+{
+	const V3::ClayManager clayManager;
+	mappers::CultureMapper culMapper;
+	mappers::CountryTierMapper tierMapper;
+	tierMapper.loadMappingRules("TestFiles/configurables/country_tiers.txt");
+	const auto srcCountry = std::make_shared<EU4::Country>();
+	srcCountry->setGovernmentRank(3);
+
+	// Decentralized World has a tribal China, but in Vic3 itself it's an empire.
+	V3::Country china;
+	std::stringstream decentralizedChina("country_type = decentralized tier = principality");
+	std::stringstream vanillaChina("country_type = unrecognized tier = empire");
+	china.initializeCountry(decentralizedChina);
+	china.storeVanillaCountryType(vanillaChina);
+	china.setSourceCountry(srcCountry);
+	china.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, tierMapper, true);
+	EXPECT_EQ("empire", china.getProcessedData().tier);
+
+	V3::Country spain;
+	std::stringstream vanillaSpain("country_type = recognized tier = kingdom");
+	spain.initializeCountry(vanillaSpain);
+	spain.setSourceCountry(srcCountry);
+	spain.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, tierMapper, true);
+	EXPECT_EQ("grand_principality", spain.getProcessedData().tier); // as a kingdom without any states
+
+	V3::Country proudSpain; // not downtiered
+	std::stringstream vanillaSpain2("country_type = recognized tier = kingdom");
+	proudSpain.initializeCountry(vanillaSpain2);
+	proudSpain.setSourceCountry(srcCountry);
+	proudSpain.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, tierMapper, false);
+	EXPECT_EQ("empire", proudSpain.getProcessedData().tier);
+}
+
 TEST(V3World_CountryTests, LocalizationsAreAvailable)
 {
 	const V3::ClayManager clayManager;
@@ -237,6 +361,54 @@ TEST(V3World_CountryTests, CountryCanSpeedCopyVanillaData)
 	EXPECT_TRUE(country.getProcessedData().is_named_from_capital);
 	EXPECT_EQ("The country", country.getProcessedData().namesByLanguage.at("english"));
 	EXPECT_EQ("The adjective", country.getProcessedData().adjectivesByLanguage.at("english"));
+}
+
+TEST(V3World_CountryTests, VanillaCapitalWeLostMovesToStateWeHold)
+{
+	std::stringstream input;
+	input << "country_type = decentralized capital = STATE_TEST_1 is_named_from_capital = yes";
+	V3::Country country;
+	country.setTag("AAA");
+	country.initializeCountry(input);
+	country.addSubState(makeSubState("STATE_TEST_2"));
+
+	country.copyVanillaData(V3::LocalizationLoader(), EU4::EU4LocalizationLoader());
+
+	EXPECT_EQ("STATE_TEST_2", country.getProcessedData().capitalStateName);
+	EXPECT_FALSE(country.getProcessedData().is_named_from_capital);
+}
+
+TEST(V3World_CountryTests, LostCapitalMovesToStateWeHold)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+	tibet.addSubState(makeSubState("STATE_NGARI")); // someone took Lhasa
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_NGARI", tibet.getProcessedData().capitalStateName);
+}
+
+TEST(V3World_CountryTests, SplitStateKeepsItsHistoricalCapital)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+	tibet.addSubState(makeSubState("STATE_NGARI"));
+	tibet.addSubState(makeSubState("STATE_LHASA")); // the capital's province is gone, but the rest of Lhasa is ours
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_LHASA", tibet.getProcessedData().capitalStateName);
+}
+
+TEST(V3World_CountryTests, LandlessCountryKeepsItsHistoricalCapital)
+{
+	V3::ClayManager clayManager;
+	auto tibet = prepTibet(clayManager);
+
+	convert(tibet, clayManager);
+
+	EXPECT_EQ("STATE_LHASA", tibet.getProcessedData().capitalStateName);
 }
 
 TEST(V3World_CountryTests, CountryWontSpeedCopyMissingVanillaData)
@@ -539,41 +711,128 @@ TEST(V3World_CountryTests, RelationsStayWithinVic3Bounds)
 	EXPECT_EQ(100, relation.getRelations());
 }
 
-TEST(V3World_CountryTests, ElectedRulersLeadTheirInterestGroup)
+TEST(V3World_CountryTests, EurocentrismCapsCivLevelButNeverRaisesIt)
 {
-	V3::Character president;
-	president.ruler = true;
-	president.interestGroup = "ig_landowners";
-	V3::Character general; // not the ruler, stays a plain member.
-	general.general = true;
-	general.interestGroup = "ig_armed_forces";
-	V3::Character independent; // a ruler with no IG has nothing to lead.
-	independent.ruler = true;
+	const std::string monarchy = "government = monarchy";
 
-	V3::Country republic;
-	V3::ProcessedData data;
-	data.laws = {"law_presidential_republic"};
-	data.characters = {president, general, independent};
-	republic.setProcessedData(data);
-	republic.letElectedRulerLeadTheirIG();
+	// 6 techs behind the leader is 100, every further one takes 4.
+	EXPECT_DOUBLE_EQ(50, westernize("vculture1", monarchy, 84).civLevel);  // as good as the west, capped by the culture's 5.
+	EXPECT_DOUBLE_EQ(44, westernize("vculture1", monarchy, 70).civLevel);  // below the cap, stays put
+	EXPECT_DOUBLE_EQ(4, westernize("vculture1", monarchy, 60).civLevel);	  // far behind, and stays there
+	EXPECT_DOUBLE_EQ(100, westernize("vculture2", monarchy, 60).civLevel); // the west is the west
 
-	EXPECT_TRUE(republic.getProcessedData().characters[0].igLeader);
-	EXPECT_FALSE(republic.getProcessedData().characters[1].igLeader);
-	EXPECT_FALSE(republic.getProcessedData().characters[2].igLeader);
+	// Without eurocentrism, tech is all there is.
+	EXPECT_DOUBLE_EQ(100, westernize("vculture1", monarchy, 84, Configuration::EUROCENTRISM::VanillaImport).civLevel);
+	EXPECT_DOUBLE_EQ(4, westernize("vculture2", monarchy, 60, Configuration::EUROCENTRISM::VanillaImport).civLevel);
 }
 
-TEST(V3World_CountryTests, MonarchsDoNotLeadTheirInterestGroup)
+TEST(V3World_CountryTests, OnlyTribesBecomeDecentralized)
 {
-	V3::Character king;
-	king.ruler = true;
-	king.interestGroup = "ig_landowners";
+	const auto typeOf = [](const std::string& government, const int techs, const bool landed = true) {
+		return westernize("vculture1", government, techs, Configuration::EUROCENTRISM::EuroCentric, landed).type;
+	};
+	const std::string horde = "government = tribal reform_stack = { reforms = { tribe_mechanic steppe_horde } }";
 
-	V3::Country monarchy;
-	V3::ProcessedData data;
-	data.laws = {"law_monarchy"};
-	data.characters = {king};
-	monarchy.setProcessedData(data);
-	monarchy.letElectedRulerLeadTheirIG();
+	EXPECT_EQ("decentralized", typeOf("government = tribal", 60));
+	EXPECT_EQ("decentralized", typeOf("government = native", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = tribal", 70)); // tribes that kept up are countries
+	EXPECT_EQ("unrecognized", typeOf("government = monarchy", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = republic", 60));
+	EXPECT_EQ("unrecognized", typeOf("government = theocracy", 60));
+	EXPECT_EQ("unrecognized", typeOf(horde, 60));
+	EXPECT_EQ("unrecognized", typeOf("government = tribal", 60, false)); // landless, they return as a country if released
+}
 
-	EXPECT_FALSE(monarchy.getProcessedData().characters[0].igLeader);
+TEST(V3World_CountryTests, OnlyElectedRulersLeadTheirInterestGroup)
+{
+	// Vic3 1.15 at start: "The ruler of Haiti is scripted to be Francisco Xavier de Sequeira but that character does not lead the interest
+	// group of Intelligentsia that they belong to, which is required under Presidential Elective", and under Parliamentary Elective the
+	// ruler "should actually be" the leader of the strongest governing group.
+	const V3::PoliticalDefinesLoader defines; // franchise laws and electing cultures as political_defines.txt has them
+	const auto rulerFor = [&defines](const std::set<std::string>& laws, const std::string& interestGroup, const std::string& culture = "swedish") {
+		V3::Character ruler;
+		ruler.ruler = true;
+		ruler.interestGroup = interestGroup;
+		V3::Character general; // not the ruler, stays a plain member.
+		general.general = true;
+		general.interestGroup = "ig_armed_forces";
+		V3::ProcessedData data;
+		data.laws = laws;
+		data.cultures = {culture};
+		data.characters = {ruler, general};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.electRuler(defines);
+		EXPECT_FALSE(country.getProcessedData().characters.at(1).igLeader);
+		return country.getProcessedData().characters.at(0);
+	};
+
+	const auto king = rulerFor({"law_monarchy", "law_census_voting"}, "ig_devout");
+	EXPECT_TRUE(king.ruler);
+	EXPECT_FALSE(king.igLeader);
+	const auto president = rulerFor({"law_presidential_republic", "law_wealth_voting"}, "ig_industrialists");
+	EXPECT_TRUE(president.ruler);
+	EXPECT_TRUE(president.igLeader);
+	EXPECT_EQ("ig_industrialists", president.interestGroup);
+	const auto oligarch = rulerFor({"law_presidential_republic", "law_oligarchy"}, "ig_industrialists"); // no votes, a presidential oligarchy
+	EXPECT_TRUE(oligarch.ruler);
+	EXPECT_FALSE(oligarch.igLeader);
+	const auto candidate = rulerFor({"law_parliamentary_republic", "law_landed_voting"}, "ig_devout"); // the game seats the strongest leader
+	EXPECT_FALSE(candidate.ruler);
+	EXPECT_TRUE(candidate.igLeader);
+	const auto doge = rulerFor({"law_parliamentary_republic", "law_oligarchy"}, "ig_devout");
+	EXPECT_TRUE(doge.ruler);
+	EXPECT_FALSE(doge.igLeader);
+	const auto american = rulerFor({"law_parliamentary_republic", "law_oligarchy"}, "ig_devout", "yankee"); // they elect anyway
+	EXPECT_FALSE(american.ruler);
+	EXPECT_TRUE(american.igLeader);
+}
+
+TEST(V3World_CountryTests, ElectedRulersWithoutAnInterestGroupLeadTheDefaultOne)
+{
+	V3::PoliticalDefinesLoader defines;
+	std::stringstream input("elected_ruler_interest_group = ig_petty_bourgeoisie");
+	defines.loadPoliticalDefines(input);
+	const auto groupFor = [&defines](const std::string& governance) {
+		V3::Character ruler;
+		ruler.ruler = true;
+		V3::ProcessedData data;
+		data.laws = {governance, "law_landed_voting"};
+		data.characters = {ruler};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.electRuler(defines);
+		return country.getProcessedData().characters.at(0).interestGroup;
+	};
+
+	EXPECT_EQ("ig_petty_bourgeoisie", groupFor("law_presidential_republic"));
+	EXPECT_EQ("ig_petty_bourgeoisie", groupFor("law_parliamentary_republic"));
+	EXPECT_EQ("", groupFor("law_monarchy")); // the game picks one for kings.
+}
+
+TEST(V3World_CountryTests, AdministrationsCoverTheTargetAndNoMore)
+{
+	const auto countLevels = [](const double target) {
+		const auto state = std::make_shared<V3::State>();
+		const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+		subState->setIncorporated(true);
+		subState->addPop(V3::Pop("culture", "religion", "peasants", 1000));
+		V3::Country country;
+		country.addSubState(subState);
+		V3::Building admin;
+		admin.setName("building_government_administration");
+		country.distributeGovAdmins(target, 50, {}, admin);
+
+		int levels = 0;
+		for (const auto& building: subState->getBuildings())
+			levels += building->getLevel();
+		return levels;
+	};
+
+	EXPECT_EQ(0, countLevels(-80)); // the free bureaucracy is enough.
+	EXPECT_EQ(0, countLevels(0));
+	EXPECT_EQ(1, countLevels(10));
+	EXPECT_EQ(1, countLevels(50));
+	EXPECT_EQ(2, countLevels(60));
+	EXPECT_EQ(2, countLevels(100));
 }

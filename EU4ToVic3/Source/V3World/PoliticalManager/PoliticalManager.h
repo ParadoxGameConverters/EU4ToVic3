@@ -14,6 +14,7 @@
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
 #include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
 #include "Loaders/TreatyArticleLoader/TreatyArticleLoader.h"
@@ -72,6 +73,7 @@ class PoliticalManager
 	void loadTreatyArticles(const commonItems::ModFilesystem& modFS);
 	void loadTreatyArticles(std::istream& theStream);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(const std::filesystem::path& filePath);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -109,6 +111,7 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
+	static void fitLawsToSubjects(Country& country); // once overlords are known
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& eu4Agreements, const date& conversionDate);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
@@ -153,6 +156,7 @@ class PoliticalManager
 	[[nodiscard]] static bool canHoldRivalry(Country& country);
 	[[nodiscard]] static bool canHoldSubjectPact(const Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] static bool isTreatyPortSite(const SubState& subState);
@@ -187,6 +191,7 @@ class PoliticalManager
 	mappers::LawMapper lawMapper;
 	mappers::DiplomaticMapper diplomaticMapper;
 	mappers::CharacterTraitMapper characterTraitMapper;
+	PoliticalDefinesLoader politicalDefines;
 	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::CountryTierMapper countryTierMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;

@@ -163,10 +163,10 @@ void EU4::CountryManager::injectColorsIntoCountries()
 	Log(LogLevel::Info) << "<> " << counter << " countries needed updating.";
 }
 
-void EU4::CountryManager::mergeNations()
+void EU4::CountryManager::mergeNations(DiplomacyParser& diplomacyParser)
 {
 	if (nationMergeMapper.getMergeDaimyos())
-		uniteJapan();
+		uniteJapan(diplomacyParser);
 
 	for (const auto& mergeBlock: nationMergeMapper.getMergeBlocks())
 		if (mergeBlock.shouldMerge() && !mergeBlock.getMaster().empty())
@@ -186,12 +186,28 @@ void EU4::CountryManager::mergeNations()
 					Log(LogLevel::Debug) << "Country " << slaveTag << " in configurables/merge_nations.txt does not exist in the save! Skipping.";
 					continue;
 				}
-				master->eatCountry(slave);
+				mergeCountry(master, slave, diplomacyParser);
 			}
 		}
 }
 
-void EU4::CountryManager::uniteJapan()
+void EU4::CountryManager::mergeCountry(const std::shared_ptr<Country>& master, const std::shared_ptr<Country>& slave, DiplomacyParser& diplomacyParser) const
+{
+	const auto& masterTag = master->getTag();
+	const auto& slaveTag = slave->getTag();
+	if (masterTag == slaveTag)
+		return;
+
+	master->eatCountry(slave);
+
+	// Their subjects are ours now. If we were theirs, we're nobody's.
+	for (const auto& country: countries | std::views::values)
+		if (country->getOverLord() == slaveTag)
+			country->setOverLord(country->getTag() == masterTag ? "" : masterTag);
+	diplomacyParser.transferSubjects(slaveTag, masterTag);
+}
+
+void EU4::CountryManager::uniteJapan(DiplomacyParser& diplomacyParser)
 {
 	Log(LogLevel::Info) << "-> Uniting Japan";
 
@@ -206,14 +222,20 @@ void EU4::CountryManager::uniteJapan()
 			if (!japan)
 				japan = getCountry(tag); // no japan. elevate the shogun.
 			else
-				japan->eatCountry(country); // yes japan. eat the shogun.
+				mergeCountry(japan, country, diplomacyParser); // yes japan. eat the shogun.
 			break;
 		}
 	}
 
+	if (!japan)
+	{
+		Log(LogLevel::Info) << "- There is neither Japan nor a shogun.";
+		return;
+	}
+
 	for (const auto& country: countries | std::views::values)
 		if (country->isPossibleDaimyo())
-			japan->eatCountry(country);
+			mergeCountry(japan, country, diplomacyParser);
 }
 
 void EU4::CountryManager::injectLocalizations()

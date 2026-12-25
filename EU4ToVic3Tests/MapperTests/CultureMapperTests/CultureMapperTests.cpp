@@ -250,7 +250,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	// link = { eu4group = culture_group name_pool = name_list_test2 }
 	EXPECT_EQ("culture5", def1.name);
 	ASSERT_TRUE(def1.color);
-	EXPECT_EQ("= rgb { 112 254 237 }", (*def1.color).outputRgb());
+	EXPECT_EQ("= rgb { 182 127 65 }", (*def1.color).outputRgb());
 	EXPECT_EQ("testtrait2", def1.heritage);
 	EXPECT_THAT(def1.maleCommonFirstNames, testing::UnorderedElementsAre("male3", "male4"));
 	EXPECT_THAT(def1.femaleCommonFirstNames, testing::UnorderedElementsAre("female3", "female4"));
@@ -269,7 +269,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	// unmapped_culture has no mapping links whatsoever and is scraping defaults
 	EXPECT_EQ("unmapped_culture", def2.name);
 	ASSERT_TRUE(def2.color);
-	EXPECT_EQ("= rgb { 254 61 136 }", (*def2.color).outputRgb());
+	EXPECT_EQ("= rgb { 91 251 103 }", (*def2.color).outputRgb());
 	EXPECT_TRUE(def2.heritage.empty());
 	EXPECT_TRUE(def2.maleCommonFirstNames.empty());
 	EXPECT_TRUE(def2.femaleCommonFirstNames.empty());
@@ -284,6 +284,96 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	EXPECT_EQ(0, culMapper.getWesternizationScoreForCulture("unmapped_culture"));
 	EXPECT_EQ(0, culMapper.getLiteracyScoreForCulture("unmapped_culture"));
 	EXPECT_EQ(0, culMapper.getIndustryScoreForCulture("unmapped_culture"));
+}
+
+TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
+{
+	// Should a game text share eu4_Berta's hash, Berta goes by eu4_Berta_ and keeps her text.
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	std::stringstream cultureInput;
+	cultureInput << "named_group = { named_culture = { female_names = { Anja Berta } } }";
+	cultureLoader.loadCultures(cultureInput);
+	const auto registry = std::make_shared<helpers::LocKeyRegistry>();
+	registry->addKey("eu4_Berta");
+	culMapper.setLocKeyRegistry(registry);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	auto match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "named_culture", "", "", "");
+	ASSERT_EQ("named_culture", *match);
+
+	culMapper.generateCultureDefinitions("TestFiles/configurables/name_lists.txt",
+		 "TestFiles/configurables/name_list_map.txt",
+		 "TestFiles/configurables/culture_trait_heritage_map.txt",
+		 "TestFiles/configurables/culture_trait_language_map.txt",
+		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 clayManager,
+		 cultureLoader,
+		 religionLoader,
+		 EU4::EU4LocalizationLoader());
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("named_culture");
+	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu4_Anja", "eu4_Berta_"));
+	EXPECT_FALSE(def.nameLocBlock.contains("eu4_Berta"));
+	EXPECT_EQ("Berta", def.nameLocBlock.at("eu4_Berta_"));
+}
+
+TEST(Mappers_CultureMapperTests, cultureDefsBorrowNamesFromVic3Cultures)
+{
+	// link = { eu4 = borrowing_culture vic3 = vculture1 vic3 = vculture2 name_pool = name_list_test1 }
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	std::stringstream cultureInput;
+	cultureInput << "named_group = { borrowing_culture = { male_names = { Hans } } }";
+	cultureLoader.loadCultures(cultureInput);
+	culMapper.loadCultureDefinitions(modFS);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	const auto match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "borrowing_culture", "", "", "");
+	ASSERT_EQ("borrowing_culture", *match);
+
+	culMapper.generateCultureDefinitions("TestFiles/configurables/name_lists.txt",
+		 "TestFiles/configurables/name_list_map.txt",
+		 "TestFiles/configurables/culture_trait_heritage_map.txt",
+		 "TestFiles/configurables/culture_trait_language_map.txt",
+		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 clayManager,
+		 cultureLoader,
+		 religionLoader,
+		 EU4::EU4LocalizationLoader());
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("borrowing_culture");
+	EXPECT_THAT(def.maleCommonFirstNames, testing::UnorderedElementsAre("mcfn1", "mcfn2", "mcfn3", "mcfn4", "male1", "male2"));
+	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("fcfn1", "fcfn2", "fcfn3", "fcfn4", "female1", "female2"));
+	EXPECT_THAT(def.nobleLastNames, testing::UnorderedElementsAre("nln1", "nln2", "nln3", "nln4", "dyn1", "dyn2"));
+	EXPECT_THAT(def.commonLastNames, testing::UnorderedElementsAre("cln1", "cln2", "cln3", "cln4", "dyn1", "dyn2"));
+	EXPECT_THAT(def.maleRegalFirstNames, testing::UnorderedElementsAre("mrfn1", "mrfn2", "mrfn3", "mrfn4", "male1", "male2"));
+	EXPECT_THAT(def.femaleRegalFirstNames, testing::UnorderedElementsAre("frfn1", "frfn2", "frfn3", "frfn4", "female1", "female2"));
+	EXPECT_THAT(def.regalLastNames, testing::UnorderedElementsAre("rln1", "rln2", "rln3", "rln4"));
+	EXPECT_TRUE(def.nameLocBlock.empty()); // these names already have texts.
+}
+
+TEST(Mappers_CultureMapperTests, cultureDefsUseEU4NamesIfMappedNamesDontExist)
+{
+	// link = { eu4 = luckless_culture vic3 = no_such_culture name_pool = no_such_list }
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	std::stringstream cultureInput;
+	cultureInput << "named_group = { luckless_culture = { male_names = { Hans } } }";
+	cultureLoader.loadCultures(cultureInput);
+	culMapper.loadCultureDefinitions(modFS);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	const auto match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "luckless_culture", "", "", "");
+	ASSERT_EQ("luckless_culture", *match);
+
+	culMapper.generateCultureDefinitions("TestFiles/configurables/name_lists.txt",
+		 "TestFiles/configurables/name_list_map.txt",
+		 "TestFiles/configurables/culture_trait_heritage_map.txt",
+		 "TestFiles/configurables/culture_trait_language_map.txt",
+		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 clayManager,
+		 cultureLoader,
+		 religionLoader,
+		 EU4::EU4LocalizationLoader());
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("luckless_culture");
+	EXPECT_THAT(def.maleCommonFirstNames, testing::UnorderedElementsAre("eu4_Hans"));
+	EXPECT_EQ("Hans", def.nameLocBlock.at("eu4_Hans"));
 }
 
 TEST(Mappers_CultureMapperTests, cultureDefsCanBeAlteredInPostProcessing)

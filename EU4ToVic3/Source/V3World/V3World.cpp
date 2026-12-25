@@ -33,9 +33,10 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	}
 	else
 	{
-		clayManager.initializeVanillaStates(dwFS);
+		clayManager.initializeVanillaStates(allFS); // blankMod opens up impassable wastelands.
 	}
 
+	clayManager.loadHarbors(dwFS);
 	clayManager.loadTerrainsIntoProvinces(dwFS);
 	clayManager.initializeSuperRegions(dwFS);
 	clayManager.loadStatesIntoSuperRegions();
@@ -77,6 +78,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadSubjectTypes(allFS);
 	politicalManager.loadTreatyArticles(allFS);
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
+	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadMajorFormables("blankMod/output/common/country_formation/00_major_formables.txt");
@@ -88,6 +90,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	vanillaLocalizationLoader.registerKeys(*locKeyRegistry); // the game's texts, and blankMod's
+	countryMapper->setLocKeyRegistry(locKeyRegistry);
+	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
@@ -229,6 +234,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU4Date);
 	politicalManager.distributeColonialClaims(clayManager);
+	clayManager.shareHarbors(politicalManager.getCountries());
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries
