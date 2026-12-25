@@ -4,11 +4,7 @@ STATES = {
 	s:STATE_SAN_SALVADOR = {
 		create_state = {
 			country = c:LF1
-			owned_provinces = { x107040 xCC1FCA }
-		}
-		create_state = {
-			country = c:K08
-			owned_provinces = { x3DB036 xB0D0C7 }
+			owned_provinces = { x107040 xCC1FCA x3DB036 xB0D0C7 }
 		}
 		add_homeland = cu:central_american
 		add_homeland = cu:mayan
@@ -22,35 +18,23 @@ STATES = {
 		}
 		create_state = {
 			country = c:Q03
-			owned_provinces = { x0F5049 x464F6A xA9090A xD030C0 xDEC8D3 }
+			owned_provinces = { x0F5049 x464F6A xA9090A xD030C0 xDEC8D3 xBD8628 xD9BEFE }
 		}
 		create_state = {
 			country = c:NAH
 			owned_provinces = { x42124E x78C465 }
-		}
-		create_state = {
-			country = c:T14
-			owned_provinces = { xBD8628 xD9BEFE }
 		}
 		add_homeland = cu:mayan
 		add_homeland = cu:central_american
 	}
 	s:STATE_HONDURAS = {
 		create_state = {
-			country = c:P09
-			owned_provinces = { x0E5459 x10EF40 x3D20D1 x55B06A x600AC6 x907080 x9A0C09 xC27057 }
-		}
-		create_state = {
-			country = c:T15
-			owned_provinces = { x3C64D6 x63D186 x98E7D7 xC77E76 xD08FCB xE2A108 xEF5C1F xFA595E }
-		}
-		create_state = {
 			country = c:MKT
-			owned_provinces = { x528F3B }
+			owned_provinces = { x0E5459 x10EF40 x3D20D1 x55B06A x600AC6 x907080 x9A0C09 xC27057 x528F3B }
 		}
 		create_state = {
 			country = c:LF1
-			owned_provinces = { x52914C x5C25CB x907040 x90EF40 x964591 xE521E1 }
+			owned_provinces = { x3C64D6 x63D186 x98E7D7 xC77E76 xD08FCB xE2A108 xEF5C1F xFA595E x52914C x5C25CB x907040 x90EF40 x964591 xE521E1 }
 		}
 		add_homeland = cu:central_american
 		add_homeland = cu:miskito
@@ -58,11 +42,7 @@ STATES = {
 	s:STATE_NICARAGUA = {
 		create_state = {
 			country = c:MKT
-			owned_provinces = { x02733F x17F33B x59D231 x6C22F2 xAD9EE8 }
-		}
-		create_state = {
-			country = c:M11
-			owned_provinces = { x074DD8 x107080 x2245C0 x4A4413 x745F00 x832DFB x865E67 x95FC5A x9EB0DC xBA0A50 }
+			owned_provinces = { x02733F x17F33B x59D231 x6C22F2 xAD9EE8 x074DD8 x107080 x2245C0 x4A4413 x745F00 x832DFB x865E67 x95FC5A x9EB0DC xBA0A50 }
 		}
 		create_state = {
 			country = c:M12
@@ -73,15 +53,11 @@ STATES = {
 	}
 	s:STATE_COSTA_RICA = {
 		create_state = {
-			country = c:B05
-			owned_provinces = { x10EF80 x4D3411 }
-		}
-		create_state = {
 			country = c:H08
-			owned_provinces = { x1A076A x32AA32 x395FB6 x535AE8 xB0243F xEF90DC }
+			owned_provinces = { x10EF80 x4D3411 x1A076A x32AA32 x395FB6 x535AE8 xB0243F xEF90DC }
 		}
 		create_state = {
-			country = c:N15
+			country = c:M12
 			owned_provinces = { x478109 x8342D1 xD88369 }
 		}
 		add_homeland = cu:central_american
@@ -89,16 +65,12 @@ STATES = {
 	}
 	s:STATE_PANAMA = {
 		create_state = {
-			country = c:C13
-			owned_provinces = { x30B080 x50C29C x717275 x910E14 }
-		}
-		create_state = {
-			country = c:T16
-			owned_provinces = { x357099 x47C5F8 x8537FE }
-		}
-		create_state = {
 			country = c:C14
-			owned_provinces = { x8A8A20 xB0A911 xB0B080 xBB820B xC650E1 xD0EF40 xEE835F }
+			owned_provinces = { x30B080 x50C29C x717275 x910E14 x8A8A20 xB0A911 xB0B080 xBB820B xC650E1 xD0EF40 xEE835F }
+		}
+		create_state = {
+			country = c:H08
+			owned_provinces = { x357099 x47C5F8 x8537FE }
 		}
 		add_homeland = cu:central_american
 		add_homeland = cu:afro_caribeno
@@ -126,7 +98,7 @@ STATES = {
 	}
 	s:STATE_PUERTO_RICO = {
 		create_state = {
-			country = c:B04
+			country = c:Q02
 			owned_provinces = { x2160B9 xB07080 }
 		}
 		add_homeland = cu:caribeno
@@ -134,7 +106,7 @@ STATES = {
 	}
 	s:STATE_BAHAMAS = {
 		create_state = {
-			country = c:LC1
+			country = c:C06
 			owned_provinces = { x4EBC79 x686279 x72C072 x7A6FA3 }
 		}
 		add_homeland = cu:afro_antillean
@@ -148,11 +120,7 @@ STATES = {
 		}
 		create_state = {
 			country = c:K06
-			owned_provinces = { x30F080 x335389 x33895B x446C63 x5299CA x606060 x707080 x70F001 x89334D x89337A x9C52CA xD496B1 xECC061 xF0F001 }
-		}
-		create_state = {
-			country = c:I03
-			owned_provinces = { x445B6C }
+			owned_provinces = { x30F080 x335389 x33895B x446C63 x5299CA x606060 x707080 x70F001 x89334D x89337A x9C52CA xD496B1 xECC061 xF0F001 x445B6C }
 		}
 		create_state = {
 			country = c:W20
@@ -165,7 +133,7 @@ STATES = {
 	}
 	s:STATE_JAMAICA = {
 		create_state = {
-			country = c:X02
+			country = c:Q02
 			owned_provinces = { x1E761E x535B49 x7070B8 }
 		}
 		add_homeland = cu:afro_caribbean
@@ -173,7 +141,7 @@ STATES = {
 	}
 	s:STATE_WESTERN_CUBA = {
 		create_state = {
-			country = c:G04
+			country = c:C06
 			owned_provinces = { x4DD008 x61FC10 xB325C7 xDCAB5D xF3F2C9 xFCDEED }
 		}
 		add_homeland = cu:caribeno

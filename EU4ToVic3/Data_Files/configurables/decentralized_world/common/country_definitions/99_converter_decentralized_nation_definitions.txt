@@ -551,7 +551,7 @@ B26 = { # Benahoare, Esero and Ghomara (La Palma, El Hierro and La Gomera)
 	capital = STATE_CANARY_ISLANDS
 }
 B27 = { # Boe
-	color = { 173 126 78 }
+	color = { 70 120 140 }
 	country_type = decentralized
 
 	tier = principality
@@ -607,6 +607,16 @@ B32 = { # Banas
 	capital = STATE_CENTRAL_PROVINCES
 }
 
+BD0 = { # Bodéwadmi (Potawatomi)
+	color = { 90 60 130 }
+
+	country_type = decentralized
+
+	tier = principality
+
+	cultures = { algonquian }
+	capital = STATE_MICHIGAN
+}
 C01 = { # Chud
 	color = { 35 34 26 }
 	
@@ -985,7 +995,7 @@ DE0 = { # Denaakk'e
 	capital = STATE_ALASKA
 }
 DE1 = { # Denaʼina Ełnena
-	color = { 219 196 216 }
+	color = { 120 60 110 }
 	
 	country_type = decentralized
 	
@@ -1012,6 +1022,17 @@ DE3 = { # Deasmhumhain
 	
 	cultures = { irish }
 	capital = STATE_MUNSTER
+}
+DG0 = { # Diaguita
+	color = { 214 150 60 }
+
+	country_type = decentralized
+
+	tier = principality
+	religion = animist
+
+	cultures = { quechua }
+	capital = STATE_TUCUMAN
 }
 DH1 = { # Dichinanek' Hwt'ana
 	color = { 214 188 90 }
@@ -1151,7 +1172,7 @@ DX1 = { # Deg Xitʼan
 	capital = STATE_ALASKA
 }
 DZ1 = { # Dane-Zaa
-	color = { 40 84 45 }
+	color = { 230 190 120 }
 	
 	country_type = decentralized
 	
@@ -1685,7 +1706,7 @@ H13 = { # Haripuñjaya
 }
 
 HC1 = { # Hoocąk (Ho-Chunk)
-	color = { 93 86 14 }
+	color = { 140 70 120 }
 	
 	country_type = decentralized
 	
@@ -1865,6 +1886,16 @@ IN1 = { # Iñupiat Nunaat
 	capital = STATE_ALASKA
 }
 
+IN2 = { # Inoka (Illiniwek)
+	color = { 196 160 70 }
+
+	country_type = decentralized
+
+	tier = principality
+
+	cultures = { algonquian }
+	capital = STATE_ILLINOIS
+}
 J00 = { # Silla/Jinhan
 	color = { 27 85 131 }
 	country_type = decentralized
@@ -2064,7 +2095,7 @@ K13 = { # Kartu
 	capital = STATE_WESTERN_AUSTRALIA
 }
 K14 = { # Karnic
-	color = { 193 207 34 }
+	color = { 150 80 50 }
 	country_type = decentralized
 
 	tier = principality
@@ -2334,7 +2365,7 @@ K43 = { # Kawthoolei
 }
 
 KD1 = { # Kaska Dene
-	color = { 186 104 94 }
+	color = { 90 70 150 }
 	
 	country_type = decentralized
 	
@@ -2957,7 +2988,7 @@ M36 = { # Mascoia
 	capital = STATE_ALTO_PARAGUAY
 }
 M37 = { # Matacoa
-	color = { 54 36 2 }
+	color = { 200 150 90 }
 	
 	country_type = decentralized
 	
@@ -3358,7 +3389,7 @@ NM1 = { # New Mali
 }
 
 NY1 = { # Ngumpin-Yapa
-	color = { 187 123 237 }
+	color = { 240 190 90 }
 	
 	country_type = decentralized
 	
@@ -3388,7 +3419,7 @@ O00 = { # Obeikei/Ogasawara
 	capital = STATE_KANTO
 }
 O01 = { # Osage
-	color = { 57 86 14 }
+	color = { 190 90 40 }
 	
 	country_type = decentralized
 	
@@ -3560,7 +3591,7 @@ P06 = { # Pamlico
 	capital = STATE_NORTH_CAROLINA
 }
 P07 = { # Pai
-	color = { 82 82 82 }
+	color = { 160 60 60 }
 	
 	country_type = decentralized
 	
@@ -3831,6 +3862,17 @@ Q04 = { # Qom
 	capital = STATE_CHACO
 }
 
+QL0 = { # Qulla (Aymara kingdoms)
+	color = { 120 170 150 }
+
+	country_type = decentralized
+
+	tier = principality
+	religion = animist
+
+	cultures = { aimara }
+	capital = STATE_LA_PAZ
+}
 R01 = { # Romerike
 	color = { 40 30 54 }
 	
@@ -4320,6 +4362,16 @@ SM1 = { # Satere-Mawe
 	capital = STATE_AMAZONAS
 }
 
+SR0 = { # Shuar
+	color = { 60 120 60 }
+
+	country_type = decentralized
+
+	tier = principality
+
+	cultures = { amazonian }
+	capital = STATE_PASTAZA
+}
 T00 = { # Middag/Tautaro
 	color = { 237 118 14 }
 	country_type = decentralized
@@ -4875,16 +4927,6 @@ UN0 = { # Ulch Nani
 	cultures = { evenki }
 	capital = STATE_AMUR
 }
-UN1 = { # United Indian Nations (Northwestern Confederacy)
-	color = { 65 65 44 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { iroquoian algonquian }
-	capital = STATE_OHIO
-}
 UN2 = { # Unangam Tanangin (Aleut)
 	color = { 76 71 107 }
 	
@@ -5371,7 +5413,7 @@ Y00 = { # Andaman/Yàntuómán
 	capital = STATE_PEGU
 }
 Y01 = { # Yokuts
-	color = { 95 100 62 }
+	color = { 210 200 120 }
 	
 	country_type = decentralized
 	
