@@ -2,10 +2,12 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <ranges>
 
 void mappers::CultureTraitMapper::loadMappingRules(const std::filesystem::path& heritageFilePath,
 	 const std::filesystem::path& languageFilePath,
-	 const std::filesystem::path& traditionFilePath)
+	 const std::filesystem::path& traditionFilePath,
+	 const std::filesystem::path& obsessionFilePath)
 {
 	Log(LogLevel::Info) << "-> Parsing culture trait mapping rules.";
 	registerHeritageKeys();
@@ -17,10 +19,16 @@ void mappers::CultureTraitMapper::loadMappingRules(const std::filesystem::path& 
 	registerTraditionKeys();
 	parseFile(traditionFilePath);
 	clearRegisteredKeywords();
-	Log(LogLevel::Info) << "<> " << heritageMappings.size() + languageMappings.size() + traditionMappings.size() << " rules loaded.";
+	registerObsessionKeys();
+	parseFile(obsessionFilePath);
+	clearRegisteredKeywords();
+	Log(LogLevel::Info) << "<> " << heritageMappings.size() + languageMappings.size() + traditionMappings.size() + obsessionMappings.size() << " rules loaded.";
 }
 
-void mappers::CultureTraitMapper::loadMappingRules(std::istream& heritageStream, std::istream& languageStream, std::istream& traditionStream)
+void mappers::CultureTraitMapper::loadMappingRules(std::istream& heritageStream,
+	 std::istream& languageStream,
+	 std::istream& traditionStream,
+	 std::istream& obsessionStream)
 {
 	registerHeritageKeys();
 	parseStream(heritageStream);
@@ -30,6 +38,9 @@ void mappers::CultureTraitMapper::loadMappingRules(std::istream& heritageStream,
 	clearRegisteredKeywords();
 	registerTraditionKeys();
 	parseStream(traditionStream);
+	clearRegisteredKeywords();
+	registerObsessionKeys();
+	parseStream(obsessionStream);
 	clearRegisteredKeywords();
 }
 
@@ -57,83 +68,47 @@ void mappers::CultureTraitMapper::registerTraditionKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
+void mappers::CultureTraitMapper::registerObsessionKeys()
+{
+	registerKeyword("link", [this](std::istream& theStream) {
+		obsessionMappings.emplace_back(CultureTraitMapping(theStream));
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
 std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::getTraitsForCulture(const std::string& eu4Culture,
 	 const std::string& eu4CultureGroup) const
 {
-	CultureTraitMapping toReturn;
-	bool match = false;
-	for (const auto& mapping: heritageMappings)
-	{
-		if (!eu4Culture.empty() && mapping.getCultures().contains(eu4Culture))
-		{
-			match = true;
-			toReturn = mapping;
-		}
-	}
-	if (!match)
-	{
-		for (const auto& mapping: heritageMappings)
-		{
-			if (!eu4CultureGroup.empty() && mapping.getCultureGroups().contains(eu4CultureGroup))
-			{
-				match = true;
-				toReturn = mapping;
-			}
-		}
-	}
-
-	if (!match)
-	{
+	auto toReturn = findMapping(heritageMappings, eu4Culture, eu4CultureGroup);
+	if (!toReturn)
 		return std::nullopt; // We found nothing, bail.
-	}
 
-	// We found something, let's fill up the language and traditions (if any).
-
-	match = false;
-	for (const auto& mapping: languageMappings)
-	{
-		if (!eu4Culture.empty() && mapping.getCultures().contains(eu4Culture))
-		{
-			match = true;
-			toReturn.setLanguage(mapping.getLanguage());
-		}
-	}
-	if (!match)
-	{
-		for (const auto& mapping: languageMappings)
-		{
-			if (!eu4CultureGroup.empty() && mapping.getCultureGroups().contains(eu4CultureGroup))
-			{
-				match = true;
-				toReturn.setLanguage(mapping.getLanguage());
-			}
-		}
-	}
-	if (!match)
+	// We found something, let's fill up the language, traditions and obsessions (if any).
+	if (const auto& languageMatch = findMapping(languageMappings, eu4Culture, eu4CultureGroup); languageMatch)
+		toReturn->setLanguage(languageMatch->getLanguage());
+	else
 	{
 		Log(LogLevel::Warning) << "EU4 Culture " << eu4Culture << " from " << eu4CultureGroup
 									  << " has no language mapped in culture_trait_language_map.txt! This is severely bad. Fix this asap! Assigning ... GREEK.";
-		toReturn.setLanguage("language_greek");
+		toReturn->setLanguage("language_greek");
 	}
-
-	match = false;
-	for (const auto& mapping: traditionMappings)
-	{
-		if (!eu4Culture.empty() && mapping.getCultures().contains(eu4Culture))
-		{
-			match = true;
-			toReturn.setTraditions(mapping.getTraditions());
-		}
-	}
-	if (!match)
-	{
-		for (const auto& mapping: traditionMappings)
-		{
-			if (!eu4CultureGroup.empty() && mapping.getCultureGroups().contains(eu4CultureGroup))
-			{
-				toReturn.setTraditions(mapping.getTraditions());
-			}
-		}
-	}
+	if (const auto& traditionMatch = findMapping(traditionMappings, eu4Culture, eu4CultureGroup); traditionMatch)
+		toReturn->setTraditions(traditionMatch->getTraditions());
+	if (const auto& obsessionMatch = findMapping(obsessionMappings, eu4Culture, eu4CultureGroup); obsessionMatch)
+		toReturn->setObsessions(obsessionMatch->getObsessions());
 	return toReturn;
+}
+
+std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findMapping(const std::vector<CultureTraitMapping>& mappings,
+	 const std::string& eu4Culture,
+	 const std::string& eu4CultureGroup)
+{
+	// Cultures go before groups. If several links fit, the last one counts.
+	for (const auto& mapping: mappings | std::views::reverse)
+		if (!eu4Culture.empty() && mapping.getCultures().contains(eu4Culture))
+			return mapping;
+	for (const auto& mapping: mappings | std::views::reverse)
+		if (!eu4CultureGroup.empty() && mapping.getCultureGroups().contains(eu4CultureGroup))
+			return mapping;
+	return std::nullopt;
 }

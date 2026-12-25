@@ -461,6 +461,7 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	 const std::filesystem::path& cultureHeritagesPath,
 	 const std::filesystem::path& cultureLanguagesPath,
 	 const std::filesystem::path& cultureTraditionsPath,
+	 const std::filesystem::path& cultureObsessionsPath,
 	 const V3::ClayManager& clayManager,
 	 const EU4::CultureLoader& cultureLoader,
 	 const EU4::ReligionLoader& religionLoader,
@@ -473,7 +474,7 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	NameListMapper nameListMapper;
 	nameListMapper.loadMappingRules(nameListMapPath);
 	CultureTraitMapper cultureTraitMapper;
-	cultureTraitMapper.loadMappingRules(cultureHeritagesPath, cultureLanguagesPath, cultureTraditionsPath);
+	cultureTraitMapper.loadMappingRules(cultureHeritagesPath, cultureLanguagesPath, cultureTraditionsPath, cultureObsessionsPath);
 
 	// shove existing vanilla defs into the bin.
 	const auto& defCount = v3CultureDefinitions.size();
@@ -681,6 +682,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 		else
 		{
 			newDef.traditions.insert(traitsblock->getTraditions().begin(), traitsblock->getTraditions().end());
+			newDef.obsessions.insert(traitsblock->getObsessions().begin(), traitsblock->getObsessions().end());
 			newDef.heritage = traitsblock->getHeritage();
 			newDef.language = traitsblock->getLanguage();
 			newDef.ethnicities.emplace(traitsblock->getEthnicity());

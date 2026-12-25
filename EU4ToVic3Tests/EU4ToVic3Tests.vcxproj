@@ -801,6 +801,9 @@
     <CopyFileToFolders Include="TestFiles\configurables\culture_trait_language_map.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_obsession_map.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\culture_trait_tradition_map.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>

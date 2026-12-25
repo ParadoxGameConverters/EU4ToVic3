@@ -20,6 +20,9 @@ void mappers::CultureTraitMapping::registerkeys()
 	registerKeyword("tradition", [this](std::istream& theStream) {
 		traditions.emplace(commonItems::getString(theStream));
 	});
+	registerKeyword("obsession", [this](std::istream& theStream) {
+		obsessions.emplace(commonItems::getString(theStream));
+	});
 	registerKeyword("language", [this](std::istream& theStream) {
 		language = commonItems::getString(theStream);
 	});

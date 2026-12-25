@@ -165,6 +165,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 		 "configurables/culture_trait_heritage_map.txt",
 		 "configurables/culture_trait_language_map.txt",
 		 "configurables/culture_trait_tradition_map.txt",
+		 "configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 sourceWorld.getCultureLoader(),
 		 sourceWorld.getReligionLoader(),

@@ -227,6 +227,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
@@ -252,6 +253,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	ASSERT_TRUE(def1.color);
 	EXPECT_EQ("= rgb { 182 127 65 }", (*def1.color).outputRgb());
 	EXPECT_EQ("testtrait2", def1.heritage);
+	EXPECT_THAT(def1.obsessions, testing::UnorderedElementsAre("test_good1"));
 	EXPECT_THAT(def1.maleCommonFirstNames, testing::UnorderedElementsAre("male3", "male4"));
 	EXPECT_THAT(def1.femaleCommonFirstNames, testing::UnorderedElementsAre("female3", "female4"));
 	EXPECT_THAT(def1.nobleLastNames, testing::UnorderedElementsAre("dyn3", "dyn4"));
@@ -271,6 +273,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	ASSERT_TRUE(def2.color);
 	EXPECT_EQ("= rgb { 91 251 103 }", (*def2.color).outputRgb());
 	EXPECT_TRUE(def2.heritage.empty());
+	EXPECT_TRUE(def2.obsessions.empty());
 	EXPECT_TRUE(def2.maleCommonFirstNames.empty());
 	EXPECT_TRUE(def2.femaleCommonFirstNames.empty());
 	EXPECT_TRUE(def2.nobleLastNames.empty());
@@ -305,6 +308,7 @@ TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
@@ -333,6 +337,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsBorrowNamesFromVic3Cultures)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
@@ -366,6 +371,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsUseEU4NamesIfMappedNamesDontExist)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
@@ -400,6 +406,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeAlteredInPostProcessing)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
@@ -447,10 +454,15 @@ TEST(Mappers_CultureMapperTests, cultureDefsLinksDynamicsToRelatedCultures)
 		 "TestFiles/configurables/culture_trait_heritage_map.txt",
 		 "TestFiles/configurables/culture_trait_language_map.txt",
 		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 "TestFiles/configurables/culture_trait_obsession_map.txt",
 		 clayManager,
 		 cultureLoader,
 		 religionLoader,
 		 eu4LocLoader);
+
+	// It craves whatever its components do: culture1 has a link of its own, culture7 goes by its group.
+	EXPECT_THAT(culMapper.getV3CultureDefinitions().at("dynamic-culture1-culture7-culture-num1").obsessions,
+		 testing::UnorderedElementsAre("test_good2", "test_good3", "test_good4"));
 
 	const auto& related = culMapper.getRelatedCultures();
 
