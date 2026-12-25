@@ -36,6 +36,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 		clayManager.initializeVanillaStates(allFS); // blankMod opens up impassable wastelands.
 	}
 
+	clayManager.loadHarbors(dwFS);
 	clayManager.loadTerrainsIntoProvinces(dwFS);
 	clayManager.initializeSuperRegions(dwFS);
 	clayManager.loadStatesIntoSuperRegions();
@@ -233,6 +234,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU4Date);
 	politicalManager.distributeColonialClaims(clayManager);
+	clayManager.shareHarbors(politicalManager.getCountries());
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries

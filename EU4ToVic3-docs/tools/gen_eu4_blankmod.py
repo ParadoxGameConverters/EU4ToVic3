@@ -5,8 +5,8 @@ Every output starts with a GENERATED header; never edit those files by hand, edi
 Reuses blankmod_tools/ (vendored from EU5ToVic3-docs) (pdx parser, gen_state_regions, gen_vanilla_derived).
 
 What it writes (all paths under blankMod/output):
- 1. map_data/state_regions/*         vanilla, impassable lists emptied in the states EU4ToVic3 always opened,
-                                    except sea-touching impassables of portless states.
+ 1. map_data/state_regions/*         vanilla, impassable lists cut down to the provinces touching the sea in the
+                                    states EU4ToVic3 always opened.
  2. common/country_definitions/99_dynamic.txt      verbatim vanilla (country_definitions is in replace_paths).
  3. common/history/global/00_global.txt, common/history/ai/*.txt (incl. 1.15 00_behavior_variables.txt)
     vanilla minus tag-specific 1836 statements.
@@ -269,7 +269,7 @@ def main():
     pdx.BLANKMOD = bm
     import gen_state_regions as gsr
     gsr.OUT_DIR = os.path.join(bm, "map_data", "state_regions")
-    gsr.HEADER = HDR.replace("{ver}", "{ver}") + "# Only change vs vanilla: impassable lists emptied (portless coasts kept) in: {states}\n"
+    gsr.HEADER = HDR.replace("{ver}", "{ver}") + "# Only change vs vanilla: impassable lists cut down to the provinces touching the sea in: {states}\n"
     sys.argv = [sys.argv[0]]
     gsr.main()
 
