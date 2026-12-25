@@ -398,7 +398,8 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 			 eurocentrism,
 			 startDate,
 			 datingData,
-			 populationSetupMapper);
+			 populationSetupMapper,
+			 politicalDefines);
 
 		// Bookkeeping.
 		if (!country->getSubStates().empty())

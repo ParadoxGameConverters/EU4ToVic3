@@ -200,7 +200,8 @@ class Country: commonItems::parser
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData,
-		 const mappers::PopulationSetupMapper& populationSetupMapper);
+		 const mappers::PopulationSetupMapper& populationSetupMapper,
+		 const PoliticalDefinesLoader& politicalDefines);
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
@@ -288,7 +289,8 @@ class Country: commonItems::parser
 	void adjustLiteracy(const DatingData& datingData, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper);
 	void setDecentralizedEffects();
-	void determineCountryType();
+	void determineCountryType(const PoliticalDefinesLoader& politicalDefines);
+	[[nodiscard]] bool isTribe(const PoliticalDefinesLoader& politicalDefines) const;
 	[[nodiscard]] double calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcCharacterBureaucracy() const;
