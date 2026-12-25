@@ -169,6 +169,11 @@ void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::
 	characterTraitMapper.loadMappingRules(filePath);
 }
 
+void V3::PoliticalManager::loadPoliticalDefines(const std::filesystem::path& filePath)
+{
+	politicalDefines.loadPoliticalDefines(filePath);
+}
+
 void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
 {
 	colonialTagMapper.loadMappingRules(filePath);
@@ -467,6 +472,15 @@ void V3::PoliticalManager::fitLawsToVic3Variants(Country& country, const ClayMan
 		swap("law_chiefdom", "law_monarchy");
 }
 
+void V3::PoliticalManager::fitLawsToSubjects(Country& country)
+{
+	// The Danubian principalities under an overlord have the Organic Regulation instead of Oligarchy.
+	if (country.getOverlord().empty() || !country.getProcessedData().cultures.contains("romanian") || !country.getProcessedData().laws.contains("law_oligarchy"))
+		return;
+	country.removeLaw("law_oligarchy");
+	country.addLaw("law_organic_regulation");
+}
+
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU4 countries.";
@@ -727,6 +741,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU4::EU4Agreement>
 			newAgreement.libertyDesire = country2->second->getSourceCountry()->getLibertyDesire() - 50;
 			// and record overlordship locally for further use.
 			country2->second->setOverlord(V3Tag1);
+			fitLawsToSubjects(*country2->second);
 		}
 
 		// store agreement
@@ -1126,8 +1141,10 @@ void V3::PoliticalManager::convertTruces(const date& lastEU4Date)
 			auto nominalExpiry = *relation.getTruceExpiry();
 			const int conversionDateDays = lastEU4Date.getYear() * 365 + lastEU4Date.getMonth() * 30 + lastEU4Date.getDay(); // approximating
 
-			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 12 + nominalExpiry.getDay() - conversionDateDays;
+			const auto remainingTruceDays = nominalExpiry.getYear() * 365 + nominalExpiry.getMonth() * 30 + nominalExpiry.getDay() - conversionDateDays;
 			const auto remainingTruceMonths = static_cast<int>(std::round(static_cast<double>(remainingTruceDays) / 30.417)); // let's .. approximate.
+			if (remainingTruceMonths <= 0)
+				continue; // The truce ran out before the save's last day.
 
 			country->addTruce(*targetTag, remainingTruceMonths);
 			counter++;
@@ -1169,6 +1186,7 @@ void V3::PoliticalManager::convertCharacters(const date& conversionDate,
 		if (!TechValues::isValidCountryForTechConversion(*country))
 			continue;
 		country->convertCharacters(characterTraitMapper, ageShift, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, conversionDate);
+		country->electRuler(politicalDefines);
 		counter += static_cast<int>(country->getProcessedData().characters.size());
 	}
 	Log(LogLevel::Info) << "<> Imported " << counter << " Characters. Some died along the way. We buried those.";
@@ -1182,6 +1200,45 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	std::map<std::string, std::string> tagsToUpdate; // new->old
 	std::set<std::string> reservedTags;					 // set aside for renamed colonies, see below.
 
+	auto colonies = getReplaceableColonies();
+
+	// Six colonies around Quebec can't all be Quebec. The biggest gets first pick, and the others take whatever fits them next.
+	std::ranges::stable_sort(colonies, [](const auto& lhs, const auto& rhs) {
+		return lhs.second->getSubStates().size() > rhs.second->getSubStates().size();
+	});
+	for (const auto& [tag, country]: colonies)
+	{
+		for (const auto& candidate: colonialTagMapper.getColonialTagCandidates(*country, colonialRegionMapper, clayManager))
+		{
+			if (!isValidForColonialReplacement(candidate) || tagsToUpdate.contains(candidate) || reservedTags.contains(candidate))
+				continue;
+
+			// A colony its player named, still under its overlord, is no longer Mexico or Peru, but whatever they called it. It keeps
+			// its tag and its name, and Mexico waits for it: should it break free, a decision lets it become Mexico. Colonies that are
+			// free already get Mexico right away, whatever they were called.
+			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverLord().empty())
+			{
+				reservedTags.emplace(candidate);
+				colonialRenames.emplace(tag, candidate);
+			}
+			else
+			{
+				tagsToUpdate.emplace(candidate, tag);
+			}
+			break;
+		}
+	}
+
+	for (const auto& [replacement, tag]: tagsToUpdate)
+		changeTag(replacement, tag);
+
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags, and set " << colonialRenames.size()
+							  << " aside for renamed colonies.";
+}
+
+std::vector<std::pair<std::string, std::shared_ptr<V3::Country>>> V3::PoliticalManager::getReplaceableColonies() const
+{
+	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
@@ -1193,30 +1250,9 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 		const auto& eu4tag = country->getSourceCountry()->getTag();
 		if (!eu4tag.starts_with("C") || !countryMapper->tagIsDynamic(eu4tag) || !countryMapper->tagIsDynamic(tag))
 			continue;
-
-		if (const auto replacement = colonialTagMapper.matchColonialTag(*country, colonialRegionMapper, clayManager); replacement)
-		{
-			if (!isValidForColonialReplacement(*replacement) || tagsToUpdate.contains(*replacement) || reservedTags.contains(*replacement))
-				continue;
-
-			// A colony its player named, still under its overlord, is no longer Mexico or Peru, but whatever they called it. It keeps
-			// its tag and its name, and Mexico waits for it: should it break free, a decision lets it become Mexico. Colonies that are
-			// free already get Mexico right away, whatever they were called.
-			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverLord().empty())
-			{
-				reservedTags.emplace(*replacement);
-				colonialRenames.emplace(tag, *replacement);
-				continue;
-			}
-			tagsToUpdate.emplace(*replacement, tag);
-		}
+		colonies.emplace_back(tag, country);
 	}
-
-	for (const auto& [replacement, tag]: tagsToUpdate)
-		changeTag(replacement, tag);
-
-	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags, and set " << colonialRenames.size()
-							  << " aside for renamed colonies.";
+	return colonies;
 }
 
 bool V3::PoliticalManager::isValidForColonialReplacement(const std::string& tag) const

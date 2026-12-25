@@ -581,6 +581,25 @@ TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
 	EXPECT_THAT(japan.getProcessedData().laws, testing::UnorderedElementsAre("law_warrior_caste", "law_monarchy"));
 }
 
+TEST(V3World_PoliticalManagerTests, RomanianSubjectsHaveTheOrganicRegulationInsteadOfOligarchy)
+{
+	// Vic3 1.15 at start: "Country MOL is not permitted to retain law Oligarchy, fix this or consider Autocracy instead".
+	const auto lawsFor = [](const std::string& culture, const std::string& overlord) {
+		V3::ProcessedData data;
+		data.cultures = {culture};
+		data.laws = {"law_oligarchy", "law_monarchy"};
+		V3::Country country;
+		country.setProcessedData(data);
+		country.setOverlord(overlord);
+		V3::PoliticalManager::fitLawsToSubjects(country);
+		return country.getProcessedData().laws;
+	};
+
+	EXPECT_THAT(lawsFor("romanian", "TUR"), testing::UnorderedElementsAre("law_organic_regulation", "law_monarchy"));
+	EXPECT_THAT(lawsFor("romanian", ""), testing::UnorderedElementsAre("law_oligarchy", "law_monarchy"));
+	EXPECT_THAT(lawsFor("serbian", "TUR"), testing::UnorderedElementsAre("law_oligarchy", "law_monarchy"));
+}
+
 TEST(V3World_PoliticalManagerTests, RenamedColoniesUnderTheirOverlordsKeepTheirTagsAndColonialTagsWaitForThem)
 {
 	// Two British colonies sit in British Columbia, and there's one Columbia (COL) to go around. The player named C01 Vinland, and it
@@ -616,6 +635,42 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesUnderTheirOverlordsKeepTheirT
 	EXPECT_EQ("COL", politicalManager.getColonialRenames().at(vinlandTag));
 }
 
+TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthersTakeTheNextFit)
+{
+	// Three colonies around Lima. North Peru (NPU) is the first rule for it and Peru (PEU) the second. The biggest gets NPU, the next PEU,
+	// and the smallest keeps its generated tag - whatever the order of their tags.
+	const std::map<std::string, int> sizes = {{"C01", 1}, {"C02", 3}, {"C03", 2}};
+	std::map<std::string, std::shared_ptr<EU4::Country>> colonies;
+	for (const auto& tag: sizes | std::views::keys)
+	{
+		std::stringstream input("colonial_parent = CAS overlord = CAS");
+		colonies.emplace(tag, std::make_shared<EU4::Country>(tag, input));
+	}
+
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU4Countries(colonies);
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = "STATE_LIMA";
+		country->setProcessedData(data);
+		for (auto i = 0; i < sizes.at(country->getSourceCountry()->getTag()); ++i)
+			country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto smallTag = *countryMapper->getV3Tag("C01");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	ASSERT_TRUE(politicalManager.getCountry("NPU"));
+	EXPECT_EQ("C02", politicalManager.getCountry("NPU")->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("PEU"));
+	EXPECT_EQ("C03", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+	EXPECT_EQ("C01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
+}
+
 TEST(V3World_PoliticalManagerTests, RenamedColoniesThatBrokeFreeTakeTheirColonialTags)
 {
 	// Vinland is free of Britain already. The name its player gave it doesn't stop it from becoming Columbia.
@@ -641,4 +696,16 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesThatBrokeFreeTakeTheirColonia
 	ASSERT_TRUE(politicalManager.getCountry("COL"));
 	EXPECT_EQ("C01", politicalManager.getCountry("COL")->getSourceCountry()->getTag());
 	EXPECT_TRUE(politicalManager.getColonialRenames().empty());
+}
+
+TEST(V3World_PoliticalManagerTests, TrucesLastAsLongAsTheyHaveLeft)
+{
+	// TA2 signed with TA3 in June 1500 and with TA9 in December 1495. Both truces run for five years.
+	auto politicalManager = prepRivals("active_relations = { TA3 = { truce = yes last_war = 1500.6.1 } TA9 = { truce = yes last_war = 1495.12.1 } }", "");
+
+	politicalManager.convertTruces(date("1500.12.1"));
+
+	const auto& truces = politicalManager.getCountries().at("GA2")->getTruces();
+	EXPECT_FALSE(truces.contains("GA9")); // over on the save's last day.
+	EXPECT_EQ(54, truces.at("X00"));		  // to June 1505.
 }

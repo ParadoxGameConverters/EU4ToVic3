@@ -60,165 +60,141 @@ void mappers::AISecretGoalMapping::registerKeys()
 
 bool mappers::AISecretGoalMapping::matchGoal(const V3::Country& country, const V3::Country& target, const V3::ClayManager& clayManager) const
 {
-	const std::map<std::string, int> tierRanks =
+	// Every filter the mapping sets must pass; filters it leaves out pass by default.
+	if (!capitalMatches(country, capital, clayManager) || !capitalMatches(target, targetCapital, clayManager))
+		return false;
+	if (!capitalSuperRegionsMatch(country, target, clayManager))
+		return false;
+	if (!rankDifferenceMatches(country, target))
+		return false;
+	if (!overlordMatches(country, target, targetSubject) || !overlordMatches(target, country, targetOverlord))
+		return false;
+	if (!rivalMatches(country, target))
+		return false;
+	if (!greatPowerMatches(target, targetGP) || !greatPowerMatches(country, gp))
+		return false;
+	if (!claimsMatch(country, target))
+		return false;
+	return governmentFormMatches(country, target);
+}
+
+bool mappers::AISecretGoalMapping::capitalMatches(const V3::Country& country, const std::optional<std::string>& region, const V3::ClayManager& clayManager)
+{
+	if (!region)
+		return true;
+	const auto& capitalState = country.getProcessedData().capitalStateName;
+	return !capitalState.empty() && clayManager.stateIsInRegion(capitalState, *region);
+}
+
+bool mappers::AISecretGoalMapping::capitalSuperRegionsMatch(const V3::Country& country, const V3::Country& target, const V3::ClayManager& clayManager) const
+{
+	if (!targetCapitalDiffRegion)
+		return true;
+	const auto& countryCapital = country.getProcessedData().capitalStateName;
+	const auto& targetCapitalState = target.getProcessedData().capitalStateName;
+	if (countryCapital.empty() || targetCapitalState.empty())
+		return false;
+
+	const auto& countrySuperRegion = clayManager.getParentSuperRegion(countryCapital);
+	const auto& targetSuperRegion = clayManager.getParentSuperRegion(targetCapitalState);
+	if (!countrySuperRegion || !targetSuperRegion)
+		return false;
+	return (countrySuperRegion->getName() != targetSuperRegion->getName()) == *targetCapitalDiffRegion;
+}
+
+bool mappers::AISecretGoalMapping::rankDifferenceMatches(const V3::Country& country, const V3::Country& target) const
+{
+	if (!targetRankLEQ && !targetRankGEQ)
+		return true;
+	const auto& difference = getRankDifference(country, target);
+	if (!difference)
+		return false;
+	if (targetRankLEQ && *difference > *targetRankLEQ)
+		return false;
+	return !targetRankGEQ || *difference >= *targetRankGEQ;
+}
+
+std::optional<int> mappers::AISecretGoalMapping::getRankDifference(const V3::Country& country, const V3::Country& target)
+{
+	// How many tiers the target stands above the country; negative when below.
+	static const std::map<std::string, int> tierRanks =
 		 {{"city_state", 1}, {"principality", 2}, {"grand_principality", 3}, {"kingdom", 4}, {"empire", 5}, {"hegemony", 6}};
-	const std::map<std::string, std::string> govForms = {{"law_chiefdom", "tribe"},
+
+	const auto& countryRank = tierRanks.find(country.getProcessedData().tier);
+	const auto& targetRank = tierRanks.find(target.getProcessedData().tier);
+	if (countryRank == tierRanks.end() || targetRank == tierRanks.end())
+		return std::nullopt;
+	return targetRank->second - countryRank->second;
+}
+
+bool mappers::AISecretGoalMapping::overlordMatches(const V3::Country& overlord, const V3::Country& subject, const std::optional<bool>& wanted)
+{
+	// With the filter set, a subject that has no overlord at all fails it, either way.
+	if (!wanted)
+		return true;
+	const auto& overlordTag = subject.getProcessedData().overlordTag;
+	return !overlordTag.empty() && (overlordTag == overlord.getTag()) == *wanted;
+}
+
+bool mappers::AISecretGoalMapping::rivalMatches(const V3::Country& country, const V3::Country& target) const
+{
+	return !targetRival || country.getProcessedData().rivals.contains(target.getTag()) == *targetRival;
+}
+
+bool mappers::AISecretGoalMapping::greatPowerMatches(const V3::Country& country, const std::optional<bool>& wanted)
+{
+	if (!wanted)
+		return true;
+	return country.getSourceCountry() && country.getSourceCountry()->isGP() == *wanted;
+}
+
+bool mappers::AISecretGoalMapping::claimsMatch(const V3::Country& country, const V3::Country& target) const
+{
+	if (targetIsClaimed && isClaimedBy(target, country.getTag()) != *targetIsClaimed)
+		return false;
+	return !targetIsClaimedByRival || isClaimedByAny(target, country.getProcessedData().rivals) == *targetIsClaimedByRival;
+}
+
+bool mappers::AISecretGoalMapping::isClaimedBy(const V3::Country& target, const std::string& claimant)
+{
+	for (const auto& subState: target.getSubStates())
+		if (subState->getClaims().contains(claimant))
+			return true;
+	return false;
+}
+
+bool mappers::AISecretGoalMapping::isClaimedByAny(const V3::Country& target, const std::set<std::string>& claimants)
+{
+	for (const auto& subState: target.getSubStates())
+		for (const auto& claim: subState->getClaims())
+			if (claimants.contains(claim))
+				return true;
+	return false;
+}
+
+bool mappers::AISecretGoalMapping::governmentFormMatches(const V3::Country& country, const V3::Country& target) const
+{
+	if (!govFormDiff)
+		return true;
+	const auto& countryForm = getGovernmentForm(country);
+	const auto& targetForm = getGovernmentForm(target);
+	if (!countryForm || !targetForm)
+		return false;
+	return (*countryForm != *targetForm) == *govFormDiff;
+}
+
+std::optional<std::string> mappers::AISecretGoalMapping::getGovernmentForm(const V3::Country& country)
+{
+	// The first law that is a form of government; the republics count as one.
+	static const std::map<std::string, std::string> govForms = {{"law_chiefdom", "tribe"},
 		 {"law_monarchy", "monarchy"},
 		 {"law_theocracy", "theocracy"},
 		 {"law_presidential_republic", "republic"},
 		 {"law_parliamentary_republic", "republic"},
 		 {"law_council_republic", "republic"}};
 
-	if (capital)
-	{
-		if (country.getProcessedData().capitalStateName.empty())
-			return false;
-		if (!clayManager.stateIsInRegion(country.getProcessedData().capitalStateName, *capital))
-			return false;
-	}
-
-	if (targetCapital)
-	{
-		if (target.getProcessedData().capitalStateName.empty())
-			return false;
-		if (!clayManager.stateIsInRegion(target.getProcessedData().capitalStateName, *targetCapital))
-			return false;
-	}
-
-	if (targetCapitalDiffRegion)
-	{
-		if (country.getProcessedData().capitalStateName.empty() || target.getProcessedData().capitalStateName.empty())
-			return false;
-		if (const auto& capCountry = clayManager.getParentSuperRegion(country.getProcessedData().capitalStateName); capCountry)
-		{
-			if (const auto& capTarget = clayManager.getParentSuperRegion(target.getProcessedData().capitalStateName); capTarget)
-			{
-				if ((capCountry->getName() != capTarget->getName()) != *targetCapitalDiffRegion)
-					return false;
-			}
-			else
-				return false;
-		}
-		else
-			return false;
-	}
-
-	if (targetRankLEQ)
-	{
-		if (tierRanks.contains(country.getProcessedData().tier) && tierRanks.contains(target.getProcessedData().tier))
-		{
-			if (tierRanks.at(target.getProcessedData().tier) - tierRanks.at(country.getProcessedData().tier) > *targetRankLEQ)
-				return false;
-		}
-		else
-			return false;
-	}
-
-	if (targetRankGEQ)
-	{
-		if (tierRanks.contains(country.getProcessedData().tier) && tierRanks.contains(target.getProcessedData().tier))
-		{
-			if (tierRanks.at(target.getProcessedData().tier) - tierRanks.at(country.getProcessedData().tier) < *targetRankGEQ)
-				return false;
-		}
-		else
-			return false;
-	}
-
-	if (targetSubject)
-	{
-		if (target.getProcessedData().overlordTag.empty())
-			return false;
-		if ((target.getProcessedData().overlordTag == country.getTag()) != *targetSubject)
-			return false;
-	}
-
-	if (targetOverlord)
-	{
-		if (country.getProcessedData().overlordTag.empty())
-			return false;
-		if ((country.getProcessedData().overlordTag == target.getTag()) != *targetOverlord)
-			return false;
-	}
-
-	if (targetRival)
-	{
-		if ((country.getProcessedData().rivals.contains(target.getTag())) != *targetRival)
-			return false;
-	}
-
-	if (targetGP)
-	{
-		if (!target.getSourceCountry())
-			return false;
-		if (target.getSourceCountry()->isGP() != *targetGP)
-			return false;
-	}
-
-	if (gp)
-	{
-		if (!country.getSourceCountry())
-			return false;
-		if (country.getSourceCountry()->isGP() != *gp)
-			return false;
-	}
-
-	if (targetIsClaimed)
-	{
-		bool claimExists = false;
-		for (const auto& subState: target.getSubStates())
-			if (subState->getClaims().contains(country.getTag()))
-			{
-				claimExists = true;
-				break;
-			}
-		if (claimExists != *targetIsClaimed)
-			return false;
-	}
-
-	if (targetIsClaimedByRival)
-	{
-		bool claimExists = false;
-		const auto& rivals = country.getProcessedData().rivals;
-		for (const auto& subState: target.getSubStates())
-		{
-			for (const auto& claim: subState->getClaims())
-				if (rivals.contains(claim))
-				{
-					claimExists = true;
-					break;
-				}
-			if (claimExists)
-				break;
-		}
-		if (claimExists != *targetIsClaimedByRival)
-			return false;
-	}
-
-	if (govFormDiff)
-	{
-		std::string countryForm;
-		std::string targetForm;
-
-		for (const auto& law: country.getProcessedData().laws)
-			if (govForms.contains(law))
-			{
-				countryForm = govForms.at(law);
-				break;
-			}
-		for (const auto& law: target.getProcessedData().laws)
-			if (govForms.contains(law))
-			{
-				targetForm = govForms.at(law);
-				break;
-			}
-
-		if (countryForm.empty() || targetForm.empty())
-			return false;
-
-		if ((countryForm != targetForm) != *govFormDiff)
-			return false;
-	}
-
-	return true;
+	for (const auto& law: country.getProcessedData().laws)
+		if (const auto& formItr = govForms.find(law); formItr != govForms.end())
+			return formItr->second;
+	return std::nullopt;
 }

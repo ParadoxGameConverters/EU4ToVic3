@@ -451,6 +451,44 @@ TEST(V3World_SubStateTests, GovernmentCappedBuildingsStopAtTheCap)
 	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, lawsMap, {}, {})); // already overbuilt, nothing more
 }
 
+TEST(V3World_SubStateTests, ResourceBuildingsStopAtWhatTheStateHas)
+{
+	// Vic3 1.15 at start: "State Midlands has 4 of building type Fishing Wharves and can only support 2".
+	const auto homeState = std::make_shared<V3::State>();
+	std::stringstream stateInput;
+	stateInput << "arable_land = 20\n";
+	stateInput << "arable_resources = { building_wheat_farm }\n";
+	stateInput << "capped_resources = { building_fishing_wharf = 2 }\n";
+	homeState->loadState(stateInput);
+
+	V3::SubState subState;
+	subState.setHomeState(homeState);
+	subState.setOwner(std::make_shared<V3::Country>());
+	subState.setCPBudget(10000);
+	subState.setResource("building_fishing_wharf", 2);
+	subState.setResource("bg_agriculture", 1); // what's left of the arable land after 5 farms
+
+	auto cappedGroup = std::make_shared<V3::BuildingGroup>();
+	std::stringstream groupInput("capped_by_resources = yes");
+	cappedGroup->loadBuildingGroup(groupInput);
+	cappedGroup->setName("bg_capped");
+	V3::BuildingGroups buildingGroups;
+	buildingGroups.addBuildingGroup(cappedGroup);
+
+	const auto fits = [&subState, &buildingGroups](const std::string& name, const int level) {
+		V3::Building building;
+		std::stringstream buildingInput("building_group = bg_capped required_construction = construction_cost_low");
+		building.loadBuilding(buildingInput, {{"construction_cost_low", 50}});
+		building.setName(name);
+		building.setLevel(level);
+		return subState.calcBuildingWeight(building, buildingGroups, {}, {}, {}, {}, {}, 0) >= 0;
+	};
+
+	EXPECT_TRUE(fits("building_fishing_wharf", 1));	 // one more fits
+	EXPECT_FALSE(fits("building_fishing_wharf", 2)); // and that's it
+	EXPECT_TRUE(fits("building_wheat_farm", 5));		 // farms go by the land that's left
+}
+
 TEST(V3World_SubStateTests, TreatyPortIsNoStateType)
 {
 	V3::SubState subState;

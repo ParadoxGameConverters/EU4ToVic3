@@ -1,0 +1,602 @@
+﻿# Decentralized World owners, by state (pops in history/pops/01_south_europe.txt).
+
+STATES = {
+	s:STATE_LOMBARDY = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x3F1E38 x4713EE x50C060 x70B8A9 x867A90 x9AC196 xA40CE9 xD04060 }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_PIEDMONT = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x1140E0 x11C061 x54728A x5F6BAA x904061 x90C060 xA9397D xAA6958 xACB500 xD080E0 xDA86EA xF00544 }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_SARDINIA = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x0D6170 x30A040 x80D020 xA61F49 xD8550D xDC4AE3 xFA1A93 xFD923D }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_MALTA = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x015121 x3A8B51 }
+		}
+		add_homeland = cu:maltese
+	}
+	s:STATE_UMBRIA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x30C021 x6E8D07 x72531E xD3A384 xD8F07B xE782CC }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_CORSICA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x396B5C x706E78 xEF4020 }
+		}
+		add_homeland = cu:corsican
+	}
+	s:STATE_CAMPANIA = {
+		create_state = {
+			country = c:SIC
+			owned_provinces = { x0E8BCC x4090A0 x890469 xDF1CE3 }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x214415 x73CE17 }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_CALABRIA = {
+		create_state = {
+			country = c:SIC
+			owned_provinces = { x785460 xC050E0 xE78C7B }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { xC01020 }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_APULIA = {
+		create_state = {
+			country = c:SIC
+			owned_provinces = { x2C8F44 x30209F x704020 x836841 }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x4050DF x74BD9B xEFC992 }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_ABRUZZO = {
+		create_state = {
+			country = c:SIC
+			owned_provinces = { x0AE57A x0D3025 x31C0A0 xA6F611 xF34DC0 }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_SAVOY = {
+		create_state = {
+			country = c:OCC
+			owned_provinces = { x56B04B xD000E0 xDDDD3B }
+		}
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x6B4BA4 }
+		}
+		add_homeland = cu:north_italian
+		add_homeland = cu:french
+		add_homeland = cu:francoprovencal
+		add_homeland = cu:frankish
+		add_homeland = cu:occitan
+	}
+	s:STATE_EMILIA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x0B3B43 x700120 xEF0021 xF08021 xF080A0 }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_TUSCANY = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x32BA1A x6A7662 x7080A0 xB04020 xF12431 xFAFCD4 }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_ROMAGNA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x7000A0 x708020 xF000A0 xFE3729 }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_LAZIO = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x3040A0 }
+		}
+		create_state = {
+			country = c:PAP
+			owned_provinces = { xB040A0 xB0C0A0 xB5726E }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_VENETIA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x3080A0 x3083C8 x5141E0 x554866 x605424 x6984B4 x8EEB7A xB001A0 xB080A0 xC02A3F }
+		}
+		add_homeland = cu:north_italian
+	}
+	s:STATE_SICILY = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x00D020 x702CA8 x805120 x8A0548 xB7B8F1 xC090A0 xF0AF66 }
+		}
+		add_homeland = cu:south_italian
+	}
+	s:STATE_NEW_CASTILE = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x093A56 x2B550F x302080 x41C3FC x73D6A9 x8010A0 x88CEE5 x89CA9E x92DDDA xA1BEC2 xB0A000 xB0A080 xB5194A xCAA3E1 xDCD24C xF44640 xF693FD xF841E6 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:visigothic
+	}
+	s:STATE_GALICIA = {
+		create_state = {
+			country = c:CAS
+			owned_provinces = { x0EA604 x167F12 x33F984 x50E040 x583E92 xB85939 xD03554 xD0E040 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:galician
+		add_homeland = cu:suebi
+	}
+	s:STATE_ASTURIAS = {
+		create_state = {
+			country = c:CAS
+			owned_provinces = { x0F84B8 x3E77F9 x5060C0 x525202 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:asturleonese
+		add_homeland = cu:visigothic
+	}
+	s:STATE_OLD_CASTILE = {
+		create_state = {
+			country = c:CAS
+			owned_provinces = { x0543B8 x10C4E5 x4D18FC xA1037C xAC1425 xBF2564 xF0A000 }
+		}
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x22193A x24A9D6 x3A3528 x50E0C0 x590C75 x5DB702 x702000 x70A000 xC3ED38 xCA2220 xCB3245 xD7A4DE xDC8B19 xF02000 xF44AAA }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:visigothic
+	}
+	s:STATE_BASQUE_COUNTRY = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x10E0C0 x9EC9B8 xABE0B3 }
+		}
+		create_state = {
+			country = c:CAS
+			owned_provinces = { x48868C x702080 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:basque
+		add_homeland = cu:visigothic
+	}
+	s:STATE_ARAGON = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x076DE0 x202982 x2555A4 x30A080 x339B06 x3CBF9E x45B331 x506040 x5FB607 x9060C0 xA603C7 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:aragonese
+		add_homeland = cu:visigothic
+	}
+	s:STATE_CATALONIA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x08B4D6 x0C64AC x11E041 x2914C3 x890622 x906040 x936FF3 x945748 xC2FFD9 xD616D2 xE0C020 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:catalan
+		add_homeland = cu:visigothic
+	}
+	s:STATE_BALEARIC_ISLANDS = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x60F080 x7D3FD7 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:catalan
+	}
+	s:STATE_LOWER_ANDALUSIA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x2B6ABC x3C4E5B x4A1438 x4E5464 x53634F x58E3EB x59202C x801020 x809020 x911497 xB1108A xD06000 }
+		}
+		add_homeland = cu:spanish
+	}
+	s:STATE_UPPER_ANDALUSIA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x0010A0 x0362A1 x07E82B x099199 x2030C0 x203DB5 x20B040 x27E575 xA0B040 xBC6ED3 xEB9217 xEE7F54 xF50658 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:visigothic
+	}
+	s:STATE_EXTREMADURA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x009020 x30A000 x342BE6 x4A8E78 x506000 x679A01 x7500D4 x97FBA4 xB4471A xC694C3 xE47DCF xF19B02 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:asturleonese
+		add_homeland = cu:visigothic
+	}
+	s:STATE_VALENCIA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x25DD5C x721583 x8FDF80 x99E5CE xCAC27C xD06040 xDFEF80 }
+		}
+		add_homeland = cu:catalan
+		add_homeland = cu:spanish
+		add_homeland = cu:visigothic
+	}
+	s:STATE_BEIRA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x3020A3 x9238AD xA0F6EC xE24C15 xE415AF xF92B7F }
+		}
+		add_homeland = cu:portuguese
+		add_homeland = cu:suebi
+		add_homeland = cu:visigothic
+	}
+	s:STATE_ESTREMADURA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x50A000 x545164 xD02000 xD0A080 }
+		}
+		add_homeland = cu:portuguese
+		add_homeland = cu:visigothic
+	}
+	s:STATE_ALENTEJO = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x207080 x84A822 x88DCE1 x8B17E3 xA07080 xB0177A xC3BFC4 xEBA935 xEFC9BC }
+		}
+		add_homeland = cu:portuguese
+		add_homeland = cu:suebi
+		add_homeland = cu:visigothic
+	}
+	s:STATE_CAPE_VERDE = {
+		create_state = {
+			country = c:G18
+			owned_provinces = { x4B7FA5 xA2C3E8 xA2E8C5 xE8E7A2 }
+		}
+		add_homeland = cu:afro_brazilian
+		add_homeland = cu:portuguese
+	}
+	s:STATE_CANARY_ISLANDS = {
+		create_state = {
+			country = c:T28
+			owned_provinces = { x20EF01 }
+		}
+		create_state = {
+			country = c:M33
+			owned_provinces = { x64C2B3 }
+		}
+		create_state = {
+			country = c:A19
+			owned_provinces = { x655491 }
+		}
+		create_state = {
+			country = c:T27
+			owned_provinces = { xC2C164 }
+		}
+		create_state = {
+			country = c:B26
+			owned_provinces = { xF0EF86 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:berber
+	}
+	s:STATE_AZORES = {
+		create_state = {
+			country = c:IB0
+			owned_provinces = { x769456 x90A080 x9B6D87 }
+		}
+		add_homeland = cu:portuguese
+	}
+	s:STATE_MADEIRA = {
+		create_state = {
+			country = c:SD0
+			owned_provinces = { x385719 x4D5156 }
+		}
+		add_homeland = cu:portuguese
+	}
+	s:STATE_EASTERN_THRACE = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x115006 x194E90 x2073F0 x608BB0 xF02082 xF0A020 xFCF160 }
+		}
+		add_homeland = cu:greek
+		add_homeland = cu:turkish
+	}
+	s:STATE_DOBRUDJA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x316021 x50F5CB x7763F3 x7F25CD x940C8D xA3D7CE xB06121 xD9E021 }
+		}
+		add_homeland = cu:bulgarian
+		add_homeland = cu:romanian
+		add_homeland = cu:turkish
+	}
+	s:STATE_ALBANIA = {
+		create_state = {
+			country = c:SER
+			owned_provinces = { x51A061 x5A148F x68131C xB77F92 }
+		}
+		create_state = {
+			country = c:E02
+			owned_provinces = { x71C0E0 x7BE071 xC42EC6 }
+		}
+		create_state = {
+			country = c:DY0
+			owned_provinces = { xC771E0 xD0A061 }
+		}
+		add_homeland = cu:albanian
+	}
+	s:STATE_BOSNIA = {
+		create_state = {
+			country = c:SER
+			owned_provinces = { x1121E0 x19AF6A x1E7362 x23D67C x3B7D2B x3F67BA x50209F x51A0A0 x5F13FD x7C904A x9021E0 xA40356 xAC2DD3 xD021A0 xD0A0A0 xDA817B xF06101 }
+		}
+		add_homeland = cu:bosniak
+		add_homeland = cu:serb
+		add_homeland = cu:croat
+	}
+	s:STATE_NORTHERN_THRACE = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x0DE556 x15CDCD x455522 x6E7192 x7121A0 x95BCE8 x9D0D6C xAF56D0 xC7D441 xF021A0 xF0A0E0 }
+		}
+		add_homeland = cu:turkish
+		add_homeland = cu:bulgarian
+	}
+	s:STATE_BULGARIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x2038F6 x52BF3E x64275F x6768DB x71A0A0 xB4F1D6 xB55757 xC2E2B9 xC59A98 xC866AF xCDD237 xD06121 xE8D59C xEC96F3 xEFEAA0 xF0A0A0 }
+		}
+		add_homeland = cu:turkish
+		add_homeland = cu:bulgarian
+	}
+	s:STATE_SLOVENIA = {
+		create_state = {
+			country = c:SLO
+			owned_provinces = { x31E041 x44F127 x792B8A xB0E040 }
+		}
+		add_homeland = cu:south_german
+		add_homeland = cu:slovene
+	}
+	s:STATE_DALMATIA = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x11A0E0 xEFA0C0 }
+		}
+		create_state = {
+			country = c:CRO
+			owned_provinces = { xF9421B }
+		}
+		add_homeland = cu:croat
+		add_homeland = cu:serb
+	}
+	s:STATE_CROATIA = {
+		create_state = {
+			country = c:S17
+			owned_provinces = { x458E4C x6D8BC6 x70DF00 x71A041 }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x71A0C0 xF021C0 }
+		}
+		create_state = {
+			country = c:CRO
+			owned_provinces = { xB339EC xB39050 }
+		}
+		add_homeland = cu:croat
+		add_homeland = cu:serb
+	}
+	s:STATE_SLAVONIA = {
+		create_state = {
+			country = c:S17
+			owned_provinces = { x106020 x13318D x1A4DF9 x51A021 x80CF00 x902161 x906121 }
+		}
+		add_homeland = cu:croat
+		add_homeland = cu:serb
+	}
+	s:STATE_ISTRIA = {
+		create_state = {
+			country = c:LOM
+			owned_provinces = { x108021 x3060BF x36B2E3 x56C78A xF0A040 }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { xB061C0 }
+		}
+		add_homeland = cu:croat
+		add_homeland = cu:slovene
+		add_homeland = cu:north_italian
+	}
+	s:STATE_MONTENEGRO = {
+		create_state = {
+			country = c:SER
+			owned_provinces = { x446E84 x8C6292 x90A0E0 xA12F82 xF5F6C2 }
+		}
+		add_homeland = cu:serb
+		add_homeland = cu:albanian
+	}
+	s:STATE_WESTERN_SERBIA = {
+		create_state = {
+			country = c:SER
+			owned_provinces = { x10A060 x4773E6 x4B1F45 x4D115A x90A061 x9DFFAF xEDBA20 xF9E78E }
+		}
+		add_homeland = cu:serb
+	}
+	s:STATE_EASTERN_SERBIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x18B761 x334B53 x3B6092 x40AF95 x74F1F4 x9061A0 xAC083C }
+		}
+		create_state = {
+			country = c:SER
+			owned_provinces = { x62A730 xD021E0 }
+		}
+		add_homeland = cu:serb
+	}
+	s:STATE_KOSOVO = {
+		create_state = {
+			country = c:SER
+			owned_provinces = { x45E06A xA5D3A9 xB852BB xD02161 }
+		}
+		add_homeland = cu:serb
+		add_homeland = cu:albanian
+	}
+	s:STATE_CRETE = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x0B9BBE x6010A0 }
+		}
+		add_homeland = cu:turkish
+		add_homeland = cu:greek
+	}
+	s:STATE_WEST_AEGEAN_ISLANDS = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x6090A0 x6960A0 }
+		}
+		add_homeland = cu:greek
+	}
+	s:STATE_EAST_AEGEAN_ISLANDS = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x2190A0 xC56452 xE011A0 }
+		}
+		add_homeland = cu:turkish
+		add_homeland = cu:greek
+	}
+	s:STATE_ATTICA = {
+		create_state = {
+			country = c:T21
+			owned_provinces = { x0A645C x465F8D xBF5160 xCA246A }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x518791 x8D7F62 xA010A0 xC72C61 }
+		}
+		add_homeland = cu:greek
+	}
+	s:STATE_THESSALIA = {
+		create_state = {
+			country = c:E02
+			owned_provinces = { x01D0E0 x18C9AD x8050E0 }
+		}
+		create_state = {
+			country = c:T21
+			owned_provinces = { x80D060 xACFFA7 xE6E868 }
+		}
+		add_homeland = cu:greek
+	}
+	s:STATE_SKOPIA = {
+		create_state = {
+			country = c:BUL
+			owned_provinces = { x11E0A0 x419E6F x7CF777 }
+		}
+		create_state = {
+			country = c:O04
+			owned_provinces = { x494421 x596DE2 x800FE7 xE0118B }
+		}
+		add_homeland = cu:greek
+		add_homeland = cu:bulgarian
+		add_homeland = cu:turkish
+		add_homeland = cu:albanian
+	}
+	s:STATE_MACEDONIA = {
+		create_state = {
+			country = c:O04
+			owned_provinces = { x01D060 x75CAD1 x90E0A0 xBA7B5B }
+		}
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x021374 x506020 x70A0E0 xD2619E xE48F39 }
+		}
+		add_homeland = cu:greek
+		add_homeland = cu:turkish
+	}
+	s:STATE_WESTERN_THRACE = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x0261AB x6181D2 x702020 xB2249C xBE51B7 xEDECFB xF02020 }
+		}
+		add_homeland = cu:greek
+		add_homeland = cu:turkish
+		add_homeland = cu:bulgarian
+	}
+	s:STATE_IONIAN_ISLANDS = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x405060 x4B79CA }
+		}
+		add_homeland = cu:greek
+	}
+	s:STATE_PELOPONNESE = {
+		create_state = {
+			country = c:BYZ
+			owned_provinces = { x0055D7 x43409D }
+		}
+		create_state = {
+			country = c:A14
+			owned_provinces = { x61E57E xBA3449 xC0D060 }
+		}
+		add_homeland = cu:greek
+	}
+	s:STATE_MURCIA = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x134657 x626878 x6549AD x71158B xA03040 xB02080 xB03776 xE0BED4 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:catalan
+		add_homeland = cu:visigothic
+	}
+	s:STATE_LEON = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x0D5242 x2C00C8 x38C557 x70F50D x906201 xB02000 xB1C098 xB3BC6E xD060C0 xD30171 }
+		}
+		add_homeland = cu:spanish
+		add_homeland = cu:asturleonese
+		add_homeland = cu:visigothic
+	}
+	s:STATE_ENTRE_DOURO_E_MINHO = {
+		create_state = {
+			country = c:ANL
+			owned_provinces = { x0EF845 x37ADD8 x641376 xA64B2E xD0A000 xD0E0C0 }
+		}
+		add_homeland = cu:portuguese
+		add_homeland = cu:suebi
+		add_homeland = cu:visigothic
+	}
+}
