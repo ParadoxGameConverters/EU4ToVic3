@@ -488,3 +488,17 @@ TEST(V3World_SubStateTests, ResourceBuildingsStopAtWhatTheStateHas)
 	EXPECT_FALSE(fits("building_fishing_wharf", 2)); // and that's it
 	EXPECT_TRUE(fits("building_wheat_farm", 5));		 // farms go by the land that's left
 }
+
+TEST(V3World_SubStateTests, TreatyPortIsNoStateType)
+{
+	V3::SubState subState;
+	subState.setSubStateTypes({"unincorporated", "treaty_port"});
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_FALSE(subState.isTreatyPort());
+
+	subState.setTreatyPort();
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_TRUE(subState.isTreatyPort());
+}

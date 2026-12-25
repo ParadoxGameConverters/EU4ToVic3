@@ -75,6 +75,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadLawDefinitions(dwFS);
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
 	politicalManager.loadSubjectTypes(allFS);
+	politicalManager.loadTreatyArticles(allFS);
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
@@ -173,7 +174,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
 	politicalManager.setupLaws(cultureMapper, clayManager);
-	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements());
+	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements(), datingData.lastEU4Date);
 	if (configuration.configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
 	{
 		politicalManager.createPowerBlocs();
@@ -230,7 +231,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	popManager.alterSlaveCultures(politicalManager, clayManager, cultureMapper.getV3CultureDefinitions());
 
 	politicalManager.incorporateStates(cultureMapper, clayManager);
-	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU4Date);
 	politicalManager.distributeColonialClaims(clayManager);
 	clayManager.designatePortSites(politicalManager.getCountries());
 

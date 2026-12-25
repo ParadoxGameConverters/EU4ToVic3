@@ -71,6 +71,8 @@ class ClayManager
 	// Groups substates into landmasses: substates that touch over land, directly or through other substates of the same group.
 	[[nodiscard]] std::vector<std::vector<std::shared_ptr<SubState>>> getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 
+	[[nodiscard]] std::set<std::string> getProvinceNeighbors(const std::string& provinceID) const { return coastalMapper.getAdjacencies(provinceID); }
+
 	void filterInvalidClaims(const PoliticalManager& politicalManager) const;
 
   private:
