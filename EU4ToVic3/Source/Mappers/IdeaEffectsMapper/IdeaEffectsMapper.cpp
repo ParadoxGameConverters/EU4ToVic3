@@ -53,6 +53,7 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 				interestGroupCounter.emplace(noIg, -1);
 		}
 	}
+	auto mostPoints = 0;
 	for (const auto& [ig, count]: interestGroupCounter)
 		if (count > 0)
 		{
@@ -60,6 +61,11 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 			// effect.boostedInterestGroups.emplace(ig);
 			if (count >= 2)
 				effect.rulingInterestGroups.emplace(ig);
+			if (count >= 2 && count > mostPoints)
+			{
+				mostPoints = count;
+				effect.strongestInterestGroup = ig;
+			}
 		}
 		else if (count < 0)
 		{

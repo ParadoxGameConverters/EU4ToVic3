@@ -458,8 +458,12 @@ bool V3::SubState::hasCapacity(const Building& building,
 	{
 		return true;
 	}
-	// Then check building group cap.
-	return getRGOCapacity(building) > 0;
+	// Then check building group cap. Arable land shrinks as we build on it, while other resources (logging camps, wharves, mines) stay what
+	// the state has, so those must still have room above what's built.
+	const auto& arables = homeState->getArableResources();
+	if (std::ranges::find(arables, building.getName()) != arables.end())
+		return getRGOCapacity(building) > 0;
+	return getRGOCapacity(building) > building.getLevel();
 }
 
 int V3::SubState::getRGOCapacity(const Building& building) const

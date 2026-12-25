@@ -286,6 +286,36 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	EXPECT_EQ(0, culMapper.getIndustryScoreForCulture("unmapped_culture"));
 }
 
+TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
+{
+	// Should a game text share eu4_Berta's hash, Berta goes by eu4_Berta_ and keeps her text.
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	std::stringstream cultureInput;
+	cultureInput << "named_group = { named_culture = { female_names = { Anja Berta } } }";
+	cultureLoader.loadCultures(cultureInput);
+	const auto registry = std::make_shared<helpers::LocKeyRegistry>();
+	registry->addKey("eu4_Berta");
+	culMapper.setLocKeyRegistry(registry);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	auto match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "named_culture", "", "", "");
+	ASSERT_EQ("named_culture", *match);
+
+	culMapper.generateCultureDefinitions("TestFiles/configurables/name_lists.txt",
+		 "TestFiles/configurables/name_list_map.txt",
+		 "TestFiles/configurables/culture_trait_heritage_map.txt",
+		 "TestFiles/configurables/culture_trait_language_map.txt",
+		 "TestFiles/configurables/culture_trait_tradition_map.txt",
+		 clayManager,
+		 cultureLoader,
+		 religionLoader,
+		 EU4::EU4LocalizationLoader());
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("named_culture");
+	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu4_Anja", "eu4_Berta_"));
+	EXPECT_FALSE(def.nameLocBlock.contains("eu4_Berta"));
+	EXPECT_EQ("Berta", def.nameLocBlock.at("eu4_Berta_"));
+}
+
 TEST(Mappers_CultureMapperTests, cultureDefsCanBeAlteredInPostProcessing)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();

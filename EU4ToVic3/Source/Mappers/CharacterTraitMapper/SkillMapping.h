@@ -14,6 +14,7 @@ class SkillMapping: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] static bool primaryIsHighest(const std::vector<int>& stats, const std::string& primary);
 
 	int sum = 0;
 	std::optional<std::string> primary;

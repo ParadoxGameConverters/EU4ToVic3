@@ -63,3 +63,15 @@ TEST(Mappers_SkillMappingTests, RulerTraitWillFailForGeneralSubCount)
 
 	EXPECT_FALSE(match);
 }
+
+TEST(Mappers_SkillMappingTests, LeaderTraitNeedsItsPrimarySkillToBeatAllOthers)
+{
+	std::stringstream input;
+	input << "sum = 10 prim = man trait = theTrait";
+	const mappers::SkillMapping mapping(input);
+
+	EXPECT_EQ("theTrait", mapping.matchTrait({3, 2, 5, 1})); // fire, shock, maneuver, siege.
+	EXPECT_FALSE(mapping.matchTrait({5, 2, 3, 1}));
+	EXPECT_FALSE(mapping.matchTrait({5, 2, 5, 1})); // a tie is no primary.
+	EXPECT_FALSE(mapping.matchTrait({3, 2, 5}));		// rulers have no maneuver.
+}
