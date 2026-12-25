@@ -23,6 +23,7 @@ class CountryManager: public commonItems::parser
 	void loadCountries(std::istream& theStream);
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] const auto& getDeadCountries() const { return deadCountries; } // disposed of by filterDeadNations, names and all.
 	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& tag) const;
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 
@@ -77,6 +78,7 @@ class CountryManager: public commonItems::parser
 	[[nodiscard]] static bool nameFitsColonialTemplate(const std::string& name, const std::string& nameTemplate);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<std::string, std::shared_ptr<Country>> deadCountries;
 
 	UnitTypeLoader unitTypeLoader;
 	CommonCountryLoader commonCountryLoader;

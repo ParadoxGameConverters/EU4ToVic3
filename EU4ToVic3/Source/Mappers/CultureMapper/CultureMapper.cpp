@@ -416,6 +416,15 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu4cul
 	return generated;
 }
 
+bool mappers::CultureMapper::isNeoCulture(const std::string& v3Culture) const
+{
+	return std::ranges::any_of(colonyNeoCultureTargets | std::views::values, [&v3Culture](const auto& targets) {
+		return std::ranges::any_of(targets | std::views::values, [&v3Culture](const auto& neoCulture) {
+			return neoCulture == v3Culture;
+		});
+	});
+}
+
 void mappers::CultureMapper::expandCulturalMappings(const V3::ClayManager& clayManager,
 	 const EU4::CultureLoader& cultureLoader,
 	 const EU4::ReligionLoader& religionLoader)

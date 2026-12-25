@@ -81,6 +81,8 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
+	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
+	politicalManager.loadReleasables(allFS);
 	politicalManager.loadMajorFormables("blankMod/output/common/country_formation/00_major_formables.txt");
 	politicalManager.loadIGIdeologiesMapperRules("configurables/ig_ideologies.txt");
 	politicalManager.loadAIStrategies("configurables/ai_strategy_map.txt");
@@ -174,6 +176,7 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.gatherScatteredTribes(clayManager);
 	politicalManager.limitCountries(clayManager);
 	Log(LogLevel::Progress) << "57 %";
+	politicalManager.generateSecessionNations(clayManager, cultureMapper, localizationLoader, sourceWorld.getCountryManager().getDeadCountries());
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
 	politicalManager.setupLaws(cultureMapper, clayManager);

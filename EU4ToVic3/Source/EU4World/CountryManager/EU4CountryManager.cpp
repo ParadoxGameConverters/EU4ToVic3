@@ -335,6 +335,8 @@ bool EU4::CountryManager::nameFitsColonialTemplate(const std::string& name, cons
 
 void EU4::CountryManager::filterDeadNations(Configuration::DEADCORES toggle)
 {
+	// The dead are kept aside: a culture left with no nation of its own may yet go by a dead one's name.
+	const auto allCountries = countries;
 	removeEmptyNations();
 
 	if (toggle == Configuration::DEADCORES::DeadCores)
@@ -345,6 +347,10 @@ void EU4::CountryManager::filterDeadNations(Configuration::DEADCORES toggle)
 	{
 		removeLandlessNations();
 	}
+
+	for (const auto& [tag, country]: allCountries)
+		if (!countries.contains(tag))
+			deadCountries.emplace(tag, country);
 }
 
 void EU4::CountryManager::removeEmptyNations()

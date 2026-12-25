@@ -374,22 +374,7 @@ void V3::Country::convertFromEU4Country(const ClayManager& clayManager,
 	}
 
 	// eu4 locs
-	processedData.name = sourceCountry->getName();
-	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
-	processedData.adjective = sourceCountry->getAdjective();
-	processedData.adjectivesByLanguage = sourceCountry->getAllAdjectiveLocalizations();
-
-	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
-	std::ranges::replace(processedData.name, '\'', '`');
-	std::ranges::replace(processedData.adjective, '\'', '`');
-	for (const auto& language: processedData.namesByLanguage | std::views::keys)
-	{
-		std::ranges::replace(processedData.namesByLanguage[language], '\'', '`');
-	}
-	for (const auto& language: processedData.adjectivesByLanguage | std::views::keys)
-	{
-		std::ranges::replace(processedData.adjectivesByLanguage[language], '\'', '`');
-	}
+	convertLocalizations(*sourceCountry);
 
 	// TODO: UNTESTED - TESTS IF POSSIBLE WHEN CONVERSION DONE
 
@@ -454,6 +439,26 @@ void V3::Country::convertFromEU4Country(const ClayManager& clayManager,
 	{
 		processedData.techs.emplace("rationalism"); // rationalism is needed for democracy.
 		processedData.techs.emplace("democracy");
+	}
+}
+
+void V3::Country::convertLocalizations(const EU4::Country& eu4Country)
+{
+	processedData.name = eu4Country.getName();
+	processedData.namesByLanguage = eu4Country.getAllNameLocalizations();
+	processedData.adjective = eu4Country.getAdjective();
+	processedData.adjectivesByLanguage = eu4Country.getAllAdjectiveLocalizations();
+
+	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
+	std::ranges::replace(processedData.name, '\'', '`');
+	std::ranges::replace(processedData.adjective, '\'', '`');
+	for (const auto& language: processedData.namesByLanguage | std::views::keys)
+	{
+		std::ranges::replace(processedData.namesByLanguage[language], '\'', '`');
+	}
+	for (const auto& language: processedData.adjectivesByLanguage | std::views::keys)
+	{
+		std::ranges::replace(processedData.adjectivesByLanguage[language], '\'', '`');
 	}
 }
 
@@ -603,6 +608,36 @@ void V3::Country::generateDecentralizedData(const LocalizationLoader& v3LocLoade
 		processedData.capitalStateName = subStates.front()->getHomeStateName(); // any will do.
 	generateDecentralizedLocs(v3LocLoader, eu4LocLoader);
 	setDecentralizedEffects();
+}
+
+void V3::Country::generateSecessionNationData(const std::shared_ptr<EU4::Country>& deadNation,
+	 const mappers::CountryTierMapper& countryTierMapper,
+	 const size_t stateCount,
+	 const std::string& fallbackName,
+	 const std::string& fallbackAdjective,
+	 const std::optional<commonItems::Color>& fallbackColor)
+{
+	// Only COMMON/COUNTRY DATA: a nation nobody plays until it rises has no history, laws or techs of its own.
+	if (deadNation)
+	{
+		convertLocalizations(*deadNation);
+		processedData.color = deadNation->getNationalColors().getMapColor();
+		if (const auto& match = countryTierMapper.matchCountryTier(deadNation->getGovernmentRank(), stateCount); match)
+			processedData.tier = *match;
+	}
+	if (processedData.namesByLanguage.empty())
+	{
+		processedData.name = fallbackName;
+		processedData.adjective = fallbackAdjective;
+		std::ranges::replace(processedData.name, '\'', '`');
+		std::ranges::replace(processedData.adjective, '\'', '`');
+	}
+	if (!processedData.color)
+		processedData.color = fallbackColor;
+	if (!processedData.color)
+		processedData.color = generateDecentralizedColors(tag);
+	if (processedData.tier.empty())
+		processedData.tier = "principality"; // As for EU4 countries without a rank: small and humble is the safe bet.
 }
 
 void V3::Country::setDecentralizedEffects()

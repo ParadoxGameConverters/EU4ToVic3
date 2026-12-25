@@ -16,6 +16,7 @@
 #include "LawMapper/LawMapper.h"
 #include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/ReleasablesLoader/ReleasablesLoader.h"
 #include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
 #include "Loaders/TreatyArticleLoader/TreatyArticleLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
@@ -25,6 +26,7 @@
 #include "Loaders/VanillaPopulationHistoryLoader/VanillaPopulationHistoryLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "SecessionNationMapper/SecessionNationMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include <map>
 #include <memory>
@@ -78,6 +80,10 @@ class PoliticalManager
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
+	void loadSecessionNationMapperRules(const std::filesystem::path& filePath);
+	void loadSecessionNationMapperRules(std::istream& theStream);
+	void loadReleasables(const commonItems::ModFilesystem& modFS) { releasablesLoader.loadReleasables(modFS); }
+	void loadReleasables(std::istream& theStream) { releasablesLoader.loadReleasables(theStream); }
 	void loadMajorFormables(const std::filesystem::path& filePath);
 	void loadAIStrategies(const std::filesystem::path& filePath);
 	void loadAISecretGoals(const std::filesystem::path& filePath);
@@ -112,6 +118,12 @@ class PoliticalManager
 	void gatherScatteredTribes(const ClayManager& clayManager) const; // once westernization settles who is decentralized
 	void limitCountries(const ClayManager& clayManager);
 	void setupTech();
+	// Vic3 lets a culture secede or be released only as a country definition that names it. A culture with a homeland and no such definition
+	// but decentralized ones gets a landless nation. After westernization, which settles who is decentralized.
+	void generateSecessionNations(const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader,
+		 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries);
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
 	static void fitLawsToSubjects(Country& country); // once overlords are known
@@ -151,6 +163,27 @@ class PoliticalManager
 	void importVanillaDiplomacy();
 
   private:
+	struct CultureCensus
+	{
+		std::map<std::string, std::map<std::string, long long>> people;	 // culture -> state -> people
+		std::map<std::string, std::map<std::string, long long>> religions; // culture -> religion -> people
+		std::map<std::string, long long> stateTotals;							 // state -> people
+	};
+	[[nodiscard]] static CultureCensus takeCultureCensus(const ClayManager& clayManager);
+	[[nodiscard]] std::set<std::string> getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const;
+	[[nodiscard]] bool isLandedOrReleasable(const Country& country) const;
+	[[nodiscard]] static std::map<std::string, std::vector<std::string>> getHomelandStates(const ClayManager& clayManager);
+	[[nodiscard]] static std::shared_ptr<EU4::Country> findDeadNation(const std::string& culture,
+		 const std::map<std::string, std::set<std::string>>& cultureRecord,
+		 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries);
+	[[nodiscard]] std::string getSecessionTag(const std::shared_ptr<EU4::Country>& deadNation) const;
+	void foundSecessionNation(const std::string& culture,
+		 const std::vector<std::string>& homelandStates,
+		 const std::shared_ptr<EU4::Country>& deadNation,
+		 const CultureCensus& census,
+		 const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	[[nodiscard]] std::map<std::string, std::string> getTribalProvinces() const; // province, decentralized owner
 	[[nodiscard]] static std::vector<std::vector<std::shared_ptr<SubState>>> getSeparateLands(const Country& country, const ClayManager& clayManager);
@@ -201,6 +234,7 @@ class PoliticalManager
 	PoliticalDefinesLoader politicalDefines;
 	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::CountryTierMapper countryTierMapper;
+	mappers::SecessionNationMapper secessionNationMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;
 	mappers::AIStrategyMapper aiStrategyMapper;
 	mappers::AISecretGoalMapper aiSecretGoalMapper;
@@ -212,6 +246,7 @@ class PoliticalManager
 	MajorFormablesLoader majorFormablesLoader;
 	SubjectTypeLoader subjectTypeLoader;
 	TreatyArticleLoader treatyArticleLoader;
+	ReleasablesLoader releasablesLoader;
 
 	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };

@@ -1,0 +1,13 @@
+# Nations for secessions and releases.
+#
+# Vic3 lets a culture secede or be released only behind a country definition that names it, and our output replaces every country
+# definition. Every culture with a homeland in the converted world, and no nation but decentralized ones and landless ones that can't be
+# released (Scandinavia for the Icelanders), gets a landless nation. For neo-cultures any landless nation is enough. The new nation has its
+# capital in the homeland state where most of its people live, and all its homeland states as releasable territory. It takes the tag
+# and name of a dead EU4 country whose culture became this one and nothing else, if there was one.
+#
+# Such a nation is recognized when its capital lies in one of the regions below, and unrecognized anywhere else: an African state
+# breaking away from a European empire is unrecognized. Never decentralized, whoever just broke away is no tribe.
+# Regions are strategic region files, strategic regions or states.
+
+recognized = { europe_strategic_regions }

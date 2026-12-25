@@ -12,9 +12,11 @@
 #include "DiplomacyParser/EU4Agreement.h"
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
+#include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Log.h"
 #include "Mappers/CountryMapper/CountryMapper.h"
 #include "PopManager/PopManager.h"
+#include "PopManager/Pops/Pop.h"
 #include "TechValues/TechValues.h"
 #include <algorithm>
 #include <cmath>
@@ -53,6 +55,34 @@ std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
 		sorted.emplace_back(tag);
 
 	return sorted;
+}
+
+// The homeland state with most of the culture's people; on a tie the first by name, so every run founds the same.
+std::string pickSecessionCapital(const std::vector<std::string>& homelandStates, const std::map<std::string, long long>& statePeople)
+{
+	auto capital = homelandStates.front();
+	long long capitalPeople = -1;
+	for (const auto& state: homelandStates)
+	{
+		const auto& peopleItr = statePeople.find(state);
+		if (const auto people = peopleItr != statePeople.end() ? peopleItr->second : 0; people > capitalPeople)
+		{
+			capital = state;
+			capitalPeople = people;
+		}
+	}
+	return capital;
+}
+
+// All land provinces of the homeland states, also the parts nobody owns.
+std::set<std::string> getHomelandProvinceIDs(const std::vector<std::string>& homelandStates, const V3::ClayManager& clayManager)
+{
+	std::set<std::string> provinceIDs;
+	for (const auto& state: homelandStates)
+		for (const auto& [provinceID, province]: clayManager.getStates().at(state)->getProvinces())
+			if (province && !province->isSea() && !province->isLake())
+				provinceIDs.emplace(provinceID);
+	return provinceIDs;
 }
 } // namespace
 
@@ -183,6 +213,16 @@ void V3::PoliticalManager::loadPoliticalDefines(std::istream& theStream)
 void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
 {
 	colonialTagMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadSecessionNationMapperRules(const std::filesystem::path& filePath)
+{
+	secessionNationMapper.loadSecessionNations(filePath);
+}
+
+void V3::PoliticalManager::loadSecessionNationMapperRules(std::istream& theStream)
+{
+	secessionNationMapper.loadSecessionNations(theStream);
 }
 
 void V3::PoliticalManager::loadAIStrategies(const std::filesystem::path& filePath)
@@ -702,6 +742,165 @@ void V3::PoliticalManager::fitLawsToSubjects(Country& country)
 		return;
 	country.removeLaw("law_oligarchy");
 	country.addLaw("law_organic_regulation");
+}
+
+void V3::PoliticalManager::generateSecessionNations(const ClayManager& clayManager,
+	 const mappers::CultureMapper& cultureMapper,
+	 const LocalizationLoader& v3LocLoader,
+	 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries)
+{
+	Log(LogLevel::Info) << "-> Founding nations for homelands nobody speaks for.";
+	if (!countryMapper)
+	{
+		Log(LogLevel::Error) << "Founding secession nations without a country mapper? Can't hand out tags!";
+		return;
+	}
+
+	const auto census = takeCultureCensus(clayManager);
+	const auto culturesWithNations = getCulturesWithNations(cultureMapper);
+	auto founded = 0;
+	auto named = 0;
+	for (const auto& [culture, homelandStates]: getHomelandStates(clayManager))
+	{
+		// A homeland nobody of that culture lives in any more has nobody to break away.
+		if (culturesWithNations.contains(culture) || !census.people.contains(culture))
+			continue;
+		const auto& deadNation = findDeadNation(culture, cultureMapper.getCultureRecord(), deadCountries);
+		foundSecessionNation(culture, homelandStates, deadNation, census, clayManager, cultureMapper, v3LocLoader);
+		++founded;
+		if (deadNation)
+			++named;
+	}
+
+	Log(LogLevel::Info) << "<> Founded " << founded << " nations, " << named << " of them after a dead EU4 country.";
+}
+
+V3::PoliticalManager::CultureCensus V3::PoliticalManager::takeCultureCensus(const ClayManager& clayManager)
+{
+	CultureCensus census;
+	for (const auto& [stateName, state]: clayManager.getStates())
+		for (const auto& subState: state->getSubStates())
+			for (const auto& pop: subState->getSubStatePops().getPops())
+			{
+				census.people[pop.getCulture()][stateName] += pop.getSize();
+				census.religions[pop.getCulture()][pop.getReligion()] += pop.getSize();
+				census.stateTotals[stateName] += pop.getSize();
+			}
+	return census;
+}
+
+std::set<std::string> V3::PoliticalManager::getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const
+{
+	// Decentralized nations don't count, Vic3 won't rally behind them. Landless ones do if they can be released: Icelanders want an Iceland,
+	// not a Scandinavia that can only be formed. Settlers have no old nation to bring back, so any landless one will do for a neoculture.
+	std::set<std::string> cultures;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (country->getProcessedData().type == "decentralized")
+			continue;
+		const auto standsForAll = isLandedOrReleasable(*country);
+		for (const auto& culture: country->getProcessedData().cultures)
+			if (standsForAll || cultureMapper.isNeoCulture(culture))
+				cultures.emplace(culture);
+	}
+	return cultures;
+}
+
+bool V3::PoliticalManager::isLandedOrReleasable(const Country& country) const
+{
+	// We make a landless country releasable if it has cores somewhere (see expandReleasablesFootprint), the game has its own list.
+	return !country.getSubStates().empty() || !country.getUnownedCoreSubStates().empty() || releasablesLoader.getReleasables().contains(country.getTag());
+}
+
+std::map<std::string, std::vector<std::string>> V3::PoliticalManager::getHomelandStates(const ClayManager& clayManager)
+{
+	std::map<std::string, std::vector<std::string>> homelandStates;
+	for (const auto& [stateName, state]: clayManager.getStates())
+		for (const auto& culture: state->getHomelands())
+			homelandStates[culture].push_back(stateName);
+	return homelandStates;
+}
+
+std::shared_ptr<EU4::Country> V3::PoliticalManager::findDeadNation(const std::string& culture,
+	 const std::map<std::string, std::set<std::string>>& cultureRecord,
+	 const std::map<std::string, std::shared_ptr<EU4::Country>>& deadCountries)
+{
+	// A dead EU4 country whose primary culture became ours and nothing else. A culture that became others too could name a settler nation after
+	// the old country. Of several, the grandest EU4 rank
+	// wins, then the first tag. Nameless ones would lend us nothing.
+	std::shared_ptr<EU4::Country> found;
+	for (const auto& deadCountry: deadCountries | std::views::values)
+	{
+		if (!deadCountry || deadCountry->getAllNameLocalizations().empty())
+			continue;
+		const auto& recordItr = cultureRecord.find(deadCountry->getPrimaryCulture());
+		if (recordItr == cultureRecord.end() || recordItr->second != std::set{culture})
+			continue;
+		if (!found || deadCountry->getGovernmentRank() > found->getGovernmentRank())
+			found = deadCountry;
+	}
+	return found;
+}
+
+std::string V3::PoliticalManager::getSecessionTag(const std::shared_ptr<EU4::Country>& deadNation) const
+{
+	// A dead EU4 country's tag goes through country_mappings.txt like a living one's would. Not if a living EU4 country has its tag (and
+	// mapping) now, and not onto a vanilla country nobody took: its definition still speaks for its own culture.
+	if (!deadNation || countryMapper->getV3Tag(deadNation->getTag()))
+		return countryMapper->requestNewV3Tag();
+	const auto& tag = countryMapper->assignV3TagToEU4Country(deadNation);
+	if (!countries.contains(tag))
+		return tag;
+	const auto& newTag = countryMapper->requestNewV3Tag();
+	countryMapper->relink(deadNation->getTag(), tag, newTag);
+	return newTag;
+}
+
+void V3::PoliticalManager::foundSecessionNation(const std::string& culture,
+	 const std::vector<std::string>& homelandStates,
+	 const std::shared_ptr<EU4::Country>& deadNation,
+	 const CultureCensus& census,
+	 const ClayManager& clayManager,
+	 const mappers::CultureMapper& cultureMapper,
+	 const LocalizationLoader& v3LocLoader)
+{
+	// The capital is the homeland state with most of its people; on a tie the first by name, so every run founds the same.
+	const auto capital = pickSecessionCapital(homelandStates, census.people.at(culture));
+
+	const auto tag = getSecessionTag(deadNation);
+	auto country = std::make_shared<Country>();
+	country->setTag(tag);
+
+	ProcessedData data;
+	data.cultures.emplace(culture);
+	data.type = secessionNationMapper.getType(clayManager, capital);
+	data.capitalStateName = capital;
+	const auto& religions = census.religions.at(culture);
+	data.religion = std::ranges::max_element(religions, [](const auto& lhs, const auto& rhs) {
+		return lhs.second < rhs.second;
+	})->first;
+	country->setProcessedData(data);
+
+	// Without a dead country to go by, the nation is named after its capital, and the culture is its adjective: Catalonia, Catalan.
+	std::string adjective = culture;
+	std::optional<commonItems::Color> color;
+	if (const auto& defItr = cultureMapper.getV3CultureDefinitions().find(culture); defItr != cultureMapper.getV3CultureDefinitions().end())
+	{
+		color = defItr->second.color;
+		if (const auto& locItr = defItr->second.locBlock.find("english"); locItr != defItr->second.locBlock.end())
+			adjective = locItr->second;
+	}
+	if (const auto& loc = v3LocLoader.getLocForKey(culture, "english"); loc && !loc->empty())
+		adjective = *loc;
+	const auto& name = v3LocLoader.getLocForKey(capital, "english").value_or(capital);
+	country->generateSecessionNationData(deadNation, countryTierMapper, homelandStates.size(), name, adjective, color);
+
+	// Every homeland state goes with it as a whole when released, also the parts nobody owns.
+	country->addUnownedProvinces(getHomelandProvinceIDs(homelandStates, clayManager));
+
+	Log(LogLevel::Debug) << "Founded " << tag << " (" << country->getName("english") << ") for " << culture << ", " << data.type << ", capital " << capital
+								<< ", " << homelandStates.size() << " homeland states" << (deadNation ? ", after dead EU4 " + deadNation->getTag() : "") << ".";
+	countries.emplace(tag, country);
 }
 
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)

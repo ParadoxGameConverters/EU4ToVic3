@@ -478,6 +478,7 @@ TEST(EU4World_CountryManagerTests, EmptyNationsAreDeleted)
 	EXPECT_TRUE(manager.getCountry("BBB"));
 	EXPECT_TRUE(manager.getCountry("CCC"));
 	EXPECT_FALSE(manager.getCountry("DDD"));
+	EXPECT_THAT(manager.getDeadCountries(), testing::ElementsAre(testing::Key("DDD"))); // kept aside for names.
 }
 
 TEST(EU4World_CountryManagerTests, ProvinceLessNationsCanBeDeleted)
@@ -505,6 +506,7 @@ TEST(EU4World_CountryManagerTests, ProvinceLessNationsCanBeDeleted)
 	EXPECT_FALSE(manager.getCountry("BBB"));
 	EXPECT_TRUE(manager.getCountry("CCC"));
 	EXPECT_FALSE(manager.getCountry("DDD"));
+	EXPECT_THAT(manager.getDeadCountries(), testing::ElementsAre(testing::Key("BBB"), testing::Key("DDD")));
 }
 
 TEST(EU4World_CountryManagerTests, CultureLessNationsCanBeDeleted)
@@ -536,4 +538,5 @@ TEST(EU4World_CountryManagerTests, CultureLessNationsCanBeDeleted)
 	EXPECT_TRUE(manager.getCountry("BBB"));
 	EXPECT_FALSE(manager.getCountry("CCC"));
 	EXPECT_FALSE(manager.getCountry("DDD"));
+	EXPECT_THAT(manager.getDeadCountries(), testing::ElementsAre(testing::Key("CCC"), testing::Key("DDD")));
 }
