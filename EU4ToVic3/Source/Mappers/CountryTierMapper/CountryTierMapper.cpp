@@ -33,18 +33,21 @@ void mappers::CountryTierMapper::registerKeys()
 	});
 }
 
-std::optional<std::string> mappers::CountryTierMapper::matchCountryTier(const int rank, const size_t size, const bool vn) const
+std::optional<std::string> mappers::CountryTierMapper::matchCountryTier(const int rank,
+	 const size_t size,
+	 const std::optional<int> provinces,
+	 const bool vn) const
 {
 	if (!vn)
 	{
 		for (const auto& mapping: vanillaMappings)
-			if (const auto& match = mapping.matchTier(rank, size); match)
+			if (const auto& match = mapping.matchTier(rank, size, provinces); match)
 				return *match;
 	}
 	else
 	{
 		for (const auto& mapping: vnMappings)
-			if (const auto& match = mapping.matchTier(rank, size); match)
+			if (const auto& match = mapping.matchTier(rank, size, provinces); match)
 				return *match;
 	}
 	return std::nullopt;

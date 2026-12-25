@@ -55,3 +55,31 @@ TEST(Mappers_IdeaEffectsMapperTests, doubleBoostedInterestGroupBecomesRuling)
 
 	EXPECT_THAT(effect.rulingInterestGroups, testing::UnorderedElementsAre("iggroup1"));
 }
+
+TEST(Mappers_IdeaEffectsMapperTests, StrongestInterestGroupHasTheMostPoints)
+{
+	mappers::IdeaEffectsMapper mapper;
+	std::stringstream input;
+	input << "idea = { ig = iggroup1 ig = iggroup2 }\n";
+	input << "another_idea = { ig = iggroup1 ig = iggroup2 }\n";
+	input << "third_idea = { ig = iggroup2 ig = iggroup3 }\n";
+	mapper.loadMappingRules(input);
+
+	const auto effect = mapper.getEffectForIdeas({"idea", "another_idea", "third_idea"});
+
+	EXPECT_THAT(effect.rulingInterestGroups, testing::UnorderedElementsAre("iggroup1", "iggroup2"));
+	EXPECT_EQ("iggroup2", effect.strongestInterestGroup); // not the first one by name.
+}
+
+TEST(Mappers_IdeaEffectsMapperTests, NoRulingInterestGroupMeansNoStrongestOne)
+{
+	mappers::IdeaEffectsMapper mapper;
+	std::stringstream input;
+	input << "idea = { ig = iggroup1 }\n";
+	mapper.loadMappingRules(input);
+
+	const auto effect = mapper.getEffectForIdeas({"idea"});
+
+	EXPECT_TRUE(effect.rulingInterestGroups.empty());
+	EXPECT_FALSE(effect.strongestInterestGroup);
+}

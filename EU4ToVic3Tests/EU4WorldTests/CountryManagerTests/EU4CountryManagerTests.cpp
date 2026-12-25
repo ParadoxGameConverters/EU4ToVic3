@@ -1,5 +1,6 @@
 #include "CommonFunctions.h"
 #include "CountryManager/EU4CountryManager.h"
+#include "DiplomacyParser/DiplomacyParser.h"
 #include "RegionManager/RegionManager.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -219,7 +220,8 @@ TEST(EU4World_CountryManagerTests, JapanCanBeUnited)
 	manager.loadCountries(countryManagerInput);
 	manager.linkProvincesToCountries(provinceManager);
 	manager.loadNationMergeMapper(mapper);
-	manager.mergeNations();
+	EU4::DiplomacyParser diplomacy;
+	manager.mergeNations(diplomacy);
 
 	EXPECT_THAT(provinceManager.getProvince(1)->getCores(), UnorderedElementsAre("CCC"));
 	EXPECT_THAT(provinceManager.getProvince(2)->getCores(), UnorderedElementsAre("CCC"));
@@ -229,6 +231,72 @@ TEST(EU4World_CountryManagerTests, JapanCanBeUnited)
 	EXPECT_EQ("CCC", provinceManager.getProvince(2)->getOwnerTag());
 	EXPECT_EQ("CCC", provinceManager.getProvince(3)->getOwnerTag());
 	EXPECT_EQ("DDD", provinceManager.getProvince(4)->getOwnerTag());
+}
+
+TEST(EU4World_CountryManagerTests, DaimyosWithoutJapanAndShogunStayAsTheyAre)
+{
+	std::stringstream countryManagerInput;
+	countryManagerInput << "AAA = { government = { reform_stack={ reforms={ indep_daimyo } } } }\n";
+	EU4::CountryManager manager;
+	manager.loadCountries(countryManagerInput);
+	std::stringstream provincesInput("-1 = { owner = AAA cores={ AAA } }\n");
+	EU4::ProvinceManager provinceManager;
+	provinceManager.loadProvinces(provincesInput);
+	manager.linkProvincesToCountries(provinceManager);
+	std::stringstream nationMergeInput("merge_daimyos = yes");
+	mappers::NationMergeMapper mapper;
+	mapper.loadNationMerge(nationMergeInput);
+	manager.loadNationMergeMapper(mapper);
+	EU4::DiplomacyParser diplomacy;
+	manager.mergeNations(diplomacy);
+
+	EXPECT_EQ("AAA", provinceManager.getProvince(1)->getOwnerTag());
+}
+
+TEST(EU4World_CountryManagerTests, MergedNationsBringTheirSubjects)
+{
+	// AAA was a subject of BBB, and now takes it over. BBB's other subject, CCC, is far behind in tech.
+	std::stringstream provincesInput;
+	provincesInput << "-1 = { owner = AAA cores={ AAA } }\n";
+	provincesInput << "-2 = { owner = BBB cores={ BBB } }\n";
+	provincesInput << "-3 = { owner = CCC cores={ CCC } }\n";
+	provincesInput << "-4 = { owner = DDD cores={ DDD } }\n";
+	EU4::ProvinceManager provinceManager;
+	provinceManager.loadProvinces(provincesInput);
+
+	std::stringstream nationMergeInput;
+	nationMergeInput << "test = { merge = yes master = AAA slave = BBB slave = CCC }\n";
+	mappers::NationMergeMapper mapper;
+	mapper.loadNationMerge(nationMergeInput);
+
+	std::stringstream countryManagerInput;
+	countryManagerInput << "AAA = { overlord = \"BBB\" technology = { adm_tech = 10 dip_tech = 10 mil_tech = 10 } }\n";
+	countryManagerInput << "BBB = { technology = { adm_tech = 20 dip_tech = 20 mil_tech = 20 } }\n";
+	countryManagerInput << "CCC = { overlord = \"BBB\" technology = { adm_tech = 3 dip_tech = 3 mil_tech = 3 } }\n";
+	countryManagerInput << "DDD = { overlord = \"BBB\" }\n";
+	EU4::CountryManager manager;
+	manager.loadCountries(countryManagerInput);
+	manager.linkProvincesToCountries(provinceManager);
+	manager.loadNationMergeMapper(mapper);
+
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency = { first = \"BBB\" second = \"AAA\" subject_type = \"vassal\" }\n";
+	diplomacyInput << "dependency = { first = \"BBB\" second = \"DDD\" subject_type = \"vassal\" }\n";
+	diplomacyInput << "alliance = { first = \"BBB\" second = \"EEE\" }\n";
+	EU4::DiplomacyParser diplomacy;
+	diplomacy.loadDiplomacy(diplomacyInput);
+	manager.mergeNations(diplomacy);
+
+	EXPECT_EQ("", manager.getCountry("AAA")->getOverLord());
+	EXPECT_EQ("AAA", manager.getCountry("DDD")->getOverLord());
+	ASSERT_EQ(2, diplomacy.getAgreements().size());
+	EXPECT_EQ("AAA", diplomacy.getAgreements()[0].getOriginTag());
+	EXPECT_EQ("DDD", diplomacy.getAgreements()[0].getTargetTag());
+	EXPECT_EQ("BBB", diplomacy.getAgreements()[1].getOriginTag()); // allies aren't transferred.
+
+	// The average of AAA and BBB. CCC came along as our subject and has no say in it.
+	EXPECT_NEAR(15, manager.getCountry("AAA")->getAdmTech(), 0.0001);
+	EXPECT_NEAR(15, manager.getCountry("AAA")->getMilTech(), 0.0001);
 }
 
 TEST(EU4World_CountryManagerTests, NationsCanBeMerged)
@@ -260,7 +328,8 @@ TEST(EU4World_CountryManagerTests, NationsCanBeMerged)
 	manager.loadCountries(countryManagerInput);
 	manager.linkProvincesToCountries(provinceManager);
 	manager.loadNationMergeMapper(mapper);
-	manager.mergeNations();
+	EU4::DiplomacyParser diplomacy;
+	manager.mergeNations(diplomacy);
 
 	EXPECT_THAT(provinceManager.getProvince(1)->getCores(), UnorderedElementsAre("BBB"));
 	EXPECT_THAT(provinceManager.getProvince(2)->getCores(), UnorderedElementsAre("BBB"));

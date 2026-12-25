@@ -78,6 +78,7 @@ class MilitaryManager
 	[[nodiscard]] const auto& getFormations() const { return formations; } // tag -> formations
 
   private:
+	void countForces(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	[[nodiscard]] std::optional<std::string> getStrategicRegionName(const ClayManager& clayManager, const std::string& stateName);
 
 	int vanillaBattalions = 0;

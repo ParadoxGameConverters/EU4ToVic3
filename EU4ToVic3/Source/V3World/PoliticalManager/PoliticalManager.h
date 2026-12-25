@@ -13,7 +13,9 @@
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -64,7 +66,10 @@ class PoliticalManager
 	void loadLawMapperRules(const std::filesystem::path& filePath);
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
+	void loadSubjectTypes(const commonItems::ModFilesystem& modFS);
+	void loadSubjectTypes(std::istream& theStream);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(const std::filesystem::path& filePath);
 	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -102,6 +107,7 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
+	static void fitLawsToSubjects(Country& country); // once overlords are known
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& agreements);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
@@ -145,6 +151,7 @@ class PoliticalManager
 	[[nodiscard]] static bool canHoldRivalry(Country& country);
 	[[nodiscard]] static bool canHoldSubjectPact(const Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
@@ -160,6 +167,7 @@ class PoliticalManager
 	mappers::LawMapper lawMapper;
 	mappers::DiplomaticMapper diplomaticMapper;
 	mappers::CharacterTraitMapper characterTraitMapper;
+	PoliticalDefinesLoader politicalDefines;
 	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::CountryTierMapper countryTierMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;
@@ -171,6 +179,7 @@ class PoliticalManager
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
 	MajorFormablesLoader majorFormablesLoader;
+	SubjectTypeLoader subjectTypeLoader;
 
 	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };
