@@ -464,6 +464,36 @@ TEST(V3World_PoliticalManagerTests, ColoniesAndTheirSubjectsJoinTheirOverlordsPo
 	EXPECT_THAT(politicalManager.getPowerBlocs()[0].members, testing::UnorderedElementsAre("X00", "GA9"));
 }
 
+TEST(V3World_PoliticalManagerTests, GreatPowersLeadPowerBlocsByTheirGovernment)
+{
+	const std::map<std::string, std::pair<std::string, std::string>> expectations = {{"monarchy", {"identity_sovereign_empire", "principle_vassalization_1"}},
+		 {"republic", {"identity_trade_league", "principle_internal_trade_1"}},
+		 {"theocracy", {"identity_religious", "principle_divine_economics_1"}},
+		 {"tribal", {"identity_military_treaty_organization", "principle_defensive_cooperation_1"}}};
+
+	for (const auto& [government, bloc]: expectations)
+	{
+		auto politicalManager = prepRivals("government = { government = " + government + " }", "");
+		prepSubjectTypes(politicalManager);
+		politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+		politicalManager.convertDiplomacy({agreement("vassal", "TA2", "TA3")}, conversionDate);
+
+		// Lesser powers lead nobody.
+		politicalManager.createPowerBlocs();
+		EXPECT_TRUE(politicalManager.getPowerBlocs().empty());
+
+		const auto& overlord = politicalManager.getCountries().at("GA2");
+		auto data = overlord->getProcessedData();
+		data.wasGP = true;
+		overlord->setProcessedData(data);
+		politicalManager.createPowerBlocs();
+
+		ASSERT_EQ(1, politicalManager.getPowerBlocs().size());
+		EXPECT_EQ(bloc.first, politicalManager.getPowerBlocs()[0].identity);
+		EXPECT_EQ(bloc.second, politicalManager.getPowerBlocs()[0].principle);
+	}
+}
+
 TEST(V3World_PoliticalManagerTests, AlliancesAndGuaranteesBecomeTreaties)
 {
 	auto politicalManager = prepRivals("", "");

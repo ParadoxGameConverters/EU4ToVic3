@@ -833,148 +833,143 @@ void V3::PoliticalManager::createPowerBlocs()
 	// We ask if countries have subjects, and then make some determination based of their governing principles.
 	// The major exception is HRE, which we utterly ignore in this context and throw them manually into separate power bloc.
 
-	std::map<std::string, std::set<std::string>> ownerSubjects;
-	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
-	std::map<std::string, std::string> subjectOwner;
-	auto subjectTypes = subjectTypeLoader.getSubjectTypes();
-	subjectTypes.emplace("power_bloc");
-	std::map<std::string, date> blocStartDates;
+	const auto chains = collectBlocChains();
+	for (const auto& [overlord, subjects]: mergeBlocChains(chains))
+		if (const auto& bloc = formPowerBloc(overlord, subjects, chains); bloc)
+			powerBlocs.emplace_back(*bloc);
+	Log(LogLevel::Info) << "<> Crafted " << powerBlocs.size() << " power blocs.";
+	// Onto HRE.
+}
+
+V3::PoliticalManager::BlocChains V3::PoliticalManager::collectBlocChains() const
+{
+	BlocChains chains;
+	auto blocSubjectTypes = subjectTypeLoader.getSubjectTypes();
+	blocSubjectTypes.emplace("power_bloc");
 
 	for (const auto& agreement: agreements)
 	{
-		auto first = countries.at(agreement.first);
-		auto second = countries.at(agreement.second);
-
 		// skip anything to do with HREmembers. They can't be members of any bloc but HRE. Their subjects also are NOT in HRE unless they are HREmembers.
-		if (first->getProcessedData().isHREmember || first->getProcessedData().isHREmperor)
+		if (isInHRE(*countries.at(agreement.first)) || isInHRE(*countries.at(agreement.second)))
 			continue;
-		if (second->getProcessedData().isHREmember || second->getProcessedData().isHREmperor)
+		if (!blocSubjectTypes.contains(agreement.type))
 			continue;
 
+		chains.ownerSubjects[agreement.first].emplace(agreement.second);
+		chains.subjectOwner.emplace(agreement.second, agreement.first);
 
-		if (subjectTypes.contains(agreement.type))
-		{
-			if (!ownerSubjects.contains(agreement.first))
-				ownerSubjects.emplace(agreement.first, std::set<std::string>{});
-			ownerSubjects.at(agreement.first).emplace(agreement.second);
-			subjectOwner.emplace(agreement.second, agreement.first);
-
-			// As for dating, only update if it's older than the current one we're processing.
-			if (!blocStartDates.contains(agreement.first))
-				blocStartDates.emplace(agreement.first, agreement.start_date);
-			// We're effectively saying the block started existing when the owner got its first subject, whomever it was.
-			if (blocStartDates.at(agreement.first) > agreement.start_date)
-				blocStartDates.at(agreement.first) = agreement.start_date;
-		}
+		// We're effectively saying the block started existing when the owner got its first subject, whomever it was.
+		const auto& [startDate, isNew] = chains.startDates.emplace(agreement.first, agreement.start_date);
+		if (!isNew && startDate->second > agreement.start_date)
+			startDate->second = agreement.start_date;
 	}
+	return chains;
+}
 
+bool V3::PoliticalManager::isInHRE(const Country& country)
+{
+	return country.getProcessedData().isHREmember || country.getProcessedData().isHREmperor;
+}
+
+std::map<std::string, std::set<std::string>> V3::PoliticalManager::mergeBlocChains(const BlocChains& chains)
+{
 	// For subject chains, we need to throw everything under the overlord, including the owners.
-	for (const auto& [owner, subjects]: ownerSubjects)
+	// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
+	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
+	for (const auto& [owner, subjects]: chains.ownerSubjects)
 	{
-		if (subjectOwner.contains(owner))
-		{
-			// This nation is both a subject and an owner, possibly a colonial nation or PU having own vassals.
-			auto overlord = subjectOwner.at(owner);
-			auto third = countries.at(overlord);
-
-			// If overlord is a HREmember, bail. Rest of the chain won't be a part of any bloc (they aren't in HRE unless they physically are HREmembers).
-			if (third->getProcessedData().isHREmember || third->getProcessedData().isHREmperor)
-				continue;
-
-			// Throw both owner and its subjects under the overlord.
-			if (!mergedOwnerSubjects.contains(overlord))
-				mergedOwnerSubjects.emplace(overlord, std::set<std::string>{});
-			mergedOwnerSubjects.at(overlord).emplace(owner);
-			mergedOwnerSubjects.at(overlord).insert(subjects.begin(), subjects.end());
-		}
-		else
+		const auto& overlord = chains.subjectOwner.find(owner);
+		if (overlord == chains.subjectOwner.end())
 		{
 			mergedOwnerSubjects[owner].insert(subjects.begin(), subjects.end());
+			continue;
 		}
-		// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
+		// This nation is both a subject and an owner, possibly a colonial nation or PU having own vassals.
+		// Throw both owner and its subjects under the overlord.
+		mergedOwnerSubjects[overlord->second].emplace(owner);
+		mergedOwnerSubjects[overlord->second].insert(subjects.begin(), subjects.end());
 	}
+	return mergedOwnerSubjects;
+}
 
-	// Now throw everything into blocs.
-	for (const auto& [overlord, subjects]: mergedOwnerSubjects)
+std::optional<V3::PowerBloc> V3::PoliticalManager::formPowerBloc(const std::string& overlord,
+	 const std::set<std::string>& subjects,
+	 const BlocChains& chains) const
+{
+	const auto& owner = countries.at(overlord);
+	// Ignore dead people, and those somebody else leads. Their chain went to the top already.
+	if (owner->getSubStates().empty() || !owner->getSourceCountry() || chains.subjectOwner.contains(overlord))
+		return std::nullopt;
+
+	// Overlord's block just wasn't good enough to become an actual block. This is fine.
+	const auto& identity = pickBlocIdentity(*owner);
+	if (!identity)
+		return std::nullopt;
+
+	if (!leaveIsolationismTogether(*owner, subjects))
+		return std::nullopt;
+
+	auto bloc = PowerBloc(overlord,
+		 subjects,
+		 *identity,
+		 overlord + "_BLOC",
+		 getBlocPrinciple(*identity),
+		 owner->getProcessedData().color,
+		 chains.startDates.at(overlord));
+
+	// Let's briefly consider localization. In English only. Let's not even pretend we can dynamically generate bloc names for non-english.
+	static const std::set<std::string> knownVic3Localizations =
+		 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
+	const auto blocName = owner->getAdjective("english") + " " + generatePowerBlockSuffix(overlord, *identity);
+	for (const auto& locLanguage: knownVic3Localizations)
+		bloc.localizations.emplace(locLanguage, blocName);
+
+	return bloc;
+}
+
+std::optional<std::string> V3::PoliticalManager::pickBlocIdentity(const Country& owner)
+{
+	// Are we, perchance, a revolutionary target?
+	if (owner.getSourceCountry()->isRevolutionary())
+		return "identity_ideological_union";
+	if (!owner.getWasGP())
+		return std::nullopt;
+
+	// Great powers go by their government.
+	static const std::map<std::string, std::string> identities = {{"native", "identity_military_treaty_organization"},
+		 {"tribal", "identity_military_treaty_organization"},
+		 {"monarchy", "identity_sovereign_empire"},
+		 {"theocracy", "identity_religious"},
+		 {"republic", "identity_trade_league"}};
+	if (const auto& identity = identities.find(owner.getSourceCountry()->getGovernment()); identity != identities.end())
+		return identity->second;
+	return std::nullopt;
+}
+
+std::string V3::PoliticalManager::getBlocPrinciple(const std::string& identity)
+{
+	static const std::map<std::string, std::string> principles = {{"identity_ideological_union", "principle_creative_legislature_1"},
+		 {"identity_military_treaty_organization", "principle_defensive_cooperation_1"},
+		 {"identity_sovereign_empire", "principle_vassalization_1"},
+		 {"identity_religious", "principle_divine_economics_1"},
+		 {"identity_trade_league", "principle_internal_trade_1"}};
+	return principles.at(identity);
+}
+
+bool V3::PoliticalManager::leaveIsolationismTogether(Country& owner, const std::set<std::string>& subjects) const
+{
+	// Fix leftover blockers.
+	auto allAlive = true;
+	owner.leaveIsolationism();
+	for (const auto& tag: subjects)
 	{
-		std::string identity;
-		std::string principle;
-		std::string locSuffix;
-
-		auto owner = countries.at(overlord);
-		// Ignore dead people, and those somebody else leads. Their chain went to the top already.
-		if (owner->getSubStates().empty() || subjectOwner.contains(overlord))
-			continue;
-
-		// Are we, perchance, a revolutionary target?
-		if (owner->getSourceCountry()->isRevolutionary())
-		{
-			identity = "identity_ideological_union";
-			principle = "principle_creative_legislature_1";
-			locSuffix = generatePowerBlockSuffix(overlord, identity);
-		}
-		// Or are we a native or tribal and a GP?
-		else if ((owner->getSourceCountry()->getGovernment() == "native" || owner->getSourceCountry()->getGovernment() == "tribal") && owner->getWasGP())
-		{
-			identity = "identity_military_treaty_organization";
-			principle = "principle_defensive_cooperation_1";
-			locSuffix = generatePowerBlockSuffix(overlord, identity);
-		}
-		// Monarchies to empires
-		else if (owner->getSourceCountry()->getGovernment() == "monarchy" && owner->getWasGP())
-		{
-			identity = "identity_sovereign_empire";
-			principle = "principle_vassalization_1";
-			locSuffix = generatePowerBlockSuffix(overlord, identity);
-		}
-		// Theologies to religious
-		else if (owner->getSourceCountry()->getGovernment() == "theocracy" && owner->getWasGP())
-		{
-			identity = "identity_religious";
-			principle = "principle_divine_economics_1";
-			locSuffix = generatePowerBlockSuffix(overlord, identity);
-		}
-		// Republics to trade_leagues
-		else if (owner->getSourceCountry()->getGovernment() == "republic" && owner->getWasGP())
-		{
-			identity = "identity_trade_league";
-			principle = "principle_internal_trade_1";
-			locSuffix = generatePowerBlockSuffix(overlord, identity);
-		}
-
-		// Overlord's block just wasn't good enough to become an actual block. This is fine.
-		if (identity.empty())
-			continue;
-
-		// Fix leftover blockers.
-		bool bail = false;
-		owner->leaveIsolationism();
-		for (const auto& tag: subjects)
-		{
-			auto subject = countries.at(tag);
-			subject->leaveIsolationism();
-			// Ignore dead people.
-			if (subject->getSubStates().empty())
-				bail = true;
-		}
-		if (bail)
-			continue;
-
-		auto bloc = PowerBloc(overlord, subjects, identity, overlord + "_BLOC", principle, owner->getProcessedData().color, blocStartDates.at(overlord));
-
-		// Let's briefly consider localization. In English only. Let's not even pretend we can dynamically generate bloc names for non-english.
-		const std::set<std::string> knownVic3Localizations =
-			 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
-
-		for (const auto& locLanguage: knownVic3Localizations)
-		{
-			bloc.localizations.emplace(locLanguage, owner->getAdjective("english") + " " + locSuffix);
-		}
-
-		powerBlocs.emplace_back(bloc);
+		const auto& subject = countries.at(tag);
+		subject->leaveIsolationism();
+		// Ignore dead people.
+		if (subject->getSubStates().empty())
+			allAlive = false;
 	}
-	Log(LogLevel::Info) << "<> Crafted " << powerBlocs.size() << " power blocs.";
-	// Onto HRE.
+	return allAlive;
 }
 
 std::string V3::PoliticalManager::generatePowerBlockSuffix(const std::string& tag, const std::string& identity)
@@ -1050,21 +1045,14 @@ void V3::PoliticalManager::createHREPowerBloc(bool HREexists, bool decentralized
 		return;
 	}
 
-	std::string identity;
-	std::string principle;
-	if (decentralized)
-	{
-		identity = "identity_military_treaty_organization";
-		principle = "principle_defensive_cooperation_1";
-	}
-	else
-	{
-		identity = "identity_sovereign_empire";
-		principle = "principle_vassalization_1";
-	}
-
-	powerBlocs.emplace_back(
-		 PowerBloc(emperor, members, identity, "HOLY_ROMAN_EMPIRE_BLOC", principle, commonItems::Color(std::array<int, 3>{150, 177, 161}), date("962.2.2")));
+	const std::string identity = decentralized ? "identity_military_treaty_organization" : "identity_sovereign_empire";
+	powerBlocs.emplace_back(PowerBloc(emperor,
+		 members,
+		 identity,
+		 "HOLY_ROMAN_EMPIRE_BLOC",
+		 getBlocPrinciple(identity),
+		 commonItems::Color(std::array<int, 3>{150, 177, 161}),
+		 date("962.2.2")));
 
 	Log(LogLevel::Info) << "<> HREBloc created, " << members.size() << " members, emperor " << emperor << ".";
 }
