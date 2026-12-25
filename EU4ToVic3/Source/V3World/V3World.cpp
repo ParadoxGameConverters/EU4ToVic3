@@ -33,9 +33,10 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	}
 	else
 	{
-		clayManager.initializeVanillaStates(dwFS);
+		clayManager.initializeVanillaStates(allFS); // blankMod opens up impassable wastelands.
 	}
 
+	clayManager.loadHarbors(dwFS);
 	clayManager.loadTerrainsIntoProvinces(dwFS);
 	clayManager.initializeSuperRegions(dwFS);
 	clayManager.loadStatesIntoSuperRegions();
@@ -74,7 +75,10 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.loadLawMapperRules("configurables/law_map.txt");
 	politicalManager.loadLawDefinitions(dwFS);
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	politicalManager.loadSubjectTypes(allFS);
+	politicalManager.loadTreatyArticles(allFS);
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
+	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
@@ -88,6 +92,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	vanillaLocalizationLoader.registerKeys(*locKeyRegistry); // the game's texts, and blankMod's
+	countryMapper->setLocKeyRegistry(locKeyRegistry);
+	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
@@ -166,12 +173,12 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 
 	Log(LogLevel::Progress) << "56 %";
 	politicalManager.determineAndApplyWesternization(cultureMapper, religionMapper, configBlock.euroCentric, configBlock.startDate, datingData);
-	politicalManager.generateSecessionNations(clayManager, cultureMapper, localizationLoader, sourceWorld.getCountryManager().getDeadCountries());
 	Log(LogLevel::Progress) << "57 %";
+	politicalManager.generateSecessionNations(clayManager, cultureMapper, localizationLoader, sourceWorld.getCountryManager().getDeadCountries());
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
 	politicalManager.setupLaws(cultureMapper, clayManager);
-	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements());
+	politicalManager.convertDiplomacy(sourceWorld.getDiplomacy().getAgreements(), datingData.lastEU4Date);
 	if (configuration.configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
 	{
 		politicalManager.createPowerBlocs();
@@ -228,8 +235,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	popManager.alterSlaveCultures(politicalManager, clayManager, cultureMapper.getV3CultureDefinitions());
 
 	politicalManager.incorporateStates(cultureMapper, clayManager);
-	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU4Date);
 	politicalManager.distributeColonialClaims(clayManager);
+	clayManager.shareHarbors(politicalManager.getCountries());
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries

@@ -29,6 +29,16 @@ V3::LocalizationLoader prepLoader()
 }
 } // namespace
 
+TEST(V3World_LocalizationLoaderTests, keysCanBeRegistered)
+{
+	helpers::LocKeyRegistry registry;
+	prepLoader().registerKeys(registry);
+
+	EXPECT_FALSE(registry.isFree("key1"));
+	EXPECT_FALSE(registry.isFree("key2"));
+	EXPECT_TRUE(registry.isFree("key3"));
+}
+
 TEST(V3World_LocalizationLoaderTests, localizationsReturnsLocMapForKey)
 {
 	const auto& locs = prepLoader();

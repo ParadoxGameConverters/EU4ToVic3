@@ -39,12 +39,14 @@ namespace V3
 {
 class ClayManager;
 class LocalizationLoader;
+class PoliticalDefinesLoader;
 class SubState;
 struct Law;
 struct VanillaCommonCountryData
 {
 	std::string type;
 	std::string vanillaType;
+	std::string vanillaTier;
 	std::string tier;
 	std::set<std::string> cultures;
 	std::string religion;
@@ -204,7 +206,8 @@ class Country: commonItems::parser
 		 Configuration::EUROCENTRISM eurocentrism,
 		 Configuration::STARTDATE startDate,
 		 const DatingData& datingData,
-		 const mappers::PopulationSetupMapper& populationSetupMapper);
+		 const mappers::PopulationSetupMapper& populationSetupMapper,
+		 const PoliticalDefinesLoader& politicalDefines);
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
@@ -232,7 +235,7 @@ class Country: commonItems::parser
 		 const EU4::ReligionLoader& religionLoader,
 		 const date& conversionDate);
 	void setDeleteRulerFlag() { deleteRuler = true; }
-	void letElectedRulerLeadTheirIG();
+	void electRuler(const PoliticalDefinesLoader& politicalDefines); // once characters and laws are known
 
 	void setFlags(const std::map<FlagCrafter::FLAGTYPE, std::string>& flags) { processedData.flags = flags; }
 	void addFlag(const FlagCrafter::FLAGTYPE flagType, const std::string& flag) { processedData.flags.emplace(flagType, flag); }
@@ -267,6 +270,7 @@ class Country: commonItems::parser
 
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	[[nodiscard]] bool isCapitalSilkProducer() const;
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL& discrimination) { processedData.discriminationLevel = discrimination; }
 	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;
@@ -283,14 +287,17 @@ class Country: commonItems::parser
 		 mappers::CultureMapper& cultureMapper,
 		 const EU4::CultureLoader& cultureLoader,
 		 const EU4::ReligionLoader& religionLoader);
+	[[nodiscard]] bool isVanillaEmpire() const;
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers, bool vn);
+	[[nodiscard]] std::optional<int> countProvinces() const;
 	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU4::EU4LocalizationLoader& eu4LocLoader);
 	void calculateBaseLiteracy(const mappers::ReligionMapper& religionMapper);
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void adjustLiteracy(const DatingData& datingData, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper);
 	void setDecentralizedEffects();
-	void determineCountryType();
+	void determineCountryType(const PoliticalDefinesLoader& politicalDefines);
+	[[nodiscard]] bool isTribe(const PoliticalDefinesLoader& politicalDefines) const;
 	[[nodiscard]] double calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcCharacterBureaucracy() const;

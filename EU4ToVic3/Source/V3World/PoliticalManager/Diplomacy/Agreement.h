@@ -20,6 +20,7 @@ struct Agreement
 	date start_date;
 	int duration = 0;
 	std::optional<double> libertyDesire;
+	std::string state; // the state region a treaty port is in.
 };
 } // namespace V3
 

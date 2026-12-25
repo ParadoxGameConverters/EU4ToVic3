@@ -457,6 +457,9 @@
     <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\EconDefniesLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\PoliticalDefinesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaAgreementEntryTests.cpp">
       <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
     </ClCompile>
@@ -547,6 +550,12 @@
     <ClCompile Include="EU4WorldTests\LoaderTests\TradeCompanyLoaderTests\TradeCompanyLoaderTests.cpp">
       <Filter>EU4WorldTests\LoaderTests\TradeCompanyLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="HelperTests\MurmurHashTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMapperTests.cpp">
       <Filter>MapperTests\BuildingMapperTests</Filter>
     </ClCompile>
@@ -610,11 +619,20 @@
     <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\Vic3DefinesLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\HarborLoaderTests\HarborLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\HarborLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\PopManagerTests\PopTests\PopTypeTests.cpp">
       <Filter>V3WorldTests\PopManagerTests\PopTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopTypeLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SubjectTypeLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests\TreatyArticleLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TreatyArticleLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests\ReleasablesLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\ReleasablesLoaderTests</Filter>
@@ -641,6 +659,9 @@
       <Filter>V3WorldTests\MilitaryManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outCountriesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outDiplomacyTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outMilitaryTests.cpp">
@@ -749,6 +770,15 @@
     </Filter>
     <Filter Include="TestFiles\eu4installation\common\country_tags">
       <UniqueIdentifier>{826e227a-3c44-4f98-8599-9251c402a8c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\mod\culturemod">
+      <UniqueIdentifier>{460f623c-d8d7-4312-b05b-b5bda1433249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\mod\culturemod\common">
+      <UniqueIdentifier>{d904ebe1-2620-4df9-829e-fea42c3e4076}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\mod\culturemod\common\cultures">
+      <UniqueIdentifier>{f4ad3906-41a7-497d-b08e-795803b8530f}</UniqueIdentifier>
     </Filter>
     <Filter Include="TestFiles\mod\themod">
       <UniqueIdentifier>{837641fe-c3ce-417f-a374-831e6127b64d}</UniqueIdentifier>
@@ -1083,6 +1113,9 @@
     <Filter Include="EU4WorldTests\LoaderTests\TradeCompanyLoaderTests">
       <UniqueIdentifier>{48e56511-bcd7-4793-814a-8724b09dec96}</UniqueIdentifier>
     </Filter>
+    <Filter Include="HelperTests">
+      <UniqueIdentifier>{3248cee4-e750-4170-be86-a6341ddbb54b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\AIStrategyMapperTests">
       <UniqueIdentifier>{bf9eba21-5f26-441a-95db-ac35d9f3539e}</UniqueIdentifier>
     </Filter>
@@ -1107,11 +1140,20 @@
     <Filter Include="V3WorldTests\LoaderTests\DemandLoaderTests">
       <UniqueIdentifier>{38aef0d2-c913-40cd-b56f-f6a5d7bfe9a7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests">
+      <UniqueIdentifier>{7afdda2b-3f34-479b-9b7b-a74c8c8c1c79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests">
+      <UniqueIdentifier>{9858eb9b-1518-439e-9040-1d9db95314bc}</UniqueIdentifier>
+    </Filter>
     <Filter Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests">
       <UniqueIdentifier>{9566e43e-391d-460a-a002-b20c6b3697e2}</UniqueIdentifier>
     </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\buy_packages">
       <UniqueIdentifier>{15639a32-deef-4fbc-a197-044142cfaebd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\HarborLoaderTests">
+      <UniqueIdentifier>{a05c8c0d-1a49-42b5-bbde-70c0ad697371}</UniqueIdentifier>
     </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\pop_needs">
       <UniqueIdentifier>{5db837f6-c28c-4b93-befc-7244fda7cbbb}</UniqueIdentifier>
@@ -1150,6 +1192,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu4installation\map\positions.txt">
       <Filter>TestFiles\eu4installation\map</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\mod\culturemod\common\cultures\99_mod_cultures.txt">
+      <Filter>TestFiles\mod\culturemod\common\cultures</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <Filter>TestFiles\mod</Filter>

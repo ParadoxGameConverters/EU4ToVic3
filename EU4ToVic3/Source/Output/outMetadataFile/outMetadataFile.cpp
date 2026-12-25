@@ -6,6 +6,7 @@ void OUT::outMetadataFile(std::ostream& output, const std::string& outName, cons
 {
 	// Vanilla common/history/ai, cultures, global and political_movements hold mostly 1836 per-tag setup. blankMod ships generated copies
 	// of those (vanilla minus tag-specific statements) and we replace the folders so no other vanilla file there sneaks in.
+	// common/cultures stays vanilla, we only add ours on top.
 	output << "{\n";
 	output << "\t\"name\" : \"Converted - " << outName << "\",\n";
 	output << "\t\"id\" : \"\",\n";
@@ -18,7 +19,6 @@ void OUT::outMetadataFile(std::ostream& output, const std::string& outName, cons
 	output << "\t\"game_custom_data\" : {\n";
 	output << "\t\t\"multiplayer_synchronized\" : true,\n";
 	output << "\t\t\"replace_paths\" : [\n";
-	output << "\t\t\t\"common/cultures\",\n";
 	output << "\t\t\t\"common/country_definitions\",\n";
 	output << "\t\t\t\"common/history/ai\",\n";
 	output << "\t\t\t\"common/history/buildings\",\n";

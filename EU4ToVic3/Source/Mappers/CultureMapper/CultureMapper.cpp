@@ -8,6 +8,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMappingRule.h"
 #include "CultureTraitMapper/CultureTraitMapper.h"
+#include "Helpers/MurmurHash.h"
 #include "LocalizationLoader/EU4LocalizationLoader.h"
 #include "Log.h"
 #include "NameListLoader/NameListLoader.h"
@@ -15,7 +16,6 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU4Province.h"
 #include "TraitDefinitionLoader/TraitDefinitionLoader.h"
-#include <numeric>
 #include <ranges>
 
 namespace
@@ -29,12 +29,23 @@ std::string normalizeString(const std::string& input)
 }
 void copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListEntry& namePool)
 {
-	cultureDef.commonLastNames = namePool.getDynastyNames();
-	cultureDef.nobleLastNames = namePool.getDynastyNames();
-	cultureDef.maleCommonFirstNames = namePool.getMaleNames();
-	cultureDef.maleRegalFirstNames = namePool.getMaleNames();
-	cultureDef.femaleCommonFirstNames = namePool.getFemaleNames();
-	cultureDef.femaleRegalFirstNames = namePool.getFemaleNames();
+	cultureDef.commonLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.nobleLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.maleCommonFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.maleRegalFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.femaleCommonFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+	cultureDef.femaleRegalFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+}
+
+void copyVic3Names(mappers::CultureDef& cultureDef, const mappers::CultureDef& vic3Culture)
+{
+	cultureDef.commonLastNames.insert(vic3Culture.commonLastNames.begin(), vic3Culture.commonLastNames.end());
+	cultureDef.nobleLastNames.insert(vic3Culture.nobleLastNames.begin(), vic3Culture.nobleLastNames.end());
+	cultureDef.regalLastNames.insert(vic3Culture.regalLastNames.begin(), vic3Culture.regalLastNames.end());
+	cultureDef.maleCommonFirstNames.insert(vic3Culture.maleCommonFirstNames.begin(), vic3Culture.maleCommonFirstNames.end());
+	cultureDef.maleRegalFirstNames.insert(vic3Culture.maleRegalFirstNames.begin(), vic3Culture.maleRegalFirstNames.end());
+	cultureDef.femaleCommonFirstNames.insert(vic3Culture.femaleCommonFirstNames.begin(), vic3Culture.femaleCommonFirstNames.end());
+	cultureDef.femaleRegalFirstNames.insert(vic3Culture.femaleRegalFirstNames.begin(), vic3Culture.femaleRegalFirstNames.end());
 }
 
 void copyEU4Names(mappers::CultureDef& cultureDef, const EU4::CultureParser& sourceCulture)
@@ -119,24 +130,14 @@ void importLocalizationForNeoCulture(mappers::CultureDef& newDef, const mappers:
 	}
 }
 
-commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName)
+commonItems::Color generateCultureColor(const std::string& cultureName)
 {
-	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
-		return sum + static_cast<int>(static_cast<unsigned char>(letter));
-	});
-
-	if (cultureName.size() < 3)
-		return commonItems::Color{std::array{200, 164, 213}};		  // I just like these numbers.
-	int r = (static_cast<int>(cultureName[0]) * 29 + salt) % 256; // should be random enough.
-	int g = (static_cast<int>(cultureName[1]) * 17 + salt) % 256;
-	int b = (static_cast<int>(cultureName[2]) * 23 + salt) % 256;
-	if (r < 50) // make them brighter.
-		r += 50;
-	if (g < 50)
-		g += 50;
-	if (b < 50)
-		b += 50;
-	return commonItems::Color{std::array{r, g, b}};
+	// The same name always gets the same color. Nothing goes under 50, so they aren't too dark.
+	const auto hash = helpers::murmurHash(cultureName);
+	const auto channel = [hash](const unsigned int shift) {
+		return static_cast<int>(50 + ((hash >> shift) & 0xFFU) % 206);
+	};
+	return commonItems::Color{std::array{channel(0), channel(8), channel(16)}};
 }
 } // namespace
 
@@ -525,7 +526,40 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		v3CultureDefinitions.emplace(eu4CultureName, newDef);
 	}
 
+	claimNameKeys();
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
+}
+
+void mappers::CultureMapper::claimNameKeys()
+{
+	if (!locKeys)
+		return;
+	auto renamed = 0;
+	for (auto& definition: v3CultureDefinitions | std::views::values)
+	{
+		std::map<std::string, std::string> renames;
+		for (const auto& key: definition.nameLocBlock | std::views::keys)
+			if (const auto& freeKey = locKeys->claim(key); freeKey != key)
+				renames.emplace(key, freeKey);
+		for (const auto& [key, freeKey]: renames)
+		{
+			auto node = definition.nameLocBlock.extract(key);
+			node.key() = freeKey;
+			definition.nameLocBlock.insert(std::move(node));
+			for (auto* names: {&definition.maleCommonFirstNames,
+						&definition.femaleCommonFirstNames,
+						&definition.commonLastNames,
+						&definition.nobleLastNames,
+						&definition.maleRegalFirstNames,
+						&definition.femaleRegalFirstNames,
+						&definition.regalLastNames})
+				if (names->erase(key))
+					names->emplace(freeKey);
+			++renamed;
+		}
+	}
+	if (renamed > 0)
+		Log(LogLevel::Info) << "<> " << renamed << " names got another key, as theirs would have taken the place of one of the game's texts.";
 }
 
 void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager)
@@ -630,11 +664,6 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 			if (const auto& match = cultureMatch(clayManager, cultureLoader, religionLoader, sourceCultureName, "", "", ""); match)
 			{
 				relatedCultures[*match].emplace(eu4CultureName);
-				// eu4 cultures have no color defined. We need to seed-generate something.
-				if (!seedName.empty())
-					newDef.color = generateCultureColors(sourceCultureName, seedName);
-				else
-					newDef.color = generateCultureColors(sourceCultureName, eu4CultureName);
 				primaryComponent = false;
 			}
 			else
@@ -663,15 +692,10 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 			Log(LogLevel::Debug) << "EU4 culture " << sourceCultureName << "/" << groupName << " has no mapped namelist! Falling back to EU4 names.";
 			copyEU4Names(newDef, sourceCulture); // ok, use eu4 names.
 		}
-		else if (const auto& nameList = nameListLoader.getNameList(nameListMatch->getNamePool()); !nameList)
+		else if (!copyMappedNames(newDef, sourceCultureName, *nameListMatch, nameListLoader))
 		{
-			Log(LogLevel::Warning) << "EU4 culture " << sourceCultureName << " has has a namepool " << nameListMatch->getNamePool()
-										  << " which doesn't exist! Falling back to EU4 names.";
+			Log(LogLevel::Warning) << "EU4 culture " << sourceCultureName << " has no usable names in name_list_map.txt! Falling back to EU4 names.";
 			copyEU4Names(newDef, sourceCulture); // ok, use eu4 names. sigh.
-		}
-		else
-		{
-			copyNamePoolNames(newDef, *nameList);
 		}
 	}
 
@@ -689,15 +713,40 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const V3::
 	else
 		newDef.locBlock = *locMatch;
 
-	if (!newDef.color)
-	{
-		if (!seedName.empty())
-			newDef.color = generateCultureColors(eu4CultureName, seedName);
-		else
-			newDef.color = generateCultureColors(eu4CultureName, eu4CultureName);
-	}
+	// eu4 cultures have no color defined. A neoculture goes by its own name, not that of its parent.
+	newDef.color = generateCultureColor(seedName.empty() ? eu4CultureName : seedName);
 
 	return newDef;
+}
+
+bool mappers::CultureMapper::copyMappedNames(CultureDef& newDef,
+	 const std::string& eu4CultureName,
+	 const NameListMapping& nameListMatch,
+	 const NameListLoader& nameListLoader) const
+{
+	auto namesFound = false;
+	for (const auto& vic3Culture: nameListMatch.getVic3Cultures())
+	{
+		if (!v3CultureDefinitions.contains(vic3Culture))
+		{
+			Log(LogLevel::Warning) << "EU4 culture " << eu4CultureName << " borrows names from vic3 culture " << vic3Culture << " which doesn't exist!";
+			continue;
+		}
+		copyVic3Names(newDef, v3CultureDefinitions.at(vic3Culture));
+		namesFound = true;
+	}
+	for (const auto& namePool: nameListMatch.getNamePools())
+	{
+		const auto& nameList = nameListLoader.getNameList(namePool);
+		if (!nameList)
+		{
+			Log(LogLevel::Warning) << "EU4 culture " << eu4CultureName << " has a namepool " << namePool << " which doesn't exist!";
+			continue;
+		}
+		copyNamePoolNames(newDef, *nameList);
+		namesFound = true;
+	}
+	return namesFound;
 }
 
 std::optional<bool> mappers::CultureMapper::doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const

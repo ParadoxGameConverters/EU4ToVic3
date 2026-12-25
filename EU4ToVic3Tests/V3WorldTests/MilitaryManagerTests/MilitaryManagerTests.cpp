@@ -154,6 +154,26 @@ TEST(V3World_MilitaryManagerTests, LandlessCountriesAndUnmappedUnitsRaiseNothing
 	EXPECT_TRUE(manager.getFormations().empty());
 }
 
+TEST(V3World_MilitaryManagerTests, LandlessCountriesDoNotShrinkEverybodyElsesArmies)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {}, {"STATE_TEST_1"});
+	const auto exiles = prepCountry(clayManager, "EXI", {}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(10, 4);
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 20);
+	manager.addRegiments("EXI", "STATE_TEST_1", "infantry", false, 20);
+	manager.addShips("GBR", "STATE_TEST_1", "light_ship", 8);
+	manager.addShips("EXI", "STATE_TEST_1", "light_ship", 8);
+	manager.raiseForces({{"GBR", gbr}, {"EXI", exiles}}, clayManager, prepMapper(), {});
+
+	// All of vanilla's battalions and ships go to those with land.
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(2, formations.size());
+	EXPECT_THAT(formations[0].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_irregular_infantry", "STATE_TEST_1", false, 10}));
+	EXPECT_THAT(formations[1].ships, testing::UnorderedElementsAre(testing::Pair("ship_type_frigate", 4)));
+}
+
 TEST(V3World_MilitaryManagerTests, FullBarracksSendTroopsToOtherStatesThenToConscription)
 {
 	const auto clayManager = prepClay();

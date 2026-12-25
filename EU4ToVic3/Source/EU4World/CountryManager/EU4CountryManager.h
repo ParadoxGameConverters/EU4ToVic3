@@ -44,7 +44,7 @@ class CountryManager: public commonItems::parser
 	void injectColorsIntoCountries();
 	void injectLocalizations();
 	void flagCustomColonialNames(const RegionManager& regionManager);
-	void mergeNations();
+	void mergeNations(DiplomacyParser& diplomacyParser);
 	void filterDeadNations(Configuration::DEADCORES toggle);
 	void assignGPStatuses();
 	void splitTradeCompanies(const ProvinceManager& provinceManager,
@@ -54,7 +54,8 @@ class CountryManager: public commonItems::parser
 
   private:
 	void registerKeys();
-	void uniteJapan();
+	void uniteJapan(DiplomacyParser& diplomacyParser);
+	void mergeCountry(const std::shared_ptr<Country>& master, const std::shared_ptr<Country>& slave, DiplomacyParser& diplomacyParser) const;
 	void removeEmptyNations();
 	void removeDeadLandlessNations();
 	void removeLandlessNations();

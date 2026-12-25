@@ -74,6 +74,30 @@ TEST(V3World_MathScriptTests, MathScriptTriggersAreRecognized)
 	EXPECT_TRUE(industry.isValid(country));
 }
 
+TEST(V3World_MathScriptTests, SourceTriggersFailForCountriesWithoutSource)
+{
+	std::stringstream colonyInput;
+	colonyInput << "is_colony = no";
+	std::stringstream GPInput;
+	GPInput << "is_eu4_gp = no";
+	std::stringstream tcInput;
+	tcInput << "is_trade_company = no";
+
+	V3::MathScript colony;
+	colony.loadMathScript(colonyInput);
+	V3::MathScript gp;
+	gp.loadMathScript(GPInput);
+	V3::MathScript tc;
+	tc.loadMathScript(tcInput);
+
+	// Decentralized and vanilla leftovers have no EU4 country behind them. Even "no" fails, and nothing crashes.
+	const V3::Country country;
+
+	EXPECT_FALSE(colony.isValid(country));
+	EXPECT_FALSE(gp.isValid(country));
+	EXPECT_FALSE(tc.isValid(country));
+}
+
 TEST(V3World_AddScriptTests, AddScriptsAdds)
 {
 	std::stringstream input0;

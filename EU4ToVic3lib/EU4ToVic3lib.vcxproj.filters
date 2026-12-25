@@ -364,11 +364,20 @@
     <Filter Include="Vic3World\Loaders\DemandLoader">
       <UniqueIdentifier>{d845ec1d-2a02-4af7-adac-d867b5f6f48c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\SubjectTypeLoader">
+      <UniqueIdentifier>{4bfc2bed-a235-4d1c-8f82-68ed804d18f1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\TreatyArticleLoader">
+      <UniqueIdentifier>{0cd882ef-20e9-499b-b30d-66c6757a5997}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Vic3World\Loaders\ReleasablesLoader">
       <UniqueIdentifier>{66a86a7f-abb4-46d9-beb2-c111e61c6486}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mappers\NamedColors">
       <UniqueIdentifier>{a33c2d2d-fa43-47ef-82e6-df790fb60bed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\HarborLoader">
+      <UniqueIdentifier>{b1b12f84-348e-45d2-801b-e71b5b070898}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mappers\SecessionNationMapper">
       <UniqueIdentifier>{79c0465c-490c-4fce-9eec-520948d70b63}</UniqueIdentifier>
@@ -897,6 +906,9 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\EconDefinesLoader.cpp">
       <Filter>Vic3World\Loaders\DefinesLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.cpp">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.cpp">
       <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
     </ClCompile>
@@ -1054,11 +1066,23 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.cpp">
       <Filter>Vic3World\Loaders\DefinesLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.cpp">
+      <Filter>Vic3World\Loaders\HarborLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\V3World\PopManager\Pops\PopType.cpp">
       <Filter>Vic3World\PopManager\Pops</Filter>
     </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.cpp">
       <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.cpp">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.cpp">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.cpp">
       <Filter>Vic3World\Loaders\ReleasablesLoader</Filter>
@@ -1280,6 +1304,12 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\EU4World\WarParser\WarParser.h">
       <Filter>EU4World\WarParser</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\LocKeyRegistry.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\MurmurHash.h">
+      <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
@@ -1665,6 +1695,9 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\EconDefinesLoader.h">
       <Filter>Vic3World\Loaders\DefinesLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.h">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.h">
       <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
     </ClInclude>
@@ -1810,6 +1843,9 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h">
+      <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\EconomyManager\Building\Ownership\OwnershipSector.h">
       <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
     </ClInclude>
@@ -1840,11 +1876,23 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.h">
       <Filter>Vic3World\Loaders\DefinesLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.h">
+      <Filter>Vic3World\Loaders\HarborLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PopManager\Pops\PopType.h">
       <Filter>Vic3World\PopManager\Pops</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.h">
       <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.h">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.h">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.h">
       <Filter>Vic3World\Loaders\ReleasablesLoader</Filter>

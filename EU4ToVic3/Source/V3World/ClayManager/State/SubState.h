@@ -45,7 +45,7 @@ class SubState
 	void setCapital() { capital = true; }
 	void addHistoricalCapitals(const std::set<std::string>& theCapitals) { eu4capitals = theCapitals; }
 	void setProvinces(const ProvinceMap& theProvinces);
-	void setSubStateTypes(const std::set<std::string>& theTypes) { subStateTypes = theTypes; }
+	void setSubStateTypes(const std::set<std::string>& theTypes);
 	void addClaim(const std::string& tag) { claims.emplace(tag); }
 	void setClaims(const std::set<std::string>& theClaims) { claims = theClaims; }
 
@@ -151,7 +151,7 @@ class SubState
 
 	[[nodiscard]] auto isVanillaSubState() const { return vanillaSubState; }
 	[[nodiscard]] auto isIncorporated() const { return subStateTypes.contains("incorporated"); }
-	[[nodiscard]] auto isTreatyPort() const { return subStateTypes.contains("treaty_port"); }
+	[[nodiscard]] auto isTreatyPort() const { return treatyPort; }
 	[[nodiscard]] auto isMarketCapital() const { return marketCapital; }
 	[[nodiscard]] auto isPortSite() const { return portSite; }
 	[[nodiscard]] bool isCoastal() const;
@@ -205,7 +205,8 @@ class SubState
 	bool capital = false;
 	std::set<std::string> eu4capitals;	 // these eu4 tags had a capital in roughly this spot.
 	ProvinceMap provinces;					 // V3 province codes
-	std::set<std::string> subStateTypes; // unincorporated, treat_port...
+	std::set<std::string> subStateTypes; // incorporated, unincorporated...
+	bool treatyPort = false;				 // Not a state type since 1.15: a treaty makes those.
 
 	std::optional<std::string> sourceOwnerTag; // we may or may not have this, depending on where substate is imported from.
 	std::optional<double> weight;					 // imported scaled sourceProvinceWeight from whatever source province(s) point generally here.
