@@ -1,0 +1,317 @@
+﻿# Decentralized World owners, by state (pops in history/pops/09_central_asia.txt).
+
+STATES = {
+	s:STATE_DAGESTAN = {
+		create_state = {
+			country = c:A18
+			owned_provinces = { x01D041 x4C6398 x537501 xBD38C5 }
+		}
+		create_state = {
+			country = c:ARM
+			owned_provinces = { x0F3A99 x3B6A9E x72A1AB x84A24F x8FD393 x9F1D8F xC01040 xC09041 xDA5ABE }
+		}
+		add_homeland = cu:dagestani
+		add_homeland = cu:caucasian_turk
+		add_homeland = cu:alan
+	}
+	s:STATE_KUBAN = {
+		create_state = {
+			country = c:K24
+			owned_provinces = { x0E69B9 x16687C x191F70 x2CF115 x2E1A32 x33CC4D x3C9016 x469A99 x522F82 x61D073 x6BB70E x6F16AA x708C99 x76B63F x7BCBCC x80D080 x89223D x9809B7 x9A01E0 xAF4F59 xB63D94 xBCF376 xC88562 xD5648D xD9CD9D xE6667B xEB2EF5 xF51533 }
+		}
+		create_state = {
+			country = c:A28
+			owned_provinces = { x405000 x594403 }
+		}
+		add_homeland = cu:circassian
+		add_homeland = cu:alan
+		add_homeland = cu:khazar
+		add_homeland = cu:russian
+		add_homeland = cu:ukrainian
+	}
+	s:STATE_ARMENIA = {
+		create_state = {
+			country = c:ARM
+			owned_provinces = { x005000 x16A02D x30DF60 x3161E0 x805000 xAB3AF1 xDC0812 }
+		}
+		add_homeland = cu:armenian
+		add_homeland = cu:azerbaijani
+	}
+	s:STATE_AZERBAIJAN = {
+		create_state = {
+			country = c:ARA
+			owned_provinces = { x007060 x008FBF x0467D5 x0E8C3E x6EB08E xE7B07C }
+		}
+		create_state = {
+			country = c:ARM
+			owned_provinces = { x0B74ED x493F0B x69FE0D xBFD159 xD77566 }
+		}
+		add_homeland = cu:azerbaijani
+		add_homeland = cu:armenian
+	}
+	s:STATE_GREATER_CAUCASUS = {
+		create_state = {
+			country = c:A28
+			owned_provinces = { x011141 x40D001 x4A4DF9 x73A639 x801000 x85DCE4 xC9B445 xD15CBD xD1A8AF xD65AC8 xFB38B0 }
+		}
+		create_state = {
+			country = c:ARM
+			owned_provinces = { x3537D5 x74A861 x9BC69B xC0CF80 xC27075 xD62036 xF0E0DF xFB53B8 }
+		}
+		add_homeland = cu:georgian
+		add_homeland = cu:armenian
+		add_homeland = cu:abkhazian
+	}
+	s:STATE_SAMARA = {
+		create_state = {
+			country = c:BKR
+			owned_provinces = { x024868 x115723 x11EA2C x1CF34F x1E5008 x21DFA0 x2505DB x28AD29 x2FE543 x340E79 x37CD87 x42401C x434D42 x59D2D4 x5B392A x71BA78 x7EA5A3 x7F204D x90C19D x915A42 x93546F x942629 x9F49D5 xA4990C xA7B747 xAC95C4 xB42F67 xB70239 xB921A7 xBF7060 xCF5257 xCF6246 xD914CA xDADB41 xDFE045 xE0856C xE41C9D xE44235 xE9B9FB xE9FFBB xEE1033 xFA8D56 xFE5E9D }
+		}
+		create_state = {
+			country = c:K24
+			owned_provinces = { x0DFFD3 x1C1FB7 x20D17F x3F987B x53AFD2 x610EC7 x6364BE x7C8665 x8840E2 x8F80BA xA0DFA0 xA0E021 xB52DF6 xB53431 xD9B952 xFBE9D0 }
+		}
+		create_state = {
+			country = c:B20
+			owned_provinces = { x16B7FE x250FCA x32A08B x3F9C38 x51CA06 x658056 x795854 x96058F xA06020 xA121CB xA46A6B xA7620E xB7AA35 xC45745 xCEF631 xD49810 xD4F3FD xE6ED05 xEF1983 }
+		}
+		add_homeland = cu:russian
+		add_homeland = cu:tatar
+	}
+	s:STATE_SARATOV = {
+		create_state = {
+			country = c:B20
+			owned_provinces = { x060F1F x108711 x161ACD x1889E9 x1C9CEB x21DF21 x2D0CA0 x328BF7 x346C85 x36696F x5DC7DF x8BB04E x9672A5 xC4B284 xCD3A7F xD19BE5 xF0F779 xF26043 }
+		}
+		create_state = {
+			country = c:MRD
+			owned_provinces = { x0BAE1A x1233B6 x1E7643 x2517B5 x269530 x370996 x3BA63A x587F59 x66929F x69239F x8447C0 x85FB7E x904CD8 xDB5E3F xE4E080 xF2884A xFAB9A8 }
+		}
+		create_state = {
+			country = c:K24
+			owned_provinces = { x112A5D x184EBD x302B65 x5DFE91 x9633B6 xB353F0 xB9D801 xC7340F xD6ACAE xD9BEED xEBD048 }
+		}
+		add_homeland = cu:east_german
+		add_homeland = cu:russian
+		add_homeland = cu:tatar
+	}
+	s:STATE_ASTRAKHAN = {
+		create_state = {
+			country = c:A18
+			owned_provinces = { x015040 x0BABA7 x0E39F5 x282DFB x2DED24 x702ECE x70BC3A x805140 xD4CB58 xD559DF xE06020 xFFAEC1 }
+		}
+		create_state = {
+			country = c:K24
+			owned_provinces = { x047D6D x176C7A x18458E x214E13 x4190C0 x41AA95 x4254FA x444735 x5559FD x60DF21 xAA798E xB5D0F6 xB6EB91 xCFBC40 xDC287A xE8B3EC xEC3999 xEDBFF9 xEF0EF7 }
+		}
+		add_homeland = cu:russian
+		add_homeland = cu:alan
+		add_homeland = cu:kalmyk
+		add_homeland = cu:khazar
+	}
+	s:STATE_UZBEKIA = {
+		create_state = {
+			country = c:KHI
+			owned_provinces = { x078459 x086B0D x100231 x11BEB1 x14A7BE x156B96 x17227F x18805C x1F4F98 x20B021 x33A3BE x367C49 x3ABB84 x417F81 x44F40B x52C5B4 x5DEB84 x6B31FF x6BD3A0 x71F3E8 x72D3A8 x73D87A x7A0CCA x7A884B x7A943A x7BF1C1 x82E6C0 x865AAB x8A56DC x8B8972 x8D638E x8DE506 x95C1EA x97161C x973B9F x9A8732 x9F6258 xA02922 xA1DF6D xA3FA94 xA69653 xA69FFF xAF6AE5 xB0C419 xB1E3FB xB24806 xB38748 xC07A80 xC359F7 xC3D59A xC87F8A xC89C46 xCEA4C1 xD056DC xD38A78 xD5BC6F xD87EBF xDAD39B xDC6A33 xDFE90C xE72886 xED1489 xF5EF8A xF9BC1A xFD2FE1 xFD83A1 }
+		}
+		add_homeland = cu:uzbek
+		add_homeland = cu:kazak
+		add_homeland = cu:persian
+	}
+	s:STATE_TAJIKISTAN = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x151461 x2565D9 x42B020 x527607 x596BB1 x68146B x6F2EC3 x85CE06 x8DFA40 xB36D9F xB4B7D9 xB7128C xC1BBAD xE4D8D8 xEF90FF xFEB233 }
+		}
+		create_state = {
+			country = c:KHI
+			owned_provinces = { x1A750E x224CB7 x2390CB x44A62C x48AE67 x5B18B1 x5DA229 x62B5FA x65165E x6C9619 x6DA038 x6DD7B6 x7052F1 x94C7A6 x9856D4 xA94DAF xB09020 xCDD089 xD84D24 }
+		}
+		add_homeland = cu:uzbek
+		add_homeland = cu:tajik
+		add_homeland = cu:saka
+		add_homeland = cu:sogdian
+	}
+	s:STATE_KIRGHIZIA = {
+		create_state = {
+			country = c:K23
+			owned_provinces = { x01387D x080348 x0B0E9E x0BD6F5 x0FEA61 x1AF55D x36EF23 x384DCD x3F077A x41EF15 x4214B3 x480704 x5BFB6D x643CF5 x6678CA x70C74E x71586F x7C21B1 x7E2912 x8B7EFD x99410F x999094 xA20332 xA2A052 xA553A3 xA9525C xAA16B7 xB7562E xBA55E4 xBE2F49 xC45955 xC863B0 xC8CDED xD0F675 xED1DFF xF15FB9 xF20193 xF5C441 }
+		}
+		create_state = {
+			country = c:KOK
+			owned_provinces = { x180E7A x261D0F x2C5197 x30CC9D x3582E9 x3A3AE2 x3EA155 x3EF868 x427426 x599B9D x6A30D3 x7AAB55 x9B5DFD xA5418A xAA36C3 xCDA745 xCE5CD4 xE5AD64 xF0EADF }
+		}
+		add_homeland = cu:uzbek
+		add_homeland = cu:kirgiz
+	}
+	s:STATE_TURKMENIA = {
+		create_state = {
+			country = c:ARA
+			owned_provinces = { x04E3CF x0AE41D x1E5E98 x1F432E x21CDD7 x45531B x476DEC x59E155 x7234E4 x7FBBC9 x8011C0 x862BA1 x8D267A x9B9882 x9D2475 xAD9C38 xC3C5CE xCF3B0F xE4A58D xF3BF3F }
+		}
+		create_state = {
+			country = c:P26
+			owned_provinces = { x07D17B x093730 x10D051 x5C4C11 x9E20EF xD81EAD }
+		}
+		create_state = {
+			country = c:KHI
+			owned_provinces = { x08AD1A x0C18E0 x1046AA x109507 x182A2C x184E72 x18C1D8 x2D73A6 x2E361B x3982B1 x39988A x3AE9D8 x3FC76E x4253A8 x42BBE7 x43C9E9 x4758E8 x4B2949 x4C919C x4D1581 x521ED8 x5E1CDC x5FF9CD x62E34E x645473 x6E6ED2 x6E71E4 x72E5D4 x7751AF x818A90 x85B179 x87AA70 x8E76F9 x90EADD x9834F7 x9868A3 x9A0BDB x9B1898 x9D4820 xA63721 xA89A25 xB0CFEC xB402D5 xB9040B xB9F093 xB9F803 xBB10AF xBC072D xBFAFA0 xC131A1 xC57238 xC62005 xD00821 xD1F3DF xDA5251 xE0A7FF xE4C351 xE5817B xE64B27 xEA083E xEA5990 xEE6836 xF0796E xF2391B xFFCBC4 }
+		}
+		add_homeland = cu:uzbek
+		add_homeland = cu:turkmen
+	}
+	s:STATE_PASHTUNISTAN = {
+		create_state = {
+			country = c:HZJ
+			owned_provinces = { x076502 x15A4E6 x20B0A0 x4C120A x54228F x54D767 x69B8C7 x7436D6 x76933F x783680 x8C9774 x9DA767 xAAE0FA xAFD189 xB8051E xB843AB xB943AF xC0234F xE19C79 xE9EA78 xEC3398 xF8FE8B }
+		}
+		create_state = {
+			country = c:TIB
+			owned_provinces = { xA96256 }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:kho
+		add_homeland = cu:panjabi
+	}
+	s:STATE_CENTRAL_HIGHLANDS = {
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x04B03F x0EE28B x18B003 x27FE11 x2F26B8 x4414C8 x4F1DA7 x548EAA x5C6E60 x68901F x6DBF4A x8831D3 x8FACBC x938A92 x99A835 xAD7935 xAF1A31 xB6EB52 xDB584F xDC008F xE8122E }
+		}
+		create_state = {
+			country = c:B29
+			owned_provinces = { x09828D x60B0A0 x6F8118 x7AA1D1 x7FED21 xA45DA0 }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:hazara
+		add_homeland = cu:tajik
+	}
+	s:STATE_NORTHERN_BALUCHISTAN = {
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x0BD446 x21F614 x2E12A4 x349C39 x38045F x40F0E0 x412B8E x4D421F x4D7261 x4DC5DC x5A406F x60A1CC x81D144 x8D8DC9 xB10A2F xC0EF60 xECCEE2 }
+		}
+		create_state = {
+			country = c:KAL
+			owned_provinces = { x1D8E81 x41F4EB x43A01E x83B3F5 }
+		}
+		add_homeland = cu:baluchi
+		add_homeland = cu:pashtun
+	}
+	s:STATE_HERAT = {
+		create_state = {
+			country = c:T37
+			owned_provinces = { x052B79 x05AA3A x1822B5 x3D1F65 x40F060 x472ED3 x58040A x737EB6 x7E8E00 x8C8BDF xA31731 xA8DB52 xB850EC xC83DD2 xE9D45F xEBA4E2 }
+		}
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x083D75 x138C13 x16930C x53CA4A x7FF5A4 x87FE9C x8D8CED x93A749 x959C8A xA868B0 xC446C2 xC7AE53 xD74653 xD8BDAE xED5D50 xFCBB4D }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:persian
+	}
+	s:STATE_BALKH = {
+		create_state = {
+			country = c:B29
+			owned_provinces = { x0487A7 x0E5E2E x7520FB x8BB3DE x9B29C7 xA77FF1 xB7ED78 xD7BD36 xEBD91F xF36208 xF902AB }
+		}
+		create_state = {
+			country = c:T37
+			owned_provinces = { x11B523 x5A2C89 x7D64E2 x8C7935 xBFE803 xE63AF6 }
+		}
+		create_state = {
+			country = c:HZJ
+			owned_provinces = { x16620F x216DD8 x357612 x3672D9 x3C909A x4D6A94 x4D7E7C x54A683 x596A90 x5E6C67 x69FEB3 x854685 xA030A0 xB1300D xB4E735 xB6BC96 xE78EEE xEABDEE xF9780E }
+		}
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x4E989A xCA3319 xE1BF87 }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:uzbek
+		add_homeland = cu:tajik
+		add_homeland = cu:hazara
+		add_homeland = cu:turkmen
+	}
+	s:STATE_QUETTA = {
+		create_state = {
+			country = c:SIN
+			owned_provinces = { x1910AD x1DDD4D x34A39B x3C3D7F x454FE3 x4AAAC0 x5E7221 x6EA076 x6F000D x7CA0E0 x8BB146 xB8655C xC13040 xDB0F57 }
+		}
+		add_homeland = cu:pashtun
+	}
+	s:STATE_KANDAHAR = {
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x1BC1AF x1BF39F x3276E4 x339975 x3991B0 x3ACBE0 x42A020 x52BEAF x55B1FD x621FFA x64ABBA xA0B020 xAE8F58 xBBE7A9 xC57D6B xCB758F xDA8A5E xE7F59C xF0407A xF1FBC5 }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:tajik
+		add_homeland = cu:hazara
+	}
+	s:STATE_KABUL = {
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x01CB5D x3D34F8 x6B01D6 x70FE4E x885677 x90FCC5 xBAA598 xDCB746 xDFF634 xE40309 xF7D682 }
+		}
+		create_state = {
+			country = c:HZJ
+			owned_provinces = { x2130A0 x272245 x3F6DF7 x401B5D x40F059 x4DE0D5 x5DF6B2 x7C90B0 x8D643D x91126C xA54030 xA89F7A xBB54C2 xD37042 xE0898D xE81774 xEF9ECA }
+		}
+		add_homeland = cu:pashtun
+		add_homeland = cu:tajik
+		add_homeland = cu:hazara
+	}
+	s:STATE_BALUCHISTAN = {
+		create_state = {
+			country = c:KAL
+			owned_provinces = { x0279A0 x35754E x5CBA3C xBAE3D2 xD4EC50 xD575B0 }
+		}
+		create_state = {
+			country = c:SIN
+			owned_provinces = { x0BAF8C x1161D9 x1D0224 x1EF53E x2B7441 x407060 x43F4B8 x4529BD x4DC3FF x4E09C5 x4F800F x61D696 x626396 x62BEAA x782112 x7D60E7 x8DC922 x8ED831 xB0F79E xC070E0 xCD77FD xDEE571 xDF30A0 xE7A309 xE92A58 xEC696F xF78D0D }
+		}
+		create_state = {
+			country = c:AFG
+			owned_provinces = { x109CC0 x17D8AB x3EFD1E x4070E0 x6D6D6B x954C12 x97C017 x9EED5C xA3655B xA55509 xB2AAA7 xE712E1 xF1414C }
+		}
+		create_state = {
+			country = c:ARA
+			owned_provinces = { x113E0B x2E7961 x2FF46D x3C9B5F x45F2DD x4B2EAD x556C63 x56CF62 x675BCE x7FE584 x951063 x968562 x978421 xB7B2BD xBB836E xC6D9E8 xC6E602 xD6DD8A xE87BBF xF9577D }
+		}
+		add_homeland = cu:baluchi
+		add_homeland = cu:pashtun
+	}
+	s:STATE_LHASA = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x03644A x06698A x082947 x095F32 x099AD7 x0A6115 x0BCE33 x0FA96A x1371AA x15C347 x1A5F8B x1A87DA x1B383B x1E3E6C x207060 x2070E0 x20F060 x216771 x256241 x25DC9E x286514 x2BB5C6 x2CC414 x2CE40E x2CE52F x2CFED9 x3A3E53 x3B96A1 x3DD93C x422487 x445E17 x466F9F x4A0FD0 x4B57BE x4C1EF6 x4E1FF2 x4E8A60 x4F2329 x4FD34F x503FF4 x50C058 x527BB9 x5327D3 x54B9E5 x5B12BD x5C42DC x5CB50A x5E58A8 x61CFD5 x63DA08 x644AF9 x6464CF x656DDC x672210 x67344F x6E4FEF x71143F x72C382 x737CBB x75AFE7 x76E336 x79D100 x7B33F1 x7C0E53 x80DA49 x85295B x891526 x892162 x8A8982 x8BB70D x8D0D90 x92480A x934A5C x9640C8 x9BEF82 x9F73DC xA07060 xA21042 xA78672 xAC5C8D xADFAA4 xB02837 xB2F3ED xB5B0EE xB5EF16 xBAB31D xBD45E4 xBDF268 xC17AA1 xC268D2 xC3B349 xCA11A0 xCCCA27 xCE3261 xCEA5FB xD06F1B xD2D422 xD73CA3 xDD2AAD xDE11E9 xE0BE04 xE2D3FC xE47ADC xE701F3 xEC7BB2 xEEE60B xF520AD xF658E0 xFC33A4 xFE3A7A }
+		}
+		add_homeland = cu:tibetan
+	}
+	s:STATE_NGARI = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x020A13 x068080 x06C5A5 x079122 x0A15CB x0AF6C3 x0C63E4 x0CA02F x0DDF07 x0E1739 x0E4CEA x10A70E x11E671 x14902D x18089F x181275 x1AA558 x1CFF92 x1D347B x1EE05B x1F1D7F x1F7ABA x1FF09F x20771F x245D66 x26D4BC x2D753F x2DCE44 x2EED68 x319D88 x3242A4 x347CA5 x3673C3 x376EF5 x390A85 x3ABF14 x3B2A91 x3CB9E1 x3ED427 x3F45B6 x3F866E x41CAED x466E81 x46B9A4 x47086E x48393E x48F15F x49DA7A x4CA3AB x4E0F52 x4EA762 x4F7572 x5118D9 x519C2B x51AF41 x55DF74 x57E79A x59FA24 x5B57ED x5D87C2 x5F0A6B x5F0C75 x5FCA48 x606587 x63CF7D x69B840 x6A1D9E x6C636E x6DC955 x6E1A6F x712371 x757EC9 x76854B x79ACD9 x7E6B07 x7F19F5 x7F8A68 x805380 x821542 x834650 x85C67F x87A015 x8847CC x8A52C8 x8F8A0A x91C023 x92D428 x93B8A1 x95F294 x971123 x98B829 x9DADD1 xA070A0 xA16534 xA2DDBC xA45941 xABBEE1 xAD3B3E xAD51C7 xAE2370 xAF48A8 xAFCD47 xB02EEE xB1FB06 xB3B12D xB48B92 xB53246 xB9B797 xBA5131 xBB32F7 xBF3208 xBFC102 xC26410 xC2996A xC39437 xC46618 xC5F98E xC66B24 xC7C56B xC8A273 xCA37D3 xCA8101 xCB9F59 xCC4CCB xCE4141 xD0DEBB xD131AF xDAA8C5 xDAE696 xDB00C4 xDB6487 xDCB233 xDE0FA1 xE03D5D xE1C6E3 xE4D2EB xE6122E xE89BB3 xEC07F3 xEC346C xEC6359 xEC796C xEC9086 xF0E6C2 xF2DD04 xF33F0A xF43E98 xF52146 xF7AD84 xFB8251 xFC7168 xFF92B9 }
+		}
+		add_homeland = cu:tibetan
+		add_homeland = cu:sumpa
+		add_homeland = cu:zhangzhung
+	}
+	s:STATE_HIMALAYAS = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x11C815 x1619ED x1C3876 x213060 x218FFE x23C36A x25994F x29576A x4874D9 x4D5FC1 x4DE9D5 x515E66 x605021 x6E233E x73C2C6 x812FBE x833D63 x920B51 xA228F8 xA2C234 xA5D1EB xAF11F0 xAF5B29 xBCD18E xC13072 xC1C87A xC1DA32 xC6179B xC6D4A8 xCE4DAE xDA8130 xE18F72 xE51929 }
+		}
+		add_homeland = cu:tibetan
+		add_homeland = cu:nepali
+	}
+	s:STATE_EASTERN_HIMALAYAS = {
+		create_state = {
+			country = c:TIB
+			owned_provinces = { x01C109 x186F38 x28F81E x373402 x388D2C x4CBB7C x4F99DC x525CC9 x60B0DF x665E5B x83DFE3 x84F73C x8FE067 xA1341A xA5D54A xADDE52 xBC0BCD xD10C8F xD2139B xD238D2 xD2C34D xDA7F32 xE0B0E0 xE5D3E0 xEB2EA9 xF5C0FC xF8346B }
+		}
+		add_homeland = cu:tibetan
+		add_homeland = cu:nepali
+	}
+}

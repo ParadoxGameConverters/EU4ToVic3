@@ -397,7 +397,8 @@ std::pair<double, double> V3::EconomyManager::devCountryBudgets(const Configurat
 				continue;
 			country->setPerCapitaDev(country->getTotalDev() / country->getPopCount());
 		}
-		const double techFactor = std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2;
+		// Percentiles run 0 to 100. Knowing nothing still leaves a sixth, people build with what they have.
+		const double techFactor = (std::clamp(country->getProcessedData().productionTechPercentile / 100.0, 0.0, 1.0) + 0.2) / 1.2;
 		const double densityFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
 
 		country->setIndustryWeight(country->getTotalDev() * densityFactor * techFactor);
