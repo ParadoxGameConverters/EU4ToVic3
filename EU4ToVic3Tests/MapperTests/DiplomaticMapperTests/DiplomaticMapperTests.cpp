@@ -19,3 +19,15 @@ TEST(Mappers_DiplomaticMapperTests, mismatchedAgreementsReturnNullAndZero)
 	EXPECT_FALSE(mapper.getAgreementType("nonsense"));
 	EXPECT_EQ(0, mapper.getRelationshipBoost("nonsense"));
 }
+
+TEST(Mappers_DiplomaticMapperTests, treatyRulesCanBeLoaded)
+{
+	mappers::DiplomaticMapper mapper;
+	EXPECT_EQ(5, mapper.getTreatyBindingYears());
+
+	mapper.loadMappingRules("TestFiles/configurables/diplomatic_map.txt");
+
+	EXPECT_EQ(7, mapper.getTreatyBindingYears());
+	EXPECT_LT(mapper.getArticleStrength("alliance"), mapper.getArticleStrength("defensive_pact"));
+	EXPECT_LT(mapper.getArticleStrength("guarantee_independence"), mapper.getArticleStrength("nonsense"));
+}

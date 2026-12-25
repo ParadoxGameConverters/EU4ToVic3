@@ -324,7 +324,9 @@ void EU4::Country::eatCountry(const std::shared_ptr<Country>& target)
 
 	Log(LogLevel::Info) << " - " << tag << " is assimilating " << target->getTag();
 
-	// for calculation of weighted averages
+	// Merging peers (a German union, a shogunate) get the techs of all their land, by weighted average. Our own subjects get no
+	// say. A big backward subject we take in is still ruled by us, and shouldn't drag us down with it.
+	const auto ownSubject = target->overlord == tag;
 	auto totalProvinces = static_cast<double>(target->provinces.size() + provinces.size());
 	if (totalProvinces == 0.0)
 		totalProvinces = 1;
@@ -355,10 +357,13 @@ void EU4::Country::eatCountry(const std::shared_ptr<Country>& target)
 		takeArmies(target);
 
 		// re-balance prestige and techs from weighted average
-		score = myWeight * score + targetWeight * target->score;
-		admTech = myWeight * admTech + targetWeight * target->admTech;
-		dipTech = myWeight * dipTech + targetWeight * target->dipTech;
-		milTech = myWeight * milTech + targetWeight * target->milTech;
+		if (!ownSubject)
+		{
+			score = myWeight * score + targetWeight * target->score;
+			admTech = myWeight * admTech + targetWeight * target->admTech;
+			dipTech = myWeight * dipTech + targetWeight * target->dipTech;
+			milTech = myWeight * milTech + targetWeight * target->milTech;
+		}
 	}
 
 	// coreless, landless countries will be cleaned up automatically

@@ -458,8 +458,12 @@ bool V3::SubState::hasCapacity(const Building& building,
 	{
 		return true;
 	}
-	// Then check building group cap.
-	return getRGOCapacity(building) > 0;
+	// Then check building group cap. Arable land shrinks as we build on it, while other resources (logging camps, wharves, mines) stay what
+	// the state has, so those must still have room above what's built.
+	const auto& arables = homeState->getArableResources();
+	if (std::ranges::find(arables, building.getName()) != arables.end())
+		return getRGOCapacity(building) > 0;
+	return getRGOCapacity(building) > building.getLevel();
 }
 
 int V3::SubState::getRGOCapacity(const Building& building) const
@@ -705,8 +709,15 @@ std::set<std::string> V3::SubState::getProvinceIDs() const
 	return IDs;
 }
 
+void V3::SubState::setSubStateTypes(const std::set<std::string>& theTypes)
+{
+	subStateTypes = theTypes;
+	subStateTypes.erase("treaty_port"); // Not a state type since 1.15: a treaty makes those.
+}
+
 void V3::SubState::setIncorporated(bool status)
 {
+	treatyPort = false;
 	subStateTypes.clear();
 	if (status)
 		subStateTypes.emplace("incorporated");
@@ -718,7 +729,7 @@ void V3::SubState::setTreatyPort()
 {
 	subStateTypes.clear();
 	subStateTypes.emplace("unincorporated");
-	subStateTypes.emplace("treaty_port");
+	treatyPort = true;
 }
 
 void V3::SubState::vacateTreatyPortPops()

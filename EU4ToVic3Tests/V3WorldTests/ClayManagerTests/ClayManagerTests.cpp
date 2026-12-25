@@ -816,3 +816,82 @@ TEST(V3World_ClayManagerTests, landlockedCountryAndVanillaSubStatesGetNoPortSite
 	EXPECT_FALSE(inland->isPortSite());
 	EXPECT_FALSE(vanillaIsland->isPortSite()); // vanilla imports keep their own buildings.
 }
+
+namespace
+{
+// A substate of a state the clay manager knows, so it can find its neighbors.
+std::shared_ptr<V3::SubState> makeHarborSubState(const std::shared_ptr<V3::State>& state, const std::set<std::string>& provinces, const bool impassable = false)
+{
+	V3::ProvinceMap provinceMap;
+	for (const auto& provinceID: provinces)
+	{
+		const auto province = std::make_shared<V3::Province>();
+		province->setName(provinceID);
+		province->setCoastal();
+		if (impassable)
+			province->setImpassable();
+		provinceMap.emplace(provinceID, province);
+	}
+	const auto subState = std::make_shared<V3::SubState>(state, provinceMap);
+	state->addSubState(subState);
+	return subState;
+}
+
+std::shared_ptr<V3::Country> harborTestCountry(const std::string& tag, const std::vector<std::shared_ptr<V3::SubState>>& subStates)
+{
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	for (const auto& subState: subStates)
+	{
+		country->addSubState(subState);
+		subState->setOwner(country);
+	}
+	return country;
+}
+} // namespace
+
+TEST(V3World_ClayManagerTests, coastWithoutHarborsTakesOneFromANeighborWhoKeepsAnother)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+	std::stringstream adjacencies; // x000001 touches x000002, which touches x000003 and x000004. x000010 touches x000011 and x000012.
+	adjacencies << "x000001 = { x000002 }\n";
+	adjacencies << "x000002 = { x000001 x000003 x000004 }\n";
+	adjacencies << "x000003 = { x000002 }\n";
+	adjacencies << "x000004 = { x000002 }\n";
+	adjacencies << "x000010 = { x000011 x000012 }\n";
+	adjacencies << "x000011 = { x000010 }\n";
+	adjacencies << "x000012 = { x000010 }\n";
+	clayManager.loadAdjacencies(adjacencies);
+	std::stringstream harbors;
+	harbors << "nodes={ { province=x000002 type=harbor } { province=x000003 type=harbor } { province=x000004 type=sea } { province=x000011 type=harbor } }";
+	clayManager.loadHarbors(harbors);
+	const auto& test1 = clayManager.getStates().at("STATE_TEST_1"); // region_a
+	const auto& test3 = clayManager.getStates().at("STATE_TEST_3"); // region_b
+
+	const auto ours = makeHarborSubState(test1, {"x000001"});
+	const auto theirs = makeHarborSubState(test1, {"x000002", "x000003", "x000004"});
+	const auto stranded = makeHarborSubState(test3, {"x000010"});
+	const auto lonelyHarbor = makeHarborSubState(test3, {"x000011"}); // the only one they have.
+	const auto ice = makeHarborSubState(test3, {"x000012"}, true);		// impassable coast is no coast.
+	const auto aaa = harborTestCountry("AAA", {ours});
+	const auto bbb = harborTestCountry("BBB", {theirs});
+	const auto ccc = harborTestCountry("CCC", {stranded});
+	const auto ddd = harborTestCountry("DDD", {lonelyHarbor});
+	const auto eee = harborTestCountry("EEE", {ice});
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	clayManager.shareHarbors({{"AAA", aaa}, {"BBB", bbb}, {"CCC", ccc}, {"DDD", ddd}, {"EEE", eee}});
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(ours->getProvinceIDs(), testing::UnorderedElementsAre("x000001", "x000002")); // x000003 doesn't border us.
+	EXPECT_THAT(theirs->getProvinceIDs(), testing::UnorderedElementsAre("x000003", "x000004"));
+	EXPECT_THAT(stranded->getProvinceIDs(), testing::UnorderedElementsAre("x000010"));
+	EXPECT_THAT(lonelyHarbor->getProvinceIDs(), testing::UnorderedElementsAre("x000011"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     AAA takes harbor x000002 in STATE_TEST_1 from BBB."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 1 times a country took a harbor from a neighbor, 1 times there was none to take."));
+}

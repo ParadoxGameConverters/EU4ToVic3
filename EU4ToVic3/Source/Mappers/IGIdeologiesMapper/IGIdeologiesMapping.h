@@ -2,6 +2,11 @@
 #define IG_IDEOLOGIES_MAPPING_H
 #include "Parser.h"
 
+namespace EU4
+{
+class Country;
+} // namespace EU4
+
 namespace V3
 {
 class Country;
@@ -36,6 +41,12 @@ class IGIdeologiesMapping: commonItems::parser
 		 const CultureMapper& cultureMapper,
 		 const ReligionMapper& religionMapper,
 		 const V3::ClayManager& clayManager) const;
+	[[nodiscard]] bool cultureTraitsMatch(const V3::Country& country, const CultureMapper& cultureMapper) const;
+	[[nodiscard]] bool religionTraitsMatch(const V3::Country& country, const ReligionMapper& religionMapper) const;
+	[[nodiscard]] bool eu4ReligionAndGovernmentMatch(const EU4::Country& srcCountry) const;
+	[[nodiscard]] bool standingMatches(const EU4::Country& srcCountry) const;
+	[[nodiscard]] bool capitalMatches(const V3::Country& country, const V3::ClayManager& clayManager) const;
+	[[nodiscard]] bool lawsMatch(const V3::Country& country) const;
 
 	std::set<std::string> heritageTraits;
 	std::set<std::string> languageTraits;

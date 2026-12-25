@@ -1,5 +1,9 @@
-# If a colonial/ex-colonial country exists in the region specified, it gets the tag given.
-# If there's alone = TAG, it requires the country to own all states inside given colonial region.
+# If a colonial/ex-colonial country has its capital in the region specified, it gets the tag given. The region can be a state or anything
+# larger that holds states (a strategic region or a file of them).
+# If there's alone = TAG, it requires the country to own all states inside given regions: colonial regions or anything Vic3 knows.
+# A link can list several regions.
+# A colony matching no rule by its capital goes by where most of its states are, by the same rules. Bigger colonies pick first, and a
+# colony whose first fit is taken tries the next. So: precise rules first, broad strokes at the end.
 # Colonial regions are defined in colonial_regions.txt.
 
 # Canada and Alaska
@@ -13,15 +17,21 @@ link = { region = STATE_ONTARIO tag = ONT } # Ontario
 link = { region = STATE_NEW_BRUNSWICK tag = NBS } # New Brunswick
 
 # Eastern USA
-link = { region = usa_north_colony alone = USA } # USA
+link = { # USA, present all along the east coast
+	region = STATE_MAINE region = STATE_NEW_HAMPSHIRE region = STATE_VERMONT region = STATE_MASSACHUSETTS region = STATE_RHODE_ISLAND
+	region = STATE_CONNECTICUT region = STATE_NEW_YORK region = STATE_NEW_JERSEY region = STATE_PENNSYLVANIA region = STATE_DELAWARE
+	region = STATE_MARYLAND region = STATE_VIRGINIA region = STATE_NORTH_CAROLINA region = STATE_SOUTH_CAROLINA region = STATE_GEORGIA
+	alone = USA
+}
 link = { region = STATE_MASSACHUSETTS tag = NEN } # New England
 link = { region = STATE_TEXAS tag = TEX } # Texas
-link = { region = STATE_SOUTH_DAKOTA tag = DKT } # Dakota
+link = { region = STATE_MINNESOTA region = STATE_SOUTH_DAKOTA tag = DKT } # Dakota
 link = { region = STATE_MICHIGAN tag = UOM } # Michigan
 link = { region = STATE_NORTH_CAROLINA tag = NCR } # North Carolina
 link = { region = STATE_SOUTH_CAROLINA tag = SCR } # South Carolina
 link = { region = STATE_GEORGIA tag = GRG } # Georgia
 link = { region = STATE_FLORIDA tag = FLR } # Florida
+link = { region = STATE_LOUISIANA tag = LOU } # Louisiana
 
 # Western USA
 link = { region = STATE_CALIFORNIA tag = CAL } # California
@@ -29,7 +39,7 @@ link = { region = STATE_UTAH tag = DES } # Deseret
 link = { region = STATE_OREGON tag = ORG } # Oregon
 
 # Caribbean
-link = { region = STATE_WESTERN_CUBA tag = CUB } # Cuba
+link = { region = STATE_WESTERN_CUBA region = STATE_CENTRAL_CUBA region = STATE_EASTERN_CUBA tag = CUB } # Cuba
 link = { region = STATE_SANTO_DOMINGO tag = DOM } # Dominican Republic
 link = { region = STATE_HAITI tag = HAI } # Haiti
 link = { region = STATE_WEST_INDIES tag = WIN } # West Indies
@@ -39,7 +49,7 @@ link = { region = STATE_PUERTO_RICO tag = PCO } # Puerto Rico
 
 # Central America
 link = { region = mexico_colony alone = MEX } # Mexico
-link = { region = STATE_MEXICO tag = MEX } # Mexico
+link = { region = STATE_MEXICO region = STATE_BAJA_CALIFORNIA tag = MEX } # Mexico
 link = { region = STATE_COSTA_RICA tag = COS } # Costa Rica
 link = { region = STATE_SAN_SALVADOR tag = ELS } # El Salvador
 link = { region = STATE_GUATEMALA tag = GUA } # Guatemala
@@ -56,34 +66,35 @@ link = { region = STATE_PARA tag = PRA } # Grão-Pará
 link = { region = STATE_SANTA_CATARINA tag = CTR } # Santa Catarina
 link = { region = STATE_MINAS_GERAIS tag = MNG } # Minas Gerais
 link = { region = STATE_BAHIA tag = BHI } # Bahia
+link = { region = STATE_SAO_PAULO tag = PAU } # Paulistânia
+link = { region = STATE_PERNAMBUCO region = STATE_CEARA region = STATE_PARAIBA region = STATE_RIO_GRANDE_DO_NORTE tag = EQT } # Confederation of the Equator
 
 # Peru
 link = { region = peru_colony alone = PBC } # Peru-Bolivia
+link = { region = STATE_LIMA tag = PEU } # Peru
 link = { region = STATE_LIMA tag = NPU } # North Peru
 link = { region = STATE_ICA tag = SPU } # South Peru
-link = { region = STATE_SANTA_CRUZ tag = BOL } # Bolivia
-link = { region = STATE_LIMA tag = PEU } # Peru
+link = { region = STATE_LA_PAZ region = STATE_POTOSI region = STATE_SANTA_CRUZ tag = BOL } # Bolivia
 
 # La Plata
 link = { region = argentine_colony alone = ARG } # Argentina
 link = { region = STATE_BUENOS_AIRES tag = PLT } # Rio de la Plata
-link = { region = STATE_SANTIAGO tag = CHL } # Chile
+link = { region = STATE_SANTIAGO region = STATE_LOS_RIOS region = STATE_ARAUCANIA tag = CHL } # Chile
 link = { region = STATE_BAJO_PARAGUAY tag = PRG } # Paraguay
 link = { region = STATE_URUGUAY tag = URU } # Uruguay
-link = { region = STATE_BAJO_PARAGUAY tag = PRG } # Paraguay
 link = { region = STATE_PATAGONIA tag = PAT } # Patagonia
 
 # Colombia
 link = { region = colombia_colony alone = GCO } # Gran Colombia
 link = { region = STATE_CUNDINAMARCA tag = CLM } # Colombia
 link = { region = STATE_ECUADOR tag = ECU } # Ecuador
-link = { region = STATE_PERNAMBUCO tag = EQT } # Confederation of the Equator (?)
 link = { region = STATE_MIRANDA tag = VNZ } # Venezuela
-
-# Guyana
-#link = { tag = SUR } #Suriname
-#link = { tag = CAY } #Cayenne/French Guyana
-#link = { tag = GUY } #Guyana
+link = { region = STATE_BOLIVAR tag = VNZ } # Venezuela
+link = { region = STATE_GUAYANA tag = VNZ } # Venezuela
+link = { region = STATE_ZULIA tag = VNZ } # Venezuela
+link = { region = STATE_ANTIOQUIA tag = CLM } # Colombia
+link = { region = STATE_CAUCA tag = CLM } # Colombia
+link = { region = STATE_GUAVIARE tag = CLM } # Colombia
 
 # Oceania
 link = { region = australia_colony alone = AST } # Australia
@@ -98,3 +109,43 @@ link = { region = STATE_SOUTH_AUSTRALIA tag = SAS } # South Australia
 link = { region = STATE_NORTH_ISLAND tag = NZL } # New Zealand
 link = { region = STATE_VICTORIA tag = TAS } # Tasmania
 link = { region = STATE_TASMANIA tag = TAS } # Tasmania
+
+# Asia
+link = { region = STATE_LUZON tag = PHI } # Philippines
+
+# Broad strokes, for colonies the rules above miss. One name per region, the one that fits anywhere in it.
+link = { region = region_canada tag = CAN } # Canada
+link = { # USA, the east coast only
+	region = STATE_MAINE region = STATE_NEW_HAMPSHIRE region = STATE_VERMONT region = STATE_MASSACHUSETTS region = STATE_RHODE_ISLAND
+	region = STATE_CONNECTICUT region = STATE_NEW_YORK region = STATE_NEW_JERSEY region = STATE_PENNSYLVANIA region = STATE_DELAWARE
+	region = STATE_MARYLAND region = STATE_DISTRICT_OF_COLUMBIA region = STATE_VIRGINIA region = STATE_NORTH_CAROLINA
+	region = STATE_SOUTH_CAROLINA region = STATE_GEORGIA region = STATE_FLORIDA
+	tag = USA
+}
+link = { region = region_pacific_coast tag = CAL } # California
+link = { # Mexico
+	region = STATE_JALISCO region = STATE_ZACATECAS region = STATE_GUERRERO region = STATE_MEXICO region = STATE_CHIHUAHUA region = STATE_DURANGO
+	region = STATE_RIO_GRANDE region = STATE_SONORA region = STATE_VERACRUZ region = STATE_SINALOA region = STATE_BAJIO region = STATE_OAXACA
+	tag = MEX
+}
+link = { # Central America
+	region = STATE_HONDURAS region = STATE_NICARAGUA region = STATE_COSTA_RICA region = STATE_PANAMA region = STATE_SAN_SALVADOR
+	region = STATE_YUCATAN region = STATE_CHIAPAS region = STATE_GUATEMALA
+	tag = UCA
+}
+link = { region = region_gran_colombia tag = GCO } # Gran Colombia
+link = { region = region_brazil tag = BRZ } # Brazil
+link = { # West Indies
+	region = STATE_WESTERN_CUBA region = STATE_CENTRAL_CUBA region = STATE_EASTERN_CUBA region = STATE_JAMAICA region = STATE_HAITI
+	region = STATE_SANTO_DOMINGO region = STATE_WEST_INDIES region = STATE_BAHAMAS region = STATE_PUERTO_RICO region = STATE_BERMUDA
+	tag = WIN
+}
+link = { region = region_andes tag = PEU } # Peru
+link = { region = region_la_plata tag = ARG } # Argentina
+link = { region = region_southern_africa tag = SAF } # South Africa
+link = { # Australia
+	region = STATE_NEW_SOUTH_WALES region = STATE_VICTORIA region = STATE_QUEENSLAND region = STATE_SOUTH_AUSTRALIA
+	region = STATE_WESTERN_AUSTRALIA region = STATE_NORTHERN_TERRITORY region = STATE_TASMANIA
+	tag = AST
+}
+link = { region = STATE_NORTH_ISLAND region = STATE_SOUTH_ISLAND tag = NZL } # New Zealand

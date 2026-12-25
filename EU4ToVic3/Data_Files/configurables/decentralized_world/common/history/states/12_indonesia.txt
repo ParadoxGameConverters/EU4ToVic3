@@ -1,0 +1,310 @@
+﻿# Decentralized World owners, by state (pops in history/pops/12_indonesia.txt).
+
+STATES = {
+	s:STATE_MALAYA = {
+		create_state = {
+			country = c:S35
+			owned_provinces = { x0080B0 x08673B x23578B x374A68 x660411 x66170B x6CFA94 x76546D x78EF92 x8080B0 x80C0B0 x8E3305 xAA2287 xAF3737 xB6B53D xC00130 xC84C4C xCAB9F2 xCF3E8D xD8E596 xE87C53 xF9F87A xFCBAFC }
+		}
+		add_homeland = cu:malay
+	}
+	s:STATE_NORTH_BORNEO = {
+		create_state = {
+			country = c:BRU
+			owned_provinces = { x002310 x0141B0 x0F01DC x1C6623 x242519 x26DE63 x278E1E x61FE7A x6D3CF9 x6FEE71 x762FBA x763646 x800170 x8041B0 x905338 x91B40F x965EF0 x9E0616 xB689E6 xC531AE xC65120 xD0AC5F xDD9CFE xE66512 xE9FB27 xEF6FBE xF2BC79 xF61121 xFB18B8 xFC8025 }
+		}
+		create_state = {
+			country = c:SUL
+			owned_provinces = { x2EE734 x3CCBAA x461E0E x808070 xC0B7FD xCED863 xD78953 }
+		}
+		create_state = {
+			country = c:BLG
+			owned_provinces = { x75D5D2 x821B67 }
+		}
+		add_homeland = cu:bornean
+		add_homeland = cu:dayak
+	}
+	s:STATE_WEST_BORNEO = {
+		create_state = {
+			country = c:BNJ
+			owned_provinces = { x029E85 x638173 x76E306 x8A69A7 xA67A6E xC29C28 xD735DB xE3C4F2 xF37396 xF9BDCB xFCFD83 xFF8539 }
+		}
+		create_state = {
+			country = c:STG
+			owned_provinces = { x04BB3B x445D59 x477680 x56FE77 x7FFBF0 x939612 x9910E9 xA5A916 xA6D36E xBC374E xCF4105 }
+		}
+		create_state = {
+			country = c:LAN
+			owned_provinces = { x1C7417 x2A3D46 xE02CB6 }
+		}
+		create_state = {
+			country = c:SMB
+			owned_provinces = { x42973E x60FDC2 x6D4CDF }
+		}
+		create_state = {
+			country = c:PON
+			owned_provinces = { x4408AB x4DD36E x706E00 x71D428 xA91194 xAD54BC xB7B05B xF8375D xFFE074 }
+		}
+		add_homeland = cu:bornean
+		add_homeland = cu:dayak
+	}
+	s:STATE_EAST_BORNEO = {
+		create_state = {
+			country = c:BLG
+			owned_provinces = { x018070 x0FFCAE x1DF499 x1F6009 x330B36 x3BE572 x3EE142 x4F7415 x6728CB x69AF77 x8BD8AF x9ED038 x9F4941 xAC440F xB8D3B7 xC03A53 xE49DDE xF6BB4E xF8DD56 xFBB6C2 xFD2E40 }
+		}
+		create_state = {
+			country = c:BNJ
+			owned_provinces = { x0596C2 x0A7250 x0A8175 x0E858D x0ED6AA x10645D x3660F5 x38416A x496AEF x6A70EA x71A232 x88A1EC x8D8D4A x8F8FDE x9B7A4D x9C48FE xDB778E xDF0BCF xE9E984 xEA35E9 xFF0B89 }
+		}
+		create_state = {
+			country = c:KTI
+			owned_provinces = { x13DD1D x2695FB x2D539F x3631B8 x3E96AF x413B50 x4D4D9B x527DD4 x672606 x718F24 x7BA8AD x8B8321 x8B9E4E x952BEE xA57C37 xC72ED3 xC7410C xCC69E2 xD5155A xD6E8B0 xDFE51D }
+		}
+		add_homeland = cu:bornean
+		add_homeland = cu:dayak
+	}
+	s:STATE_WEST_JAVA = {
+		create_state = {
+			country = c:B11
+			owned_provinces = { x5CC6B6 x6345B2 x71D392 x975BCA xA0DFEF xB944CF xCE4107 xD70117 }
+		}
+		add_homeland = cu:javan
+	}
+	s:STATE_EAST_JAVA = {
+		create_state = {
+			country = c:SRK
+			owned_provinces = { x1D38B7 x2060EF xA0E070 xA8B603 xAD1F3C xC226AF xD91A27 xEF70EC }
+		}
+		create_state = {
+			country = c:KK1
+			owned_provinces = { x5C2239 x5C2250 }
+		}
+		add_homeland = cu:javan
+	}
+	s:STATE_CENTRAL_JAVA = {
+		create_state = {
+			country = c:SRK
+			owned_provinces = { x01B3D5 x143969 x14F9F5 x20DF70 x62742E x727A46 x9C517C xA06070 xA12ED1 xD19D2E xEB0621 }
+		}
+		add_homeland = cu:javan
+	}
+	s:STATE_NORTH_SUMATRA = {
+		create_state = {
+			country = c:SAK
+			owned_provinces = { x01317D x35213F x3F7EA0 x48428B x5BE3D2 x6021D0 x677AA6 x8171EA x87F7B6 x8B7A14 xA0CEED }
+		}
+		create_state = {
+			country = c:S35
+			owned_provinces = { x01C030 x91B001 }
+		}
+		create_state = {
+			country = c:P12
+			owned_provinces = { x257D2C x4E9BC1 x79A66E x85B004 x8A3E15 x9D4BD1 xD2D88C xDC4677 xE0A0F0 xEAF2DC x339E85 x7C7431 x983FEB xA1341F xD3A66E }
+		}
+		create_state = {
+			country = c:JMB
+			owned_provinces = { x5157D3 x6ED39E x7AC280 xA2F773 xAE71B4 xDA82F4 xE4C2D6 xEC5DEA }
+		}
+		create_state = {
+			country = c:ACE
+			owned_provinces = { x9377DF }
+		}
+		add_homeland = cu:sumatran
+		add_homeland = cu:batak
+	}
+	s:STATE_SOUTH_SUMATRA = {
+		create_state = {
+			country = c:P12
+			owned_provinces = { x00F15A x4CF770 x0D0BEB x174432 x7945C0 x7FFD6B }
+		}
+		create_state = {
+			country = c:P11
+			owned_provinces = { x03CEC7 x067967 x0F65F5 x27FD1C x3099D2 x3441E9 x42D05B x7A4DC8 x7D6D54 x8527A9 x8FBCF4 xB0F538 xCC1A24 xD10CCE xD2193E xE962F4 xFB099E }
+		}
+		create_state = {
+			country = c:B11
+			owned_provinces = { x31E5B1 x74812B x847F76 xA97585 xDBE794 xE226FB xE49A2F }
+		}
+		add_homeland = cu:sumatran
+		add_homeland = cu:batak
+	}
+	s:STATE_ACEH = {
+		create_state = {
+			country = c:ACE
+			owned_provinces = { x07B7F0 x0DDF49 x1C8420 x4544B1 x4F7793 x5BDF4D x616150 x7E3D68 xA0DFD0 xAB0290 xC266CF xC5091B xD4118B xEB815E }
+		}
+		create_state = {
+			country = c:P12
+			owned_provinces = { x30AED9 x388ABB x60E050 x9A7E0B xBE17D2 xD5A22C xE3CB2E }
+		}
+		add_homeland = cu:sumatran
+		add_homeland = cu:batak
+	}
+	s:STATE_WESTERN_NEW_GUINEA = {
+		create_state = {
+			country = c:PPU
+			owned_provinces = { x059DEC x0A9EBC x0DC0D2 x12A1F1 x1650EE x17B500 x185D9A x1C9F62 x1EFBC7 x300043 x30EFC8 x35E1AE x39DD3B x3E2E8C x3ECEED x3F6260 x4013C3 x42EB5E x43C265 x459264 x4BE0B0 x4FDEFE x4FF4F9 x51BE37 x51FF7F x524F67 x54B094 x5541DA x5A8ABF x5C88B7 x66C85A x706C6E x817083 x822774 x83923F x8611C3 x8A6BB0 x8EFC0A x918FAF x95939C x9769DB x97A569 x9B4105 x9CD217 x9D6313 x9E801B xA2083C xA5F7BC xA8E93D xAFF001 xB324A4 xB40E08 xB41206 xB4957C xB4F5FA xB4FAF7 xBA1AF0 xBAE381 xC0D7B0 xC153E3 xC28486 xC6416E xC7965B xC8615D xC8A7EB xCC9AB1 xCD7250 xD34DF4 xD3B54D xD729BB xDBA9DB xDF8B88 xE8222C xE87A71 xFC62DC }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_MOLUCCAS = {
+		create_state = {
+			country = c:TID
+			owned_provinces = { x079110 x0D5E42 x22A870 x3CEE2E x51EA06 x7A7A6E x91B395 xAF6607 xB346EB xC1DDAE xD02FE9 xD3A69B xD986F1 xF0CE19 xF88172 xF94D86 }
+		}
+		add_homeland = cu:moluccan
+	}
+	s:STATE_CELEBES = {
+		create_state = {
+			country = c:SLW
+			owned_provinces = { x08BE67 xA22F3F x0C7820 x0CA6B2 x507A4B x613129 x9A5C23 xB3682E xB67D4D xC00170 xE2401F xFEA2EE x10547F x79D69A xE82A26 x4DA1DC x8080F0 x886F1C xC04B6D x58A658 x7EF242 xEDDB5F x7A4DF4 x7BD240 xD12748 }
+		}
+		create_state = {
+			country = c:M15
+			owned_provinces = { x5585BD x63E362 x7A4D9B x7AA69B xB14D58 x5D959D xBF46E7 }
+		}
+		create_state = {
+			country = c:BTN
+			owned_provinces = { x908010 xF0B767 }
+		}
+		add_homeland = cu:moluccan
+	}
+	s:STATE_EASTERN_NEW_GUINEA = {
+		create_state = {
+			country = c:PPU
+			owned_provinces = { x071EFB x09E796 x0BF948 x104090 x10C090 x16403B x19E120 x1E1C1E x203BC2 x26A798 x318B7B x34E353 x36076B x37312C x3779A1 x37A04B x3BBE48 x3F9623 x44454B x459277 x45CE87 x46CE7D x47A347 x51173D x5475FF x565E21 x56DA8C x5779B1 x5CB0C9 x5F7475 x5FAB3F x61F645 x64ED4C x686A28 x6B52DF x6CE5CC x719040 x75B70D x7CF0A5 x7D3A30 x80BAE9 x84D755 x854391 x8641E9 x8911A4 x8AEFF9 x8C0F91 x8FFC12 x904090 x9ACD2A x9D11EA x9DCD67 xA054CD xA28ED1 xA3C163 xA61876 xA6DD0C xA95FFF xA9E11D xAABA77 xAB408F xB3C1C3 xB6A316 xB6A59D xB9E7DF xC02D48 xC0F58B xC1716D xC9167B xCD3B1A xCD473D xD2799B xD97577 xDDB6D3 xDE6B8C xDF122B xE341AE xE3D5C3 xE8CE3B xEECD03 xF5408C xF69700 xF87B6B xF8C709 xF8FBAC }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_SUNDA_ISLANDS = {
+		create_state = {
+			country = c:BAL
+			owned_provinces = { x100090 x5ABA94 x900090 }
+		}
+		create_state = {
+			country = c:W08
+			owned_provinces = { x108090 x28EC3F x4CFCE1 x3CCE91 x4EE71E x5F978F x699245 x7F4592 xCF8A98 xE90740 x7D205E x908090 x929145 }
+		}
+		add_homeland = cu:moluccan
+		add_homeland = cu:balinese
+	}
+	s:STATE_MINDANAO = {
+		create_state = {
+			country = c:SUL
+			owned_provinces = { x0180F0 x99D030 }
+		}
+		create_state = {
+			country = c:MGD
+			owned_provinces = { x2D5E65 x988CCA xC3EC2D xCAFE73 x355FBE x4C67A7 x585200 x62D16D x678557 xAA1CA3 xE804B7 xE90347 xF0014A x7B364D xBC5002 }
+		}
+		add_homeland = cu:filipino_mestizo
+		add_homeland = cu:visayan
+		add_homeland = cu:lumad
+		add_homeland = cu:moro
+		add_homeland = cu:filipino
+	}
+	s:STATE_LUZON = {
+		create_state = {
+			country = c:T18
+			owned_provinces = { x0D8236 x2291B3 x31F0E0 x33B5F8 x51BC8C xB0F0E0 x6D44B5 x97B9E0 }
+		}
+		create_state = {
+			country = c:SUL
+			owned_provinces = { x1B9953 x946A22 xB0F0B0 }
+		}
+		create_state = {
+			country = c:I06
+			owned_provinces = { x1C8BCF x5ED347 x63FA56 x795BD8 xCDE626 xD2AEEB xEB310E xECF5E9 x5C0D4C x707061 x95102A xB08546 xE173C4 xF4CD9C }
+		}
+		add_homeland = cu:filipino_mestizo
+		add_homeland = cu:tagalog
+		add_homeland = cu:ilocano
+		add_homeland = cu:filipino
+		add_homeland = cu:moro
+	}
+	s:STATE_VISAYAS = {
+		create_state = {
+			country = c:M18
+			owned_provinces = { x02E634 x05FD19 xB4699E xCFAFEE x223245 x46EA60 x48B8C8 x591034 x8ABD23 xE2086C x8001F0 x90F80A xB971C4 xD2CA4A }
+		}
+		create_state = {
+			country = c:T18
+			owned_provinces = { xF001E2 }
+		}
+		add_homeland = cu:filipino_mestizo
+		add_homeland = cu:visayan
+		add_homeland = cu:filipino
+		add_homeland = cu:moro
+	}
+	s:STATE_WEST_MICRONESIA = {
+		create_state = {
+			country = c:MCR
+			owned_provinces = { x414170 x6E4206 x71414D xA7F7E3 xEF50C0 }
+		}
+		add_homeland = cu:micronesian
+	}
+	s:STATE_EAST_MICRONESIA = {
+		create_state = {
+			country = c:MCR
+			owned_provinces = { x527F6C x808011 x808090 x80C011 xCD1EA0 xF5DBBF }
+		}
+		add_homeland = cu:micronesian
+	}
+	s:STATE_SOLOMON_ISLANDS = {
+		create_state = {
+			country = c:BLA
+			owned_provinces = { x2B5E69 x3B8EEB x692B64 x874589 x898945 xD04090 xF5F405 }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_NAURU = {
+		create_state = {
+			country = c:MCR
+			owned_provinces = { x418382 xC041F0 }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_FIJI = {
+		create_state = {
+			country = c:FJI
+			owned_provinces = { x53FA6E x61A3E3 xC04D30 }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_VANUATU = {
+		create_state = {
+			country = c:VNT
+			owned_provinces = { x504090 x5178BC x75A377 }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_KANAK = {
+		create_state = {
+			country = c:KNK
+			owned_provinces = { x2BEBD1 x302090 x665AAF }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_BOUGAINVILLE = {
+		create_state = {
+			country = c:BLA
+			owned_provinces = { x308254 x97FBC3 x9BC5AD }
+		}
+		add_homeland = cu:melanesian
+	}
+	s:STATE_TAHITI = {
+		create_state = {
+			country = c:PLY
+			owned_provinces = { x0181B0 x2A4340 x2C2E13 x42432A x54BB3D x59885E x5E2464 x643424 x718885 x728871 x7D7D62 x887771 x888659 x98C3C6 x98C69C x998293 x9A79DC xA000B0 xBA6E55 xC6B798 xCBC996 xDBAE9F xF1DBF3 }
+		}
+		add_homeland = cu:polynesian
+	}
+	s:STATE_TONGA = {
+		create_state = {
+			country = c:TNG
+			owned_provinces = { x208030 xA7F8A1 xC00010 xD98CDA }
+		}
+		add_homeland = cu:polynesian
+	}
+}

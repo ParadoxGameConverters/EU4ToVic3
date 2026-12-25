@@ -9,12 +9,15 @@
 #include "DatingData.h"
 #include "Diplomacy/Agreement.h"
 #include "Diplomacy/PowerBloc.h"
+#include "Diplomacy/Treaty.h"
 #include "DiplomaticMapper/DiplomaticMapper.h"
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
 #include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
+#include "Loaders/TreatyArticleLoader/TreatyArticleLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -65,6 +68,10 @@ class PoliticalManager
 	void loadLawMapperRules(const std::filesystem::path& filePath);
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
+	void loadSubjectTypes(const commonItems::ModFilesystem& modFS);
+	void loadSubjectTypes(std::istream& theStream);
+	void loadTreatyArticles(const commonItems::ModFilesystem& modFS);
+	void loadTreatyArticles(std::istream& theStream);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadPoliticalDefines(const std::filesystem::path& filePath);
 	void loadPoliticalDefines(std::istream& theStream);
@@ -107,9 +114,11 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	static void fitLawsToVic3Variants(Country& country, const ClayManager& clayManager);
+	static void fitLawsToSubjects(Country& country); // once overlords are known
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
-	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& agreements);
+	void convertDiplomacy(const std::vector<EU4::EU4Agreement>& eu4Agreements, const date& conversionDate);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getTreaties() const { return treaties; }
 	void convertRivals();
 	void convertTruces(const date& lastEU4Date);
 	void convertCharacters(const date& conversionDate,
@@ -131,7 +140,7 @@ class PoliticalManager
 	void generateAISecretGoals(const ClayManager& clayManager);
 	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
 	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
-	void designateTreatyPorts(const ClayManager& clayManager);
+	void designateTreatyPorts(const ClayManager& clayManager, const date& conversionDate);
 	void distributeColonialClaims(const ClayManager& clayManager);
 	void createPowerBlocs();
 	void createHREPowerBloc(bool HREexists, bool decentralized);
@@ -154,12 +163,18 @@ class PoliticalManager
 	[[nodiscard]] static bool canHoldRivalry(Country& country);
 	[[nodiscard]] static bool canHoldSubjectPact(const Country& country);
 	[[nodiscard]] bool isVanillaCountryAndLanded(const std::string& tag) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
+	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] static bool isTreatyPortSite(const SubState& subState);
+	[[nodiscard]] static bool bordersOwnLand(const Country& holder, const SubState& port, const ClayManager& clayManager);
+	[[nodiscard]] static std::optional<std::string> pickPortCeder(const Country& holder, const SubState& port);
 	void changeTag(const std::string& replacement, const std::string& tag);
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
 	std::vector<Agreement> agreements;
+	std::vector<Treaty> treaties;
 	std::vector<PowerBloc> powerBlocs;
 
 	std::shared_ptr<mappers::CountryMapper> countryMapper;
@@ -181,6 +196,8 @@ class PoliticalManager
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
 	MajorFormablesLoader majorFormablesLoader;
+	SubjectTypeLoader subjectTypeLoader;
+	TreatyArticleLoader treatyArticleLoader;
 
 	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };

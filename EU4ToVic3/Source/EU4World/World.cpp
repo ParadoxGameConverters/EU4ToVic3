@@ -109,7 +109,7 @@ EU4::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Merging Nations";
 	countryManager.bootNationMergeMapper();
-	countryManager.mergeNations();
+	countryManager.mergeNations(diplomacyParser);
 	Log(LogLevel::Progress) << "27 %";
 
 	Log(LogLevel::Info) << "-> Cataloguing Native Fauna";

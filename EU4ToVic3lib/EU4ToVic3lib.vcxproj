@@ -188,6 +188,7 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.cpp" />
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\LawLoader\LawEntry.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\LawLoader\LawLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.cpp" />
@@ -206,6 +207,7 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\SubStatePopEntries.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\StateLoader\StateLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\StateModifierLoader\StateModifierLoader.cpp" />
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\SuperRegionLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3Region.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3SuperRegion.cpp" />
@@ -213,6 +215,8 @@
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.cpp" />
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.cpp" />
+    <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.cpp" />
     <ClCompile Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.cpp" />
@@ -310,6 +314,8 @@
     <ClInclude Include="..\EU4ToVic3\Source\EU4World\WarParser\WarDetails.h" />
     <ClInclude Include="..\EU4ToVic3\Source\EU4World\WarParser\WarParser.h" />
     <ClInclude Include="..\EU4ToVic3\Source\EU4World\World.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\LocKeyRegistry.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\Helpers\MurmurHash.h" />
     <ClInclude Include="..\EU4ToVic3\Source\Helpers\rakaly.h" />
     <ClInclude Include="..\EU4ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapper.h" />
     <ClInclude Include="..\EU4ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapping.h" />
@@ -443,6 +449,7 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\LawLoader\Law.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\LawLoader\LawEntry.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\LawLoader\LawLoader.h" />
@@ -462,6 +469,7 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\PopLoader\SubStatePopEntries.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\StateLoader\StateLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\StateModifierLoader\StateModifierLoader.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\SuperRegionLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3Region.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3SuperRegion.h" />
@@ -470,6 +478,8 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.h" />
@@ -493,6 +503,7 @@
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h" />
+    <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\PoliticalManager.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h" />
     <ClInclude Include="..\EU4ToVic3\Source\V3World\PopManager\Demographic.h" />

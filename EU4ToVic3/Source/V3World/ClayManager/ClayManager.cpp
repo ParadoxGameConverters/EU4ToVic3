@@ -1011,6 +1011,103 @@ std::vector<std::vector<std::shared_ptr<V3::SubState>>> V3::ClayManager::getLand
 	return landmasses;
 }
 
+void V3::ClayManager::shareHarbors(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	Log(LogLevel::Info) << "-> Sharing harbors.";
+
+	auto shared = 0;
+	auto stranded = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		std::map<std::string, std::vector<std::shared_ptr<SubState>>> holdingsByRegion;
+		for (const auto& subState: country->getSubStates())
+			if (const auto& region = getParentRegionName(subState->getHomeStateName()); region)
+				holdingsByRegion[*region].emplace_back(subState);
+
+		for (const auto& [region, holdings]: holdingsByRegion)
+		{
+			if (std::ranges::none_of(holdings,
+					  [](const auto& subState) {
+						  return holdsCoast(*subState);
+					  }) ||
+				 std::ranges::any_of(holdings, [this](const auto& subState) {
+					 return holdsHarbor(*subState);
+				 }))
+				continue;
+			if (takeHarborFromNeighbor(holdings))
+				++shared;
+			else
+			{
+				Log(LogLevel::Debug) << tag << " holds coast in " << region << " but no harbor, and no neighbor can spare one.";
+				++stranded;
+			}
+		}
+	}
+	Log(LogLevel::Info) << "<> " << shared << " times a country took a harbor from a neighbor, " << stranded << " times there was none to take.";
+}
+
+bool V3::ClayManager::holdsHarbor(const SubState& subState) const
+{
+	return std::ranges::any_of(subState.getProvinces() | std::views::keys, [this](const auto& provinceID) {
+		return harborLoader.getHarborProvinces().contains(provinceID);
+	});
+}
+
+bool V3::ClayManager::holdsCoast(const SubState& subState)
+{
+	// Impassable coast doesn't count: Vic3 has no harbors there, and our blankMod keeps the coast impassable where it opened up the rest.
+	return std::ranges::any_of(subState.getProvinces() | std::views::values, [](const auto& province) {
+		return province->isCoastal() && !province->isImpassable();
+	});
+}
+
+bool V3::ClayManager::takeHarborFromNeighbor(const std::vector<std::shared_ptr<SubState>>& holdings) const
+{
+	for (const auto& subState: holdings)
+	{
+		if (!holdsCoast(*subState) || !subState->getHomeState())
+			continue;
+		const auto& ourProvinces = subState->getProvinceIDs();
+		for (const auto& neighbor: subState->getHomeState()->getSubStates())
+		{
+			if (neighbor == subState || neighbor->getOwner() == subState->getOwner() || neighbor->isTreatyPort())
+				continue;
+			if (takeHarborFrom(*subState, *neighbor, ourProvinces))
+				return true;
+		}
+	}
+	return false;
+}
+
+bool V3::ClayManager::takeHarborFrom(SubState& subState, SubState& neighbor, const std::set<std::string>& ourProvinces) const
+{
+	std::vector<std::string> harbors;
+	for (const auto& provinceID: neighbor.getProvinces() | std::views::keys)
+		if (harborLoader.getHarborProvinces().contains(provinceID))
+			harbors.emplace_back(provinceID);
+	if (harbors.size() < 2)
+		return false; // They keep theirs.
+
+	for (const auto& harbor: harbors)
+	{
+		// Only one that borders our land, or we'd make an exclave.
+		if (std::ranges::none_of(coastalMapper.getAdjacencies(harbor), [&ourProvinces](const auto& provinceID) {
+				 return ourProvinces.contains(provinceID);
+			 }))
+			continue;
+		auto theirProvinces = neighbor.getProvinces();
+		auto ourNewProvinces = subState.getProvinces();
+		ourNewProvinces.emplace(harbor, theirProvinces.at(harbor));
+		theirProvinces.erase(harbor);
+		neighbor.setProvinces(theirProvinces);
+		subState.setProvinces(ourNewProvinces);
+		Log(LogLevel::Debug) << subState.getOwnerTag().value_or("nobody") << " takes harbor " << harbor << " in " << subState.getHomeStateName() << " from "
+									<< neighbor.getOwnerTag().value_or("nobody") << ".";
+		return true;
+	}
+	return false;
+}
+
 void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared_ptr<Country>>& countries) const
 {
 	Log(LogLevel::Info) << "-> Designating port sites.";
