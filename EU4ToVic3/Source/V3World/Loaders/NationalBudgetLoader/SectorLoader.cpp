@@ -31,6 +31,9 @@ void V3::SectorLoader::registerKeys()
 		if (commonItems::getString(theStream) == "yes")
 			industrial = true;
 	});
+	registerKeyword("own_budget_only", [this](std::istream& theStream) {
+		ownBudgetOnly = commonItems::getString(theStream) == "yes";
+	});
 	registerKeyword("weight", [this](std::istream& theStream) {
 		weight = commonItems::getDouble(theStream);
 	});

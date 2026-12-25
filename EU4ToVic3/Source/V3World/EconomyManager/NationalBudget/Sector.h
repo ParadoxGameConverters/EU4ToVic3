@@ -18,12 +18,14 @@ class Sector
 	[[nodiscard]] const auto& getCPBudget() const { return CPBudget; }
 	[[nodiscard]] const auto& getBuildings() const { return buildings; }
 	[[nodiscard]] bool hasBuilding(const std::string& building) const;
+	[[nodiscard]] auto isOwnBudgetOnly() const { return ownBudgetOnly; }
 	[[nodiscard]] auto getWeight() const { return weight; }
 
   private:
 	std::string name;
 	double weight = 0;
 	int CPBudget = 0;
+	bool ownBudgetOnly = false;
 	std::set<std::string> buildings;
 };
 } // namespace V3
