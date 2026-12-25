@@ -1,6 +1,7 @@
 #include "SkillMapping.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <numeric>
 
 mappers::SkillMapping::SkillMapping(std::istream& theStream)
@@ -26,42 +27,28 @@ void mappers::SkillMapping::registerKeys()
 
 std::optional<std::string> mappers::SkillMapping::matchTrait(const std::vector<int>& stats) const
 {
-	const auto total = std::accumulate(stats.begin(), stats.end(), 0);
-	if (total < sum)
+	if (std::accumulate(stats.begin(), stats.end(), 0) < sum)
 		return std::nullopt;
+	if (primary && !primaryIsHighest(stats, *primary))
+		return std::nullopt;
+	return trait;
+}
 
-	if (!primary)
-		return trait;
-
-	if ((*primary == "adm" || *primary == "dip" || *primary == "mil") && stats.size() == 3)
+bool mappers::SkillMapping::primaryIsHighest(const std::vector<int>& stats, const std::string& primary)
+{
+	// Rulers have adm, dip and mil, generals and admirals fir, sho, man and sie, in that order. The primary one must beat all others outright.
+	static const std::vector<std::string> rulerSkills = {"adm", "dip", "mil"};
+	static const std::vector<std::string> leaderSkills = {"fir", "sho", "man", "sie"};
+	for (const auto& skillNames: {rulerSkills, leaderSkills})
 	{
-		const auto adm = stats[0];
-		const auto dip = stats[1];
-		const auto mil = stats[2];
+		const auto& primaryItr = std::ranges::find(skillNames, primary);
+		if (primaryItr == skillNames.end() || stats.size() != skillNames.size())
+			continue;
 
-		if (*primary == "adm" && adm > dip && adm > mil)
-			return trait;
-		else if (*primary == "dip" && dip > adm && dip > mil)
-			return trait;
-		else if (*primary == "mil" && mil > adm && mil > dip)
-			return trait;
+		const auto primaryStat = stats[std::distance(skillNames.begin(), primaryItr)];
+		return std::ranges::count_if(stats, [primaryStat](const int stat) {
+			return stat >= primaryStat;
+		}) == 1;
 	}
-	else if ((*primary == "fir" || *primary == "sho" || *primary == "man" || *primary == "sie") && stats.size() == 4)
-	{
-		const auto fir = stats[0];
-		const auto sho = stats[1];
-		const auto man = stats[2];
-		const auto sie = stats[3];
-
-		if (*primary == "fir" && fir > sho && fir > man && fir > sie)
-			return trait;
-		else if (*primary == "sho" && sho > fir && sho > man && sho > sie)
-			return trait;
-		else if (*primary == "man" && man > fir && man > sho && man > sie)
-			return trait;
-		else if (*primary == "sie" && sie > fir && sie > sho && sie > man)
-			return trait;
-	}
-
-	return std::nullopt;
+	return false;
 }

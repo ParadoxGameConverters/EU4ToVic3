@@ -284,6 +284,19 @@ TEST(Mappers_CountryMapperTests, tagGeneratorThrowsAfterExhaustingValidPrefixes)
 		 std::runtime_error);
 }
 
+TEST(Mappers_CountryMapperTests, GeneratedTagsLeaveTheGamesTextsAlone)
+{
+	// A game text whose key hashes like X00 would lose its place to X00's name, one like X01_ADJ to X01's adjective.
+	const auto registry = std::make_shared<helpers::LocKeyRegistry>();
+	registry->addKey("X00");
+	registry->addKey("X01_ADJ");
+	mappers::CountryMapper mapper;
+	mapper.setLocKeyRegistry(registry);
+
+	EXPECT_EQ("X02", mapper.requestNewV3Tag());
+	EXPECT_FALSE(registry->isFree("X02_ADJ")); // and now X02's texts are taken too
+}
+
 TEST(Mappers_CountryMapperTests, tagGeneratorWillSkipCollisions)
 {
 	const auto country1 = std::make_shared<EU4::Country>();

@@ -506,7 +506,40 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		v3CultureDefinitions.emplace(eu4CultureName, newDef);
 	}
 
+	claimNameKeys();
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
+}
+
+void mappers::CultureMapper::claimNameKeys()
+{
+	if (!locKeys)
+		return;
+	auto renamed = 0;
+	for (auto& definition: v3CultureDefinitions | std::views::values)
+	{
+		std::map<std::string, std::string> renames;
+		for (const auto& key: definition.nameLocBlock | std::views::keys)
+			if (const auto& freeKey = locKeys->claim(key); freeKey != key)
+				renames.emplace(key, freeKey);
+		for (const auto& [key, freeKey]: renames)
+		{
+			auto node = definition.nameLocBlock.extract(key);
+			node.key() = freeKey;
+			definition.nameLocBlock.insert(std::move(node));
+			for (auto* names: {&definition.maleCommonFirstNames,
+						&definition.femaleCommonFirstNames,
+						&definition.commonLastNames,
+						&definition.nobleLastNames,
+						&definition.maleRegalFirstNames,
+						&definition.femaleRegalFirstNames,
+						&definition.regalLastNames})
+				if (names->erase(key))
+					names->emplace(freeKey);
+			++renamed;
+		}
+	}
+	if (renamed > 0)
+		Log(LogLevel::Info) << "<> " << renamed << " names got another key, as theirs would have taken the place of one of the game's texts.";
 }
 
 void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager)
