@@ -144,8 +144,6 @@ void V3::MilitaryManager::convertForces(const std::map<std::string, std::shared_
 	Log(LogLevel::Info) << "-> Raising Armies and Fleets.";
 	regiments.clear();
 	ships.clear();
-	eu4Regiments = 0;
-	eu4Ships = 0;
 
 	// Where a home province is, in Vic3 terms. Many regiments share a home, so we remember.
 	std::map<int, std::string> homeStates;
@@ -196,13 +194,29 @@ std::optional<std::string> V3::MilitaryManager::getStrategicRegionName(const Cla
 void V3::MilitaryManager::addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, const bool levy, const int count)
 {
 	regiments[tag][{stateName, category, levy}] += count;
-	eu4Regiments += count;
 }
 
 void V3::MilitaryManager::addShips(const std::string& tag, const std::string& stateName, const std::string& category, const int count)
 {
 	ships[tag][{stateName, category}] += count;
-	eu4Ships += count;
+}
+
+void V3::MilitaryManager::countForces(const std::map<std::string, std::shared_ptr<Country>>& countries)
+{
+	// Countries that came out of conversion without land raise nothing, so theirs don't dilute everybody else's.
+	eu4Regiments = 0;
+	eu4Ships = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->getSubStates().empty())
+			continue;
+		if (const auto& itr = regiments.find(tag); itr != regiments.end())
+			for (const auto count: itr->second | std::views::values)
+				eu4Regiments += count;
+		if (const auto& itr = ships.find(tag); itr != ships.end())
+			for (const auto count: itr->second | std::views::values)
+				eu4Ships += count;
+	}
 }
 
 void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_ptr<Country>>& countries,
@@ -211,6 +225,7 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	 const std::map<std::string, Law>& lawsMap)
 {
 	formations.clear();
+	countForces(countries);
 	const auto armyRatio = eu4Regiments > 0 ? static_cast<double>(vanillaBattalions) / eu4Regiments : 0.0;
 	const auto navyRatio = eu4Ships > 0 ? static_cast<double>(vanillaShips) / eu4Ships : 0.0;
 	Log(LogLevel::Info) << "<> EU4 fields " << eu4Regiments << " regiments and " << eu4Ships << " ships, for " << armyRatio << " battalions per regiment and "

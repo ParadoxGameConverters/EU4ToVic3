@@ -8,6 +8,7 @@
 #include "ParserHelpers.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ProductionMethodMapping.h"
+#include <algorithm>
 #include <numeric>
 #include <ranges>
 
@@ -20,15 +21,22 @@ void mappers::ProductionMethodMapper::loadRules(const std::filesystem::path& fil
 	Log(LogLevel::Info) << "<> Loaded PM rules for " << buildingToRules.size() << " buildings.";
 }
 
-
 void mappers::ProductionMethodMapper::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& buildingName, std::istream& theStream) {
 		ProductionMethodMapping PMMapping;
 		PMMapping.loadRules(theStream);
 
-		// Gov Admins are special, leave them out
-		if (buildingName != "building_government_administration")
+		// building_government_administration doesn't go through applyRules: EconomyManager::pickBureaucracyPM picks the PM giving the
+		// most bureaucracy the country's tech allows, because the number of administrations built depends on it. Its rule caps that
+		// pick, so a country with the tech still doesn't run a PM that costs more paper than it is worth (production_method_rules.txt
+		// says which and why). Percent is ignored.
+		if (buildingName == "building_government_administration")
+		{
+			if (!PMMapping.getRules().empty())
+				administrationCap = PMMapping.getRules().front().pm;
+		}
+		else
 			buildingToRules.emplace(buildingName, PMMapping.getRules());
 	});
 }
@@ -49,8 +57,10 @@ void mappers::ProductionMethodMapper::applyRules(const V3::Country& country,
 			if (selectedBuildings.empty())
 				continue;
 
-			const auto& buildingPMGroups = selectedBuildings[0]->getPMGroups();
-			const auto [defaultPM, selectedPM] = pickPM(country, rule.pm, buildingPMGroups, PMs, PMGroups); // select PM
+			const auto picked = pickPM(country, rule.pm, *selectedBuildings[0], PMs, PMGroups);
+			if (!picked)
+				continue; // EconomyManager::setPMs gives the group its basic PM.
+			const auto& [defaultPM, selectedPM] = *picked;
 
 			// For each building in the vector, add the PMs to it
 			for (const auto& builtBuilding: builtBuildings)
@@ -97,123 +107,120 @@ std::vector<std::shared_ptr<V3::Building>> mappers::ProductionMethodMapper::pick
 	 const double percent)
 {
 	if (percent >= 1)
-	{
 		return buildings;
-	}
 
-	auto sumBuildingLevels = [](const int sum, const std::shared_ptr<V3::Building>& building) {
-		return sum + building->getLevel();
-	};
-
-	const int target = static_cast<int>(std::accumulate(buildings.begin(), buildings.end(), 0, sumBuildingLevels) * percent);
-
-	// Select all buildings with level <= target
-	std::vector<std::shared_ptr<V3::Building>> selectedBuildings;
-	std::copy_if(buildings.begin(), buildings.end(), std::back_inserter(selectedBuildings), [target](const std::shared_ptr<V3::Building>& building) {
-		return building->getLevel() <= target && building->getLevel() > 0;
+	// A rule wants a share of a building type's levels on its PM, but a building runs one PM per group for all its levels. So we look for
+	// the buildings whose levels add up closest to that share.
+	const int totalLevels = std::accumulate(buildings.begin(), buildings.end(), 0, [](const int sum, const std::shared_ptr<V3::Building>& building) {
+		return sum + std::max(building->getLevel(), 0);
 	});
-
-	if (std::accumulate(selectedBuildings.begin(), selectedBuildings.end(), 0, sumBuildingLevels) > target)
-	{
-		selectedBuildings = subSetSum(selectedBuildings, target);
-	}
-
-	// Now return either selectedBuildings, or a single building if the sum of selectedBuildings
-	// is further from target than the smallest building larger than target.
-
-	// Get smallest building larger than the target number
-	int smallestLargeBuildingLevel = INT_MAX;
-	std::shared_ptr<V3::Building> smallestLargeBuilding = nullptr;
-
-	for (const auto& building: buildings)
-	{
-		if (building->getLevel() > target && building->getLevel() < smallestLargeBuildingLevel)
-		{
-			smallestLargeBuildingLevel = building->getLevel();
-			smallestLargeBuilding = building;
-		}
-	}
-
-	if (!smallestLargeBuilding)
-		return selectedBuildings;
-	const int selectedSum = std::accumulate(selectedBuildings.begin(), selectedBuildings.end(), 0, sumBuildingLevels);
-	if (smallestLargeBuildingLevel - target < std::abs(target - selectedSum))
-	{
-		selectedBuildings.clear();
-		selectedBuildings.push_back(smallestLargeBuilding);
-	}
-
-	return selectedBuildings;
+	const auto lastBuildingPerSum = findLevelSums(buildings, totalLevels);
+	return traceLevelSum(buildings, lastBuildingPerSum, closestLevelSum(lastBuildingPerSum, totalLevels * percent));
 }
 
-std::pair<std::string, std::string> mappers::ProductionMethodMapper::pickPM(const V3::Country& country,
+std::vector<std::optional<size_t>> mappers::ProductionMethodMapper::findLevelSums(const std::vector<std::shared_ptr<V3::Building>>& buildings,
+	 const int totalLevels)
+{
+	// Every sum of levels some of the buildings add up to, each with the building that reached it first. Sum 0 needs no building.
+	std::vector<std::optional<size_t>> lastBuildingPerSum(static_cast<size_t>(totalLevels) + 1);
+	std::vector reachable(static_cast<size_t>(totalLevels) + 1, false);
+	reachable[0] = true;
+	for (size_t index = 0; index < buildings.size(); ++index)
+	{
+		const int level = buildings[index]->getLevel();
+		if (level <= 0)
+			continue;
+		// Downwards, so each building counts once: the sums below are still those of the buildings before it.
+		for (int sum = totalLevels; sum >= level; --sum)
+			if (!reachable[sum] && reachable[sum - level])
+			{
+				reachable[sum] = true;
+				lastBuildingPerSum[sum] = index;
+			}
+	}
+	return lastBuildingPerSum;
+}
+
+int mappers::ProductionMethodMapper::closestLevelSum(const std::vector<std::optional<size_t>>& lastBuildingPerSum, const double target)
+{
+	// On a tie the smaller sum wins: a conservative start upgrades less rather than more.
+	int closest = 0;
+	for (int sum = 1; sum < static_cast<int>(lastBuildingPerSum.size()); ++sum)
+		if (lastBuildingPerSum[sum] && std::abs(sum - target) < std::abs(closest - target))
+			closest = sum;
+	return closest;
+}
+
+std::vector<std::shared_ptr<V3::Building>> mappers::ProductionMethodMapper::traceLevelSum(const std::vector<std::shared_ptr<V3::Building>>& buildings,
+	 const std::vector<std::optional<size_t>>& lastBuildingPerSum,
+	 const int levelSum)
+{
+	// Each step back lands on a sum reached by earlier buildings only, so no building is taken twice.
+	std::vector picked(buildings.size(), false);
+	for (int sum = levelSum; sum > 0; sum -= buildings[*lastBuildingPerSum[sum]]->getLevel())
+		picked[*lastBuildingPerSum[sum]] = true;
+
+	std::vector<std::shared_ptr<V3::Building>> pickedBuildings;
+	for (size_t index = 0; index < buildings.size(); ++index)
+		if (picked[index])
+			pickedBuildings.push_back(buildings[index]);
+	return pickedBuildings;
+}
+
+std::optional<std::pair<std::string, std::string>> mappers::ProductionMethodMapper::pickPM(const V3::Country& country,
 	 const std::string& targetName,
-	 const std::set<std::string>& buildingPMGroups,
+	 const V3::Building& building,
 	 const std::map<std::string, V3::ProductionMethod>& PMs,
 	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups)
 {
-	// NOTE(Gawquon): This works for most PMs, but is not guaranteed to work for ownership PMs.
-	// Added a workaround for ownership PMs in Econ 2.0, but a unifying theory of PMs would be nice.
-	// Workaround will break for ownership PMs which require tech, should be none at the start.
-
-	// This is just a basic version that will support every use-case we currently care about.
+	// Upgrades from the group's basic PM towards the target and stops there, or before the first PM the country lacks the tech for.
+	// Laws aren't checked: no PM production_method_rules.txt names is bound by a law in vanilla 1.15. The groups no rule touches,
+	// ownership included, get EconomyManager::pickBasicPM, which checks techs and laws both.
 	for (const auto& PMGroup: PMGroups | std::views::values)
 	{
-		if (!buildingPMGroups.contains(PMGroup.getName()))
+		if (!building.getPMGroups().contains(PMGroup.getName()))
 		{
 			continue; // We're only checking PMGroups that are present in the building we're working on
 		}
 
-		if (std::ranges::find(PMGroup.getPMs(), targetName) != PMGroup.getPMs().end())
-		{
-			// Validate every PM in group
-			for (const auto& PM: PMGroup.getPMs())
-			{
-				if (!PMs.contains(PM))
-				{
-					Log(LogLevel::Error) << "Unknown PM: " << PM << ".";
-					return {"", ""};
-				}
-			}
+		const auto& groupPMs = PMGroup.getPMs();
+		const auto target = std::ranges::find(groupPMs, targetName);
+		if (target == groupPMs.end())
+			continue;
 
-			// Walk the group
-			std::string pick = PMGroup.getPMs()[0];
-			for (auto PM: PMGroup.getPMs())
-			{
-				if (!country.hasAnyOfTech(PMs.at(PM).getUnlockingTechs()))
-					return {PMGroup.getPMs()[0], pick};
-				if (PM == targetName)
-					return {PMGroup.getPMs()[0], PM};
-				pick = PM;
-			}
+		// Buildings the rule leaves out run the basic PM, so without it there's nothing to fall back on.
+		if (!PMs.contains(groupPMs[0]))
+		{
+			Log(LogLevel::Warning) << "PM group " << PMGroup.getName() << " lists unknown basic PM " << groupPMs[0] << ", " << building.getName()
+										  << " isn't upgraded towards " << targetName << ".";
+			return std::nullopt;
 		}
+
+		// A PM the game files don't define can't run: the upgrade stops before it. Those past the target don't matter.
+		const auto isUnknown = [&PMs](const std::string& PM) {
+			return !PMs.contains(PM);
+		};
+		if (const auto unknownPM = std::ranges::find_if(groupPMs.begin(), std::next(target), isUnknown); unknownPM != std::next(target))
+			Log(LogLevel::Warning) << "PM group " << PMGroup.getName() << " lists unknown PM " << *unknownPM << ", " << building.getName()
+										  << " stops before it on the way to " << targetName << ".";
+
+		return std::make_pair(groupPMs[0], groupPMs[upgradePMTechbound(groupPMs, country, targetName, PMs)]);
 	}
 
-	Log(LogLevel::Error) << "Could not find a PM group for PM: " << targetName << ".";
-
-	return {"", ""};
+	Log(LogLevel::Warning) << "production_method_rules.txt: " << building.getName() << " has no PM group with " << targetName << ", rule skipped.";
+	return std::nullopt;
 }
 
-int mappers::ProductionMethodMapper::walkPMsTechbound(const std::vector<std::string>& groupPMs,
+int mappers::ProductionMethodMapper::upgradePMTechbound(const std::vector<std::string>& groupPMs,
 	 const V3::Country& country,
 	 const std::string& targetName,
 	 const std::map<std::string, V3::ProductionMethod>& PMs)
 {
-	// Validate every PM in group
-	for (const auto& PM: groupPMs)
-	{
-		if (!PMs.contains(PM))
-		{
-			Log(LogLevel::Error) << "Unknown PM: " << PM << ".";
-			return 0;
-		}
-	}
-
-	// Walk the group, we're looking for the most advanced PM allowed by tech, up to our target PM.
+	// Upgrade towards the target PM, as far as tech allows. A PM the game files don't define can't run either.
 	int pick = 0;
 	for (const auto& PM: groupPMs)
 	{
-		if (!country.hasAnyOfTech(PMs.at(PM).getUnlockingTechs()))
+		if (!PMs.contains(PM) || !country.hasAnyOfTech(PMs.at(PM).getUnlockingTechs()))
 			return std::max(pick - 1, 0);
 		if (PM == targetName)
 			return pick;
@@ -223,7 +230,7 @@ int mappers::ProductionMethodMapper::walkPMsTechbound(const std::vector<std::str
 }
 
 // No explicit target, finds the first PM allowed by law.
-int mappers::ProductionMethodMapper::walkPMsLawbound(const std::vector<std::string>& groupPMs,
+int mappers::ProductionMethodMapper::pickPMLawbound(const std::vector<std::string>& groupPMs,
 	 const V3::Country& country,
 	 const std::map<std::string, V3::ProductionMethod>& PMs)
 {
@@ -247,40 +254,20 @@ std::map<mappers::PmGroup, std::tuple<mappers::PmIndex, mappers::PmFraction>> ma
 	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups,
 	 const std::map<std::string, V3::Building>& buildings) const
 {
-	// PMs are not necessarily unique to a building, but PMGroups are.
-	// Additionally, no PM will appear twice in the same building.
+	// Estimates are kept per PM group, and a group shared by buildings gets the estimate of the first of them (by name) that has rules.
+	// Vic3 1.15.3 shares 5 groups (pmg_automation_building_arms_industry with the artillery foundry, pmg_canal, pmg_dummy,
+	// company headquarters' ownership, pmg_principle_freedom_of_movement_3), none of them in a building with rules. No building lists
+	// a PM in two of its groups.
 	std::map<std::string, std::tuple<int, double>> expectedPMs; // PMGroup -> (expected PM index, %)
 
 	// Configuration based PMs, checked against available tech.
 	for (const auto& [buildingName, building]: buildings)
 	{
-		if (const auto& rulesIter = buildingToRules.find(buildingName); rulesIter != buildingToRules.end())
-		{
-			const auto& rules = rulesIter->second;
-			for (const auto& PMGroup: building.getPMGroups())
-			{
-				bool flag = false;
-				for (int ruleIndex = 0; ruleIndex < rules.size() && !flag; ruleIndex++)
-				{
-					const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
-					for (const auto& PM: groupPMs)
-					{
-						if (const auto& rule = rules[ruleIndex]; rule.pm == PM)
-						{
-							if (rule.lawBound)
-								expectedPMs.emplace(PMGroup, std::make_tuple(walkPMsLawbound(groupPMs, country, PMs), rule.percent));
-							else
-								expectedPMs.emplace(PMGroup, std::make_tuple(walkPMsTechbound(groupPMs, country, PM, PMs), rule.percent));
-
-							flag = true;
-							break;
-						}
-					}
-				}
-				if (!flag)
-					expectedPMs.emplace(PMGroup, std::tuple{0, 1.0});
-			}
-		}
+		const auto& rulesIter = buildingToRules.find(buildingName);
+		if (rulesIter == buildingToRules.end())
+			continue;
+		for (const auto& PMGroup: building.getPMGroups())
+			expectedPMs.emplace(PMGroup, estimateConfiguredPM(PMGroup, rulesIter->second, country, PMs, PMGroups));
 	}
 
 	// Law based PMs (Subsistence & Clergy)
@@ -292,186 +279,31 @@ std::map<mappers::PmGroup, std::tuple<mappers::PmIndex, mappers::PmFraction>> ma
 		for (const auto& PMGroup: building.getPMGroups())
 		{
 			const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
-			expectedPMs.emplace(PMGroup, std::make_tuple(walkPMsLawbound(groupPMs, country, PMs), 1));
+			expectedPMs.emplace(PMGroup, std::make_tuple(pickPMLawbound(groupPMs, country, PMs), 1));
 		}
 	}
 	return expectedPMs;
 }
 
-////////////////////////////////////////// Subset-sum fxns
-std::vector<std::shared_ptr<V3::Building>> mappers::ProductionMethodMapper::subSetSum(const std::vector<std::shared_ptr<V3::Building>>& subSet, int targetVal)
+std::tuple<mappers::PmIndex, mappers::PmFraction> mappers::ProductionMethodMapper::estimateConfiguredPM(const std::string& PMGroup,
+	 const std::vector<PMRule>& rules,
+	 const V3::Country& country,
+	 const std::map<std::string, V3::ProductionMethod>& PMs,
+	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups)
 {
-	/*
-	 * An adaptation of David Pisinger's O(nr) Subset-sum algorithm.
-	 * Paper: http://hjemmesider.diku.dk/~pisinger/95-6.ps
-	 * StackExchange generic implementation: https://stackoverflow.com/questions/9962568/fast-solution-to-subset-sum-algorithm-by-pisinger
-	 *
-	 *
-	 * s_index < breakIndex
-	 * t_index >= breakIndex
-	 * breakIndex is the index at which the sum of everything to the left first exceeds the target number.
-	 * The first index of the 2D array is the index of the subSet, the second index is the currentSum.
-	 *
-	 * mu = currentSum, the row index
-	 * b = the breakIndex, the col index
-	 *
-	 * For a subSet with a max value of 2 and a target of 15 the table looks something like this
-	 * mu | b-1 | b | b+1
-	 * 13 | -1  | 0 | 0
-	 * 14 | 2   | 0 | 0
-	 * 15 | -1  | 0 | 0
-	 * 16 | 0   | 0 | 0
-	 * 17 | 0   | 0 | 0
-	 * 18 | 0   | 0 | 0
-	 */
-
-	const auto maxItem = *std::max_element(subSet.begin(), subSet.end(), [](const std::shared_ptr<V3::Building>& lhs, const std::shared_ptr<V3::Building>& rhs) {
-		return lhs->getLevel() < rhs->getLevel();
-	});
-	const auto maxVal = maxItem->getLevel();
-	const auto [breakIndex, breakSum] = findBreakIndexAndSum(subSet, targetVal);
-
-	// The 2D array of the possible balanced state-space
-	// The table on paper is not 0 indexed on its second index. We need to transform all sum based indices to be centered around the breakSum
-	// This means we'll be using negative indices to represent possible sums < the breakSum
-	std::vector stateSpace(subSet.size() - breakIndex + 1, std::vector<int>(static_cast<size_t>(2 * maxVal)));
-
-	// Pisinger balsub 1-4
-	initializeBreakSolution(stateSpace, maxVal, breakIndex, breakSum, targetVal);
-
-	// Pisinger balsub 5-9
-	completeBalancedOperations(stateSpace, maxVal, breakIndex, subSet);
-
-	// First check for exact solutions, then close solutions under & over
-	std::vector<std::shared_ptr<V3::Building>> result;
-
-	const auto finalState = stateSpace[subSet.size() - breakIndex].begin() + (maxVal - 1);
-	for (int offBy = 0; offBy <= maxVal - 1; ++offBy)
+	// While EconomyManager builds, the real PMs aren't set yet: applyRules splits a building's levels between PMs, so it waits until all
+	// buildings stand. Meanwhile the market tracker counts every new building's jobs, inputs and outputs with this estimate, and that
+	// steers what gets built next. We return the index of the PM the rule upgrades to, as far as the country's tech allows, and the
+	// share of levels that will run it; the rest run the group's first PM. The first rule naming a PM of this group decides. With none,
+	// the group's first PM goes everywhere.
+	if (rules.empty())
+		return {0, 1.0};
+	const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
+	for (const auto& rule: rules)
 	{
-		if (finalState[-offBy] >= 0)
-		{
-			result = traceSteps(stateSpace, -offBy, maxVal, breakIndex, subSet);
-			break;
-		}
-		if (finalState[offBy] >= 0)
-		{
-			result = traceSteps(stateSpace, -offBy, maxVal, breakIndex, subSet);
-			break;
-		}
+		if (std::ranges::find(groupPMs, rule.pm) == groupPMs.end())
+			continue;
+		return {upgradePMTechbound(groupPMs, country, rule.pm, PMs), rule.percent};
 	}
-	return result;
-}
-std::pair<int, int> mappers::ProductionMethodMapper::findBreakIndexAndSum(const std::vector<std::shared_ptr<V3::Building>>& subSet, const int targetNumber)
-{
-	// Find the first index that exceeds targetNumber when added to the selection
-	int sum = 0;
-	for (int i = 0; i < static_cast<int>(subSet.size()); ++i)
-	{
-		if (sum + subSet[i]->getLevel() > targetNumber)
-			return {i, sum};
-		sum += subSet[i]->getLevel();
-	}
-	return {-1, -1};
-}
-
-void mappers::ProductionMethodMapper::initializeBreakSolution(std::vector<std::vector<int>>& stateSpace,
-	 const int maxVal,
-	 const int breakIndex,
-	 const int breakSum,
-	 const int targetVal)
-{
-	// Transform Pisinger's algorithm which centers on targetNumber, to be centered around 0 to play nicely with vector index math
-	const auto initialState = stateSpace[0].begin() + (maxVal - 1);
-	for (int currentSum = -maxVal + 1; currentSum <= 0; ++currentSum)
-	{
-		initialState[currentSum] = -1;
-	}
-	for (int currentSum = 1; currentSum <= maxVal; ++currentSum)
-	{
-		initialState[currentSum] = 0;
-	}
-	initialState[breakSum - targetVal] = breakIndex;
-}
-
-void mappers::ProductionMethodMapper::completeBalancedOperations(std::vector<std::vector<int>>& stateSpace,
-	 const int maxVal,
-	 const int breakIndex,
-	 const std::vector<std::shared_ptr<V3::Building>>& subSet)
-{
-	// Consider the t_index indices in increasing order
-	for (int t_index = breakIndex; t_index < static_cast<int>(subSet.size()); ++t_index)
-	{
-		const auto prevState = stateSpace[t_index - breakIndex].begin() + (maxVal - 1);
-		const auto currentState = stateSpace[t_index - breakIndex + 1].begin() + (maxVal - 1);
-
-		for (int currentSum = -maxVal + 1; currentSum <= maxVal; ++currentSum)
-		{
-			currentState[currentSum] = prevState[currentSum];
-		}
-		for (int currentSum = -maxVal + 1; currentSum <= 0; ++currentSum)
-		{
-			const int nextSum = currentSum + subSet[t_index]->getLevel();
-			currentState[nextSum] = std::max(currentState[nextSum], prevState[currentSum]);
-		}
-		for (int currentSum = subSet[t_index]->getLevel(); currentSum >= 1; --currentSum)
-		{
-			// Now consider the s_indices in decreasing order
-			for (int s_index = currentState[currentSum] - 1; s_index >= prevState[currentSum]; --s_index)
-			{
-				const int nextSum = currentSum - subSet[s_index]->getLevel();
-				currentState[nextSum] = std::max(currentState[nextSum], s_index);
-			}
-		}
-	}
-}
-
-std::vector<std::shared_ptr<V3::Building>> mappers::ProductionMethodMapper::traceSteps(const std::vector<std::vector<int>>& theStates,
-	 const int offBy,
-	 const int maxVal,
-	 const int breakIndex,
-	 const std::vector<std::shared_ptr<V3::Building>>& subSet)
-{
-	// Now we use the state knowledge to trace the solution from the beginning
-	std::vector mask(subSet.size(), false);
-	int sum = offBy;
-
-	// Start with the break solution. e.g. {1,1,1,0,0,0,0}
-	for (int i = 0; i < breakIndex; ++i)
-	{
-		mask[i] = true;
-	}
-
-	for (int t_index = static_cast<int>(subSet.size()) - 1; t_index >= breakIndex; --t_index)
-	{
-		auto currentState = theStates[t_index - breakIndex + 1].begin() + (maxVal - 1);
-		auto prevState = theStates[t_index - breakIndex].begin() + (maxVal - 1);
-
-		// Then read the state data to flip s_index indices. e.g. {1,1->0,1,0,0,0,0}
-		for (int s_index = currentState[sum]; s_index >= 0; s_index = currentState[sum])
-		{
-			const int currentSum = sum + subSet[s_index]->getLevel();
-			if (currentSum > maxVal || s_index >= currentState[currentSum])
-			{
-				break;
-			}
-			sum = currentSum;
-			mask[s_index] = false;
-		}
-
-		// Then read the state data to flip t_index indices. e.g. {1,0,1,0,0->1,0,0->1}
-		const int currentSum = sum - subSet[t_index]->getLevel();
-		if (currentSum >= -maxVal + 1 && prevState[currentSum] >= currentState[sum])
-		{
-			sum = currentSum;
-			mask[t_index] = true;
-		}
-	}
-
-	std::vector<std::shared_ptr<V3::Building>> output;
-	for (int i = 0; i < static_cast<int>(subSet.size()); i++)
-	{
-		if (mask[i])
-			output.push_back(subSet[i]);
-	}
-	return output;
+	return {0, 1.0};
 }

@@ -1,10 +1,18 @@
 # Technologies are assigned reverse median values; from 0 (everyone has them) to 100 
 # (only one nation has it). Score 50 means half the nations will have this tech.
 #
-# This is based on vanilla tier distribution (1->7): 5|48|41|83|30|51|(55 ignored) = 257(+55 decentralized ignored) total, distributed:
+# Every era 1 technology of Vic3 1.15.3 is listed below (plus the era 2 ones vanilla starts some with), except sericulture: it's
+# can_research = no, vanilla hands it to silk producers only (China, Japan, Korea, Siam...). We do the same.
+#
+# Vic3 1.15.3 gives its landed countries these starting tiers (1->7): 5|55|47|134|39|100|(69 ignored) = 380(+69 decentralized ignored),
+# distributed:
 # T1  |T2   |T3   |T4   |T5   |T6
-# 1.9%|18.7%|16.0%|32.3%|11.7%|19.8%
-# 98  |79   |63   |30   |19   |0
+# 1.3%|14.5%|12.4%|35.3%|10.3%|26.3%
+# 99  |84   |72   |37   |26   |0
+#
+# Our breakpoints are older than that (98|79|63|30|19|0) and lower, so more of our countries have the techs of tiers 2 to 5.
+# What vanilla gives to tier 1 only starts at 83. The era 2 techs it gives to tier 2 as well are at 84 and 85, close to vanilla's
+# share of countries.
 #
 # Techs within "same tier" are sorted so that ones with prereqs from the same tier come
 # earlier (line_infantry 61 -> army reserves 70). Also, artistic licence.
@@ -24,9 +32,9 @@ production = {
 	#tier 2
 	lathe = 79 # breakpoint
 	#tier 1
-	intensive_agriculture = 83
-	mechanical_tools = 88
-	atmospheric_engine = 93
+	mechanical_tools = 84
+	atmospheric_engine = 85
+	intensive_agriculture = 93
 	railways = 98 # breakpoint
 }
 
@@ -70,9 +78,9 @@ society = {
 	urban_planning = 34
 	law_enforcement = 39
 	academia = 44
-	romanticism = 59
 	currency_standards = 53
 	medical_degrees = 58
+	romanticism = 59
 	colonization = 63 # breakpoint
 	#tier 2
 	mass_communication = 66
@@ -80,8 +88,9 @@ society = {
 	empiricism = 74
 	stock_exchange = 79 # breakpoint
 	#tier 1
-	dialectics = 83
-	egalitarianism = 88
+	dialectics = 84
+	corporate_charters = 84
+	egalitarianism = 85
 	central_archives = 93
 	central_banking = 98 # breakpoint
 }

@@ -1,84 +1,79 @@
-# Linked buildings will walk towards the PMs specified until the PM is reached. or the next step is invalid due to tech.
+# Linked buildings are upgraded towards the PM specified until it is reached, or until the next PM needs a tech the country lacks.
 # The percent is the percent of building levels that will try to move off of default to adopt the defined PM. It is assumed to be 1(100%) unless specified.
-# Ownership PMs should be marked with law_bound = yes
 
-# building_government_administration # SPECIAL CASE government administration links will be ignored even if defined.
+# A conservative start runs mid-level production methods, not the most advanced ones and not the most basic ones either.
+# Targets are what vanilla Vic3 1.15 runs at its 1836 start (common/history/buildings), and percents are the share of building levels
+# vanilla runs on them. Where a target needs a tech, only countries that have it are upgraded that far; the rest stop on the last PM they can.
+# Buildings and PM groups not listed here run the most basic PM the country has the techs and laws for. So do all of vanilla's shipyards, arms industries and artillery foundries in 1836.
 
-##### Development
+# building_government_administration is a SPECIAL CASE: it runs the PM giving the most bureaucracy the country has the tech for, and its
+# rule only caps how far up that goes (percent is ignored). Vanilla runs 157 administrations on horizontal drawer cabinets
+# in 1836 and 16 on vertical filing cabinets, which want twice the paper for 30% more bureaucracy.
+building_government_administration = {
+	pm = { name = pm_horizontal_drawer_cabinets }
+}
+
 building_port = {
-	pm = { name = pm_basic_port }
+	pm = { name = pm_basic_port } # anchorages bring no convoys
 }
-building_barrack = {
-	pm = { name = pm_general_training }
-}
-
-##### Urban
-building_urban_center = {
-	pm = { name = pm_market_squares }
-	pm = { name = pm_gas_streetlights }
-	pm = { name = pm_free_urban_clergy law_bound = yes }
-}
-building_tooling_workshop = {
-	pm = { name = pm_pig_iron }
-}
-building_glassworks = {
-	pm = { name = pm_leaded_glass }
-}
-building_paper_mill = {
-	pm = { name = pm_sulfite_pulping percent = 0.4 }
-}
-building_furniture_manufactory = {
-	pm = { name = pm_lathe }
-	pm = { name = pm_luxury_furniture percent = 0.5 }
-}
-building_textile_mill = {
-	pm = { name = pm_dye_workshops percent = 0.05 }
-	pm = { name = pm_craftsman_sewing percent = 0.1 }
-}
-building_shipyard = {
-	pm = { name = pm_complex_shipbuilding }
-}
-building_arms_industry = {
-	pm = { name = pm_rifles }
-}
-building_artillery_foundry = {
-	pm = { name = pm_cannons }
-}
-building_food_industry = {
-	pm = { name = pm_pot_stills }
-}
-building_chemical_plant = {
-	pm = { name = pm_nitrogen_fixation }
-}
-
-##### Rural
 building_logging_camp = {
-	pm = { name = pm_saw_mills }
-	pm = { name = pm_hardwood percent = 0.4 }
+	pm = { name = pm_saw_mills percent = 0.75 }
+	pm = { name = pm_hardwood percent = 0.7 }
 }
-### Farms
 building_rye_farm = {
-	pm = { name = pm_potatoes percent = 0.15 }
+	pm = { name = pm_soil_enriching_farming percent = 0.35 }
+	pm = { name = pm_potatoes percent = 0.6 }
 }
+# No soil enriching for wheat: pm_herring_meal_farming comes before it and needs no tech, so farms without intensive_agriculture
+# would stop on herring meal. Vanilla runs 87% of its wheat on simple farming anyway.
 building_wheat_farm = {
-	pm = { name = pm_citrus_orchards percent = 0.2 }
-}
-building_millet_farm = {
-	pm = { name = pm_soil_enriching_farming percent = 0.2 }
+	pm = { name = pm_citrus_orchards percent = 0.25 }
 }
 building_maize_farm = {
-	pm = { name = pm_citrus_orchards percent = 0.2 }
+	pm = { name = pm_soil_enriching_farming percent = 0.45 }
+	pm = { name = pm_citrus_orchards percent = 0.15 }
 }
-### Mines
+building_millet_farm = {
+	pm = { name = pm_fig_orchards percent = 0.15 }
+}
+building_rice_farm = {
+	pm = { name = pm_fig_orchards_building_rice_farm percent = 0.6 }
+}
 building_coal_mine = {
-	pm = { name = pm_atmospheric_engine_pump_building_coal_mine }
+	pm = { name = pm_atmospheric_engine_pump_building_coal_mine percent = 0.9 }
 }
 building_iron_mine = {
-	pm = { name = pm_atmospheric_engine_pump_building_iron_mine }
-}
-building_gold_mine = {
-	pm = { name = pm_atmospheric_engine_pump_building_gold_mine }
+	pm = { name = pm_atmospheric_engine_pump_building_iron_mine percent = 0.35 }
 }
 building_sulfur_mine = {
-	pm = { name = pm_atmospheric_engine_pump_building_sulfur_mine }
+	pm = { name = pm_atmospheric_engine_pump_building_sulfur_mine percent = 0.35 }
+}
+building_gold_mine = {
+	pm = { name = pm_atmospheric_engine_pump_building_gold_mine percent = 0.15 }
+}
+building_fishing_wharf = {
+	pm = { name = pm_fishing_trawlers percent = 0.4 }
+}
+# Vanilla runs 54% of its tooling on steel. Pig iron is the middle of the road.
+building_tooling_workshop = {
+	pm = { name = pm_pig_iron percent = 0.9 }
+}
+building_glassworks = {
+	pm = { name = pm_ceramics percent = 0.9 }
+	pm = { name = pm_leaded_glass percent = 0.2 }
+}
+building_paper_mill = {
+	pm = { name = pm_sulfite_pulping percent = 0.25 }
+}
+building_furniture_manufactory = {
+	pm = { name = pm_lathe percent = 0.5 }
+	pm = { name = pm_luxury_furniture percent = 0.8 }
+}
+building_textile_mill = {
+	pm = { name = pm_dye_workshops percent = 0.4 }
+	pm = { name = pm_craftsman_sewing percent = 0.4 }
+}
+building_food_industry = {
+	pm = { name = pm_sweeteners percent = 0.5 }
+	pm = { name = pm_pot_stills percent = 0.15 }
 }

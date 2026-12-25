@@ -397,7 +397,8 @@ std::pair<double, double> V3::EconomyManager::devCountryBudgets(const Configurat
 				continue;
 			country->setPerCapitaDev(country->getTotalDev() / country->getPopCount());
 		}
-		const double techFactor = std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2;
+		// Percentiles run 0 to 100. Knowing nothing still leaves a sixth, people build with what they have.
+		const double techFactor = (std::clamp(country->getProcessedData().productionTechPercentile / 100.0, 0.0, 1.0) + 0.2) / 1.2;
 		const double densityFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
 
 		country->setIndustryWeight(country->getTotalDev() * densityFactor * techFactor);
@@ -464,6 +465,10 @@ std::string V3::EconomyManager::pickBureaucracyPM(const Country& country) const
 			generation = PM.getBureaucracy();
 			bestPMName = PM.getName();
 		}
+
+		// production_method_rules.txt may cap it: a conservative start runs mid-level administrations, not the most advanced ones.
+		if (PMName == PMMapper.getAdministrationCap())
+			break;
 	}
 
 	return bestPMName;
@@ -655,13 +660,49 @@ void V3::EconomyManager::setPMs() const
 		{
 			for (const auto& building: subState->getBuildings())
 			{
-				if (building->getName() != "building_government_administration")
-					continue;
+				if (building->getName() == "building_government_administration")
+					building->addPM(adminPMName);
 
-				building->addPM(adminPMName);
+				// Everything the rules didn't touch runs the most basic PM the country may legally run. We write these out explicitly,
+				// so Vic3 never has to guess, and never guesses something we didn't check.
+				for (const auto& PMGroupName: building->getPMGroups())
+				{
+					if (!PMGroups.contains(PMGroupName))
+						continue;
+					const auto& groupPMs = PMGroups.at(PMGroupName).getPMs();
+					if (std::ranges::any_of(groupPMs, [&building](const std::string& PM) {
+							 return building->getPMs().contains(PM);
+						 }))
+						continue;
+					if (const auto& basicPM = pickBasicPM(*country, PMGroupName); basicPM)
+						building->addPM(*basicPM);
+				}
 			}
 		}
 	}
+}
+
+std::optional<std::string> V3::EconomyManager::pickBasicPM(const Country& country, const std::string& PMGroupName) const
+{
+	// The first PM of a group is its most basic one. We take the first one we have the techs and laws for.
+	const auto& PMGroupIter = PMGroups.find(PMGroupName);
+	if (PMGroupIter == PMGroups.end())
+		return std::nullopt;
+
+	for (const auto& PMName: PMGroupIter->second.getPMs())
+		if (isPMLegal(country, PMName))
+			return PMName;
+	return std::nullopt;
+}
+
+bool V3::EconomyManager::isPMLegal(const Country& country, const std::string& PMName) const
+{
+	const auto& PMIter = PMs.find(PMName);
+	if (PMIter == PMs.end())
+		return false;
+	const auto& PM = PMIter->second;
+	return country.hasAnyOfTech(PM.getUnlockingTechs()) && country.hasAnyOfLawUnlocking(PM.getUnlockingLaws()) &&
+			 !country.hasAnyOfLawBlocking(PM.getBlockingLaws());
 }
 
 double V3::EconomyManager::getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, const Configuration::ECONOMY economyType) const
