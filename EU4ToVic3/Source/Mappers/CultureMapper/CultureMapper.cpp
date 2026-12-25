@@ -16,6 +16,7 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU4Province.h"
 #include "TraitDefinitionLoader/TraitDefinitionLoader.h"
+#include <algorithm>
 #include <ranges>
 
 namespace
