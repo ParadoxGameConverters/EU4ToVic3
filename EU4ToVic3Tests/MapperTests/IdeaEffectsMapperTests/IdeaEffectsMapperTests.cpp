@@ -16,8 +16,7 @@ TEST(Mappers_IdeaEffectsMapperTests, NonsenseIdeasReturnEmptyEffect)
 	EXPECT_EQ(0, effect.adm);
 	EXPECT_EQ(0, effect.dip);
 	EXPECT_EQ(0, effect.mil);
-	EXPECT_TRUE(effect.boostedInterestGroups.empty());
-	EXPECT_TRUE(effect.suppressedInterestGroups.empty());
+	EXPECT_TRUE(effect.rulingInterestGroups.empty());
 }
 
 TEST(Mappers_IdeaEffectsMapperTests, EffectsOfAllIdeasAddUp)

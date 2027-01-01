@@ -135,6 +135,10 @@ std::set<std::string> V3::Market::getTaboos(const std::string& culture,
 	{
 		return {};
 	}
+	// A culture's own taboos override those of its religion.
+	if (const auto& cultureTaboos = cultures.at(culture).taboos; !cultureTaboos.empty())
+		return cultureTaboos;
+
 	const auto religion = cultures.at(culture).religion;
 	if (!religions.contains(religion))
 	{
