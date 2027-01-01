@@ -53,24 +53,20 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 				interestGroupCounter.emplace(noIg, -1);
 		}
 	}
+
+	// The points only decide who governs. Vic3 bolsters and suppresses political movements, not interest groups.
 	auto mostPoints = 0;
 	for (const auto& [ig, count]: interestGroupCounter)
-		if (count > 0)
+	{
+		if (count < 2)
+			continue;
+		effect.rulingInterestGroups.emplace(ig);
+		if (count > mostPoints)
 		{
-			// Temporarily disabling boosting and suppression until it becomes clear what's going on with these. Both seems to have been disabled/deleted on 1.8+.
-			// effect.boostedInterestGroups.emplace(ig);
-			if (count >= 2)
-				effect.rulingInterestGroups.emplace(ig);
-			if (count >= 2 && count > mostPoints)
-			{
-				mostPoints = count;
-				effect.strongestInterestGroup = ig;
-			}
+			mostPoints = count;
+			effect.strongestInterestGroup = ig;
 		}
-		else if (count < 0)
-		{
-			// effect.suppressedInterestGroups.emplace(ig);
-		}
+	}
 
 	return effect;
 }

@@ -17,8 +17,6 @@ struct IdeaEffect
 	int mil = 0;
 	std::set<std::string> rulingInterestGroups;
 	std::optional<std::string> strongestInterestGroup; // the ruling one with the most points, the ruler's own
-	std::set<std::string> boostedInterestGroups;
-	std::set<std::string> suppressedInterestGroups;
 };
 class IdeaEffectsMapper: commonItems::parser
 {

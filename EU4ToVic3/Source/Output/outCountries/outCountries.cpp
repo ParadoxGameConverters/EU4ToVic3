@@ -93,19 +93,6 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 			output << ig << " ";
 		output << "\n\t\t}\n";
 	}
-	for (const auto& ig: country.getProcessedData().ideaEffect.boostedInterestGroups)
-	{
-		// Vic3 1.15 renamed set_ig_bolstering/set_ig_suppression. ?= because a mod may not have the interest group at all.
-		output << "\t\tig:" << ig << " ?= {\n";
-		output << "\t\t\tset_bolstering = yes\n";
-		output << "\t\t}\n";
-	}
-	for (const auto& ig: country.getProcessedData().ideaEffect.suppressedInterestGroups)
-	{
-		output << "\t\tig:" << ig << " ?= {\n";
-		output << "\t\t\tset_suppression = yes\n";
-		output << "\t\t}\n";
-	}
 	for (const auto& [ig, modifier]: country.getProcessedData().igIdeologyModifiers)
 	{
 		if (modifier.addedIdeologies.empty() && modifier.removedIdeologies.empty())
