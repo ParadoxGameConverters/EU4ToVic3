@@ -5,6 +5,7 @@
 #include "Parser.h"
 #include <map>
 #include <optional>
+#include <set>
 
 namespace EU4
 {
@@ -22,6 +23,7 @@ class BuildingCostLoader: commonItems::parser
 	void registerKeys();
 
 	std::map<std::string, double> buildingCosts;
+	std::set<std::string> manufactories; // Those without a cost of their own, they cost as much as the generic manufactory.
 };
 } // namespace EU4
 

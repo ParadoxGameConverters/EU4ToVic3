@@ -360,34 +360,34 @@ double V3::EconomyManager::calculateStateShare(const SubState& subState)
 	return settledProvinces / totalProvinces * state.calculateSettlementShare(subState);
 }
 
-double V3::EconomyManager::getInvestmentFactor(const std::optional<double>& investment, const double average, const double strength)
+double V3::EconomyManager::calculateIndustryCP(const RegionalIndustry& industry, const double averageInvestment) const
 {
-	// Nothing invested takes all of the penalty, the average changes nothing, and the full bonus is never quite reached: 3x the average is halfway there.
-	if (!investment || average <= 0)
-		return 1;
-	return 1 + strength * (*investment - average) / (*investment + average);
+	if (!industry.investment || averageInvestment <= 0)
+		return industry.vanillaCP;
+	const double factor = std::max(econDefines.getDevPushFloor(), std::pow(*industry.investment / averageInvestment, econDefines.getDevPushStrength()));
+	// Industry without workers is no use to anyone, but nobody loses what vanilla managed to staff.
+	return std::min(industry.vanillaCP * factor, std::max(industry.vanillaCP, industry.staffableCP));
 }
 
-double V3::EconomyManager::findAverageInvestment(const std::vector<RegionalIndustry>& industries, const double targetCP, const double strength)
+double V3::EconomyManager::findAverageInvestment(const std::vector<RegionalIndustry>& industries, const double pool) const
 {
-	// The plain average won't do: a few great cities pull it up, nearly everyone ends up below it and the world loses a good part of its industry.
-	// We're after the one where what the developed gain is what the neglected lose.
+	// The plain average won't do, as states ask for far more or less than they have. We're after the one where they ask for exactly what's in the pool.
 	double highest = 0;
 	for (const auto& industry: industries)
 		highest = std::max(highest, industry.investment.value_or(0));
 	if (highest <= 0)
 		return 0;
 
-	// The higher the average, the less industry there is.
+	// The higher the average, the less they ask for.
 	double low = highest / 1e6;
 	double high = highest * 1e6;
 	for (int step = 0; step < 100; ++step)
 	{
 		const double average = std::sqrt(low * high);
-		double totalCP = 0;
+		double wantedCP = 0;
 		for (const auto& industry: industries)
-			totalCP += industry.vanillaCP * getInvestmentFactor(industry.investment, average, strength);
-		if (totalCP > targetCP)
+			wantedCP += calculateIndustryCP(industry, average);
+		if (wantedCP > pool)
 			low = average;
 		else
 			high = average;
@@ -404,48 +404,64 @@ void V3::EconomyManager::assignRegionalCPBudgets(const Configuration::ECONOMY ec
 	const double dateFactor = 1 + calculateDateFactor(startDate, dateData);
 	const auto& missingIndustry = estimateMissingIndustry(superRegions);
 
+	std::map<std::string, std::string> stateSuperRegions;
+	for (const auto& [superRegionName, superRegion]: superRegions)
+		for (const auto& region: superRegion->getRegions() | std::views::values)
+			for (const auto& stateName: region->getStates() | std::views::keys)
+				stateSuperRegions.emplace(stateName, superRegionName);
+
 	// What everyone's land was worth in vanilla.
-	std::vector<RegionalIndustry> industries;
-	double vanillaCP = 0;
+	struct Pool
+	{
+		std::vector<RegionalIndustry> industries;
+		double vanillaCP = 0;
+	};
+	std::map<std::string, Pool> pools; // superregion -> those who compete for its industry
 	for (const auto& country: centralizedCountries)
 		for (const auto& subState: country->getSubStates())
 		{
 			if (!subState || subState->getProvinces().empty())
 				continue;
-			RegionalIndustry industry{subState, 0, subState->getAverageInvestment()};
+			RegionalIndustry industry{subState,
+				 0,
+				 subState->getAverageInvestment(),
+				 subState->getSubStatePops().getPopCount() / 1000.0 * econDefines.getDevPushMaxCP()};
 			// Land taken straight from vanilla brings its own buildings along.
 			if (!industry.investment && !subState->getVanillaBuildingElements().empty())
 				continue;
+			const auto& stateName = subState->getHomeStateName();
+			auto& pool = pools[stateSuperRegions.contains(stateName) ? stateSuperRegions.at(stateName) : ""];
 			const double share = calculateStateShare(*subState);
-			if (const auto& vanilla = vanillaIndustry.find(subState->getHomeStateName()); vanilla != vanillaIndustry.end() && vanilla->second > 0)
+			if (const auto& vanilla = vanillaIndustry.find(stateName); vanilla != vanillaIndustry.end() && vanilla->second > 0)
 			{
 				industry.vanillaCP = vanilla->second * share;
-				vanillaCP += industry.vanillaCP;
+				pool.vanillaCP += industry.vanillaCP;
 			}
-			else if (const auto& missing = missingIndustry.find(subState->getHomeStateName()); missing != missingIndustry.end())
-				industry.vanillaCP = missing->second * share; // Not a part of the vanilla total, everyone else makes room for these.
-			industries.push_back(industry);
+			else if (const auto& missing = missingIndustry.find(stateName); missing != missingIndustry.end())
+				industry.vanillaCP = missing->second * share; // Not a part of the pool, everyone else makes room for these.
+			pool.industries.push_back(industry);
 		}
 
-	const double strength = economyType == Configuration::ECONOMY::DevPush ? econDefines.getDevPushStrength() : 0;
-	const double average = strength > 0 ? findAverageInvestment(industries, vanillaCP, strength) : 0;
-
 	std::map<std::string, int> countryBudgets;
-	double worldCP = 0;
-	for (const auto& [subState, subStateCP, investment]: industries)
+	for (const auto& [superRegionName, pool]: pools)
 	{
-		const int budget = static_cast<int>(std::round(subStateCP * getInvestmentFactor(investment, average, strength) * dateFactor));
-		subState->setCPBudget(budget);
-		subState->setOriginalCPBudget(budget);
-		countryBudgets[subState->getOwner()->getTag()] += budget;
-		worldCP += budget;
+		const double average = economyType == Configuration::ECONOMY::DevPush ? findAverageInvestment(pool.industries, pool.vanillaCP) : 0;
+		double superRegionCP = 0;
+		for (const auto& industry: pool.industries)
+		{
+			const auto& subState = industry.subState;
+			const int budget = static_cast<int>(std::round(calculateIndustryCP(industry, average) * dateFactor));
+			subState->setCPBudget(budget);
+			subState->setOriginalCPBudget(budget);
+			countryBudgets[subState->getOwner()->getTag()] += budget;
+			superRegionCP += budget;
+		}
+		Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> " << superRegionName << " has " << superRegionCP
+								  << " CP to spend on industry, vanilla had " << pool.vanillaCP << " in the same land. Average investment in a province is "
+								  << std::setprecision(1) << average << ".";
 	}
 	for (const auto& country: centralizedCountries)
 		country->setCPBudget(countryBudgets[country->getTag()]);
-
-	Log(LogLevel::Info) << std::fixed << std::setprecision(1) << "<> An average province had " << average << " development invested in it.";
-	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << worldCP << " CP to spend on industry, vanilla had " << vanillaCP
-							  << " in the same land.";
 }
 
 void V3::EconomyManager::balanceNationalBudgets() const

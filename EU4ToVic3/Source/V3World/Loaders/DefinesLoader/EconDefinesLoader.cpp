@@ -43,7 +43,13 @@ void V3::EconDefinesLoader::registerKeys()
 		foodCoverage = std::max(commonItems::getDouble(theStream), 0.0);
 	});
 	registerKeyword("dev_push_strength", [this](std::istream& theStream) {
-		devPushStrength = std::clamp(commonItems::getDouble(theStream), 0.0, 1.0);
+		devPushStrength = std::max(commonItems::getDouble(theStream), 0.0);
+	});
+	registerKeyword("dev_push_max_cp", [this](std::istream& theStream) {
+		devPushMaxCP = std::max(commonItems::getDouble(theStream), 0.0);
+	});
+	registerKeyword("dev_push_floor", [this](std::istream& theStream) {
+		devPushFloor = std::clamp(commonItems::getDouble(theStream), 0.0, 1.0);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

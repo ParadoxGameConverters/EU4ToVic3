@@ -77,8 +77,8 @@ class EconomyManager
 		 const PoliticalManager& politicalManager,
 		 bool vn = false) const;
 	void assignSubStateCPBudgets(Configuration::ECONOMY economyType) const;
-	// Economies by region: every state starts from what its vanilla buildings are worth. Dev push then moves industry towards states with
-	// more EU4 investment than the world average, and away from those with less. These replace the two above.
+	// Economies by region: every state starts from what its vanilla buildings are worth. Dev push then pools the industry of each superregion
+	// and states compete for it with what was invested in them in EU4. These replace the two above.
 	[[nodiscard]] static bool isRegional(Configuration::ECONOMY economyType);
 	void loadVanillaIndustry(const VanillaBuildingLoader& vanillaBuildings);
 	void assignRegionalCPBudgets(Configuration::ECONOMY economyType,
@@ -136,9 +136,10 @@ class EconomyManager
 		std::shared_ptr<SubState> subState;
 		double vanillaCP = 0;
 		std::optional<double> investment; // per EU4 province
+		double staffableCP = 0;				 // what there are people for
 	};
-	[[nodiscard]] static double getInvestmentFactor(const std::optional<double>& investment, double average, double strength);
-	[[nodiscard]] static double findAverageInvestment(const std::vector<RegionalIndustry>& industries, double targetCP, double strength);
+	[[nodiscard]] double calculateIndustryCP(const RegionalIndustry& industry, double averageInvestment) const;
+	[[nodiscard]] double findAverageInvestment(const std::vector<RegionalIndustry>& industries, double pool) const;
 
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> prepareSubStatesByBudget(const std::shared_ptr<Country>& country,
 		 const std::map<std::string, Law>& lawsMap) const;
