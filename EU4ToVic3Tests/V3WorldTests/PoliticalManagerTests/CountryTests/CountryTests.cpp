@@ -15,6 +15,7 @@
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "ProvinceManager/EU4Province.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include "gtest/gtest.h"
@@ -299,6 +300,30 @@ TEST(V3World_CountryTests, DownTieringSparesOnlyVic3Empires)
 	proudSpain.setSourceCountry(srcCountry);
 	proudSpain.convertFromEU4Country(clayManager, culMapper, {}, {}, {}, {}, tierMapper, false);
 	EXPECT_EQ("empire", proudSpain.getProcessedData().tier);
+}
+
+TEST(V3World_CountryTests, OnlyLandedCountriesWarnAboutMissingReligion)
+{
+	const auto logFor = [](const bool landed) {
+		std::stringstream input;
+		const auto thirteenColonies = std::make_shared<EU4::Country>("C07", input);
+		if (landed)
+			thirteenColonies->addProvince(std::make_shared<EU4::Province>());
+		V3::Country country;
+		country.setSourceCountry(thirteenColonies);
+		const V3::ClayManager clayManager;
+		mappers::CultureMapper cultureMapper;
+
+		const std::stringstream log;
+		std::streambuf* coutBuffer = std::cout.rdbuf();
+		std::cout.rdbuf(log.rdbuf());
+		country.convertFromEU4Country(clayManager, cultureMapper, {}, {}, {}, {}, {}, false);
+		std::cout.rdbuf(coutBuffer);
+		return log.str();
+	};
+
+	EXPECT_THAT(logFor(true), testing::HasSubstr("EU4 C07 had no religion!"));
+	EXPECT_THAT(logFor(false), testing::Not(testing::HasSubstr("had no religion!")));
 }
 
 TEST(V3World_CountryTests, LocalizationsAreAvailable)
