@@ -744,6 +744,35 @@ void V3::PoliticalManager::fitLawsToSubjects(Country& country)
 	country.addLaw("law_organic_regulation");
 }
 
+void V3::PoliticalManager::fitLawsToFrontier(Country& country, const ClayManager& clayManager) const
+{
+	// Frontier Colonization takes a frontier: decentralized neighbors, and for anyone but colonial countries, next to a homeland of ours.
+	// Without one the game wants No Colonial Affairs instead.
+	const auto& data = country.getProcessedData();
+	if (!data.laws.contains("law_frontier_colonization"))
+		return;
+
+	const auto isHomeland = [&data](const SubState& subState) {
+		return subState.getHomeState() && std::ranges::any_of(data.cultures, [&subState](const auto& culture) {
+			return subState.getHomeState()->getHomelands().contains(culture);
+		});
+	};
+
+	const auto tribalProvinces = getTribalProvinces();
+	for (const auto& subState: country.getSubStates())
+	{
+		if (data.type != "colonial" && !isHomeland(*subState))
+			continue;
+		for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+			for (const auto& neighborID: clayManager.getProvinceNeighbors(provinceID))
+				if (tribalProvinces.contains(neighborID))
+					return;
+	}
+
+	country.removeLaw("law_frontier_colonization");
+	country.addLaw("law_no_colonial_affairs");
+}
+
 void V3::PoliticalManager::generateSecessionNations(const ClayManager& clayManager,
 	 const mappers::CultureMapper& cultureMapper,
 	 const LocalizationLoader& v3LocLoader,
@@ -964,6 +993,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		grantLawFromGroup("lawgroup_health_system", country);
 		grantLawFromGroup("lawgroup_welfare", country);
 		fitLawsToVic3Variants(*country, clayManager);
+		fitLawsToFrontier(*country, clayManager);
 		++counter;
 
 		// Laws are set, figure out which institutions our laws have

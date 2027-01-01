@@ -851,6 +851,45 @@ TEST(V3World_PoliticalManagerTests, HiddenLawsAreSwappedForTheirVic3Variants)
 	EXPECT_THAT(japan.getProcessedData().laws, testing::UnorderedElementsAre("law_warrior_caste", "law_monarchy"));
 }
 
+TEST(V3World_PoliticalManagerTests, FrontierColonizationTakesAFrontier)
+{
+	// Vic3 1.15 at start: "Country SWE is not permitted to retain law Frontier Colonization, fix this or consider No Colonial Affairs instead".
+	// GA2 holds Finland, X00 holds Lapland next door.
+	const auto lawsFor = [](const std::string& type, const std::string& homeland, const std::string& neighborType) {
+		const auto politicalManager = prepRivals("", "");
+		const auto finland = std::make_shared<V3::State>();
+		finland->addHomeland(homeland);
+		settle(politicalManager, finland, "GA2", {"x000002"});
+		settle(politicalManager, std::make_shared<V3::State>(), "X00", {"x000003"});
+		V3::ClayManager clayManager;
+		std::stringstream adjacencies("x000002 = { x000003 }\nx000003 = { x000002 }\n");
+		clayManager.loadAdjacencies(adjacencies);
+
+		const auto& neighbor = politicalManager.getCountries().at("X00");
+		auto neighborData = neighbor->getProcessedData();
+		neighborData.type = neighborType;
+		neighbor->setProcessedData(neighborData);
+
+		const auto& country = politicalManager.getCountries().at("GA2");
+		auto data = country->getProcessedData();
+		data.type = type;
+		data.cultures = {"finnish"};
+		data.laws = {"law_frontier_colonization"};
+		country->setProcessedData(data);
+		politicalManager.fitLawsToFrontier(*country, clayManager);
+		return country->getProcessedData().laws;
+	};
+
+	// Tribes next to our homeland are a frontier.
+	EXPECT_THAT(lawsFor("recognized", "finnish", "decentralized"), testing::UnorderedElementsAre("law_frontier_colonization"));
+	// Next to somebody else's homeland they aren't, unless we're a colony.
+	EXPECT_THAT(lawsFor("recognized", "swedish", "decentralized"), testing::UnorderedElementsAre("law_no_colonial_affairs"));
+	EXPECT_THAT(lawsFor("colonial", "swedish", "decentralized"), testing::UnorderedElementsAre("law_frontier_colonization"));
+	// Countries next door are no frontier for anyone.
+	EXPECT_THAT(lawsFor("recognized", "finnish", "recognized"), testing::UnorderedElementsAre("law_no_colonial_affairs"));
+	EXPECT_THAT(lawsFor("colonial", "finnish", "recognized"), testing::UnorderedElementsAre("law_no_colonial_affairs"));
+}
+
 TEST(V3World_PoliticalManagerTests, RomanianSubjectsHaveTheOrganicRegulationInsteadOfOligarchy)
 {
 	// Vic3 1.15 at start: "Country MOL is not permitted to retain law Oligarchy, fix this or consider Autocracy instead".
