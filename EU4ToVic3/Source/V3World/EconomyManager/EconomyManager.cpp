@@ -437,7 +437,8 @@ std::pair<double, double> V3::EconomyManager::civLevelCountryBudgets() const
 {
 	// The default way.
 	double accumulatedWeight = 0;
-	double totalCivLevel = 0.0;
+	double totalCivLevel = 0.0; // weighted by population, or dozens of backward minors would outvote Russia and everyone pays for it
+	double totalPopCount = 0.0;
 	const double geoMeanPop = calculateGeoMeanCentralizedPops();
 	// While determining individual countries' industry scores, accumulate total industry factor and weight.
 
@@ -448,11 +449,12 @@ std::pair<double, double> V3::EconomyManager::civLevelCountryBudgets() const
 		weight *= calculatePopDistanceFactor(popCount, geoMeanPop);
 		country->setIndustryWeight(weight);
 		accumulatedWeight += country->getIndustryWeight();
-		totalCivLevel += country->getProcessedData().civLevel;
+		totalCivLevel += country->getProcessedData().civLevel * popCount;
+		totalPopCount += popCount;
 	}
 
 	// Adjust global total by average industry factor compared to baseline.
-	const double globalIndustryFactor = (totalCivLevel / static_cast<double>(centralizedCountries.size()) / econDefines.getMeanCivlevel()) - 1;
+	const double globalIndustryFactor = totalPopCount > 0 ? totalCivLevel / totalPopCount / econDefines.getMeanCivlevel() - 1 : 0.0;
 
 	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world is " << (globalIndustryFactor + 1) * 100
 							  << "% industrial compared to baseline. Compensating.";

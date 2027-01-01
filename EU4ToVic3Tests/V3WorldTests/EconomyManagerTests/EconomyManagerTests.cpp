@@ -178,6 +178,41 @@ TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
 }
 
+TEST(V3World_EconomyManagerTests, GlobalCPScalesByCivLevelOfPeopleNotCountries)
+{
+	auto politicalManager = prepWorld();
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(politicalManager.getCountries());
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	const auto& countries = econManager.getCentralizedCountries();
+	ASSERT_EQ(2, countries.size());
+	ASSERT_NE(countries[0]->getPopCount(), countries[1]->getPopCount());
+
+	const auto civilize = [&](const std::shared_ptr<V3::Country>& civilized) {
+		for (const auto& country: countries)
+		{
+			auto data = country->getProcessedData();
+			data.civLevel = country == civilized ? 100 : 0;
+			country->setProcessedData(data);
+		}
+		std::stringstream log;
+		std::streambuf* cout_buffer = std::cout.rdbuf();
+		std::cout.rdbuf(log.rdbuf());
+		econManager.assignCountryCPBudgets(Configuration::ECONOMY::CivLevel, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
+		std::cout.rdbuf(cout_buffer);
+		return log.str();
+	};
+	const auto expectedLog = [&](const std::shared_ptr<V3::Country>& civilized) {
+		const double share = static_cast<double>(civilized->getPopCount()) / V3::PoliticalManager::getCountriesPopCount(countries);
+		std::stringstream expected;
+		expected << std::fixed << std::setprecision(0) << "The world is " << share * 100 / 80 * 100 << "% industrial";
+		return expected.str();
+	};
+
+	EXPECT_THAT(civilize(countries[0]), testing::HasSubstr(expectedLog(countries[0])));
+	EXPECT_THAT(civilize(countries[1]), testing::HasSubstr(expectedLog(countries[1])));
+}
+
 TEST(V3World_EconomyManagerTests, BetterTechBuildsMoreIndustry)
 {
 	auto politicalManager = prepWorld();
