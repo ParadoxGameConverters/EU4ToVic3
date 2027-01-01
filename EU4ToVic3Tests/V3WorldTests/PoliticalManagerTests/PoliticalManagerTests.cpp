@@ -130,7 +130,7 @@ V3::PoliticalManager prepRivals(const std::string& ta2Data, const std::string& t
 void prepSubjectTypes(V3::PoliticalManager& politicalManager)
 {
 	std::stringstream subjectTypes;
-	subjectTypes << "subject_type_vassal = {} subject_type_puppet = {} subject_type_colony = {} subject_type_chartered_company = {}";
+	subjectTypes << "subject_type_vassal = {} subject_type_puppet = {} subject_type_colony = {} subject_type_chartered_company = {} subject_type_tributary = {}";
 	politicalManager.loadSubjectTypes(subjectTypes);
 }
 
@@ -678,6 +678,29 @@ TEST(V3World_PoliticalManagerTests, ColoniesAreSubjectsToo)
 	EXPECT_EQ("colony", agreements[0].type);
 	EXPECT_EQ(20, agreements[0].libertyDesire); // Vic3 starts from 50.
 	EXPECT_EQ("chartered_company", agreements[1].type);
+	EXPECT_EQ("GA2", politicalManager.getCountries().at("X00")->getOverlord());
+	EXPECT_EQ("GA2", politicalManager.getCountries().at("GA9")->getOverlord());
+}
+
+TEST(V3World_PoliticalManagerTests, UnrecognizedOverlordsHoldColoniesAsVassalsAndCompaniesAsTributaries)
+{
+	// Vic3 1.15 at start: "Historical diplomatic pact chartered_company between MOR and V30 cannot be maintained and will break soon".
+	// Only recognized, colonial and company countries may hold colonies and chartered companies.
+	auto politicalManager = prepRivals("", "");
+	prepSubjectTypes(politicalManager);
+	politicalManager.loadDiplomaticMapperRules("TestFiles/configurables/diplomatic_map.txt");
+	const auto& overlord = politicalManager.getCountries().at("GA2");
+	auto data = overlord->getProcessedData();
+	data.type = "unrecognized";
+	overlord->setProcessedData(data);
+
+	politicalManager.convertDiplomacy({agreement("viking_settlement", "TA2", "TA3"), agreement("commercial_enterprise", "TA2", "TA9")}, conversionDate);
+
+	const auto& agreements = politicalManager.getAgreements();
+	ASSERT_EQ(2, agreements.size());
+	EXPECT_EQ("vassal", agreements[0].type);
+	EXPECT_EQ("tributary", agreements[1].type);
+	// They still answer to their overlord.
 	EXPECT_EQ("GA2", politicalManager.getCountries().at("X00")->getOverlord());
 	EXPECT_EQ("GA2", politicalManager.getCountries().at("GA9")->getOverlord());
 }
