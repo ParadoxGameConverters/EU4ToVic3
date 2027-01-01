@@ -43,41 +43,6 @@ option = {
 	}
 }
 option = {
-	name = pop_shaping
-	displayName = CENSUS
-	tooltip = CENSUSTIP
-	radioSelector = {
-		radioOption = {
-			name = 1
-			displayName = CENSUS1
-			tooltip = CENSUS1TIP
-			default = false
-		}
-		radioOption = {
-			name = 2
-			displayName = CENSUS2
-			tooltip = CENSUS2TIP
-			default = true
-		}
-		radioOption = {
-			name = 3
-			displayName = CENSUS3
-			tooltip = CENSUS3TIP
-			default = false
-		}
-	}
-}
-option = {
-	name = shaping_factor
-	displayName = SHAPINGFACTOR
-	tooltip = SHAPINGFACTORTIP
-	textSelector = {	
-		value = "100"
-		editable = true
-		tooltip = SHAPINGFACTORTIP2
-	}
-}
-option = {
 	name = population_multiplier
 	displayName = POPULATIONMULTIPLIER
 	tooltip = POPULATIONMULTIPLIERTIP
@@ -131,21 +96,27 @@ option = {
 	tooltip = ECONOMYTIP
 	radioSelector = {
 		radioOption = {
+			name = 3
+			displayName = ECONOMY3
+			tooltip = ECONOMY3TIP
+			default = true
+		}
+		radioOption = {
+			name = 4
+			displayName = ECONOMY4
+			tooltip = ECONOMY4TIP
+			default = false
+		}
+		radioOption = {
 			name = 1
 			displayName = ECONOMY1
 			tooltip = ECONOMY1TIP
-			default = true
+			default = false
 		}
 		radioOption = {
 			name = 2
 			displayName = ECONOMY2
 			tooltip = ECONOMY2TIP
-			default = false
-		}
-		radioOption = {
-			name = 3
-			displayName = ECONOMY3
-			tooltip = ECONOMY3TIP
 			default = false
 		}
 	}

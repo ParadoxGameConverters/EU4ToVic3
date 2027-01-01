@@ -28,3 +28,13 @@ TEST(V3World_VanillaBuildingLoaderTests, VanillaBuildingsCanBeLoaded)
 	EXPECT_EQ(1, loader.getBuildingElements().at("STATE_LOMBARDY").at("AUS").size());
 	EXPECT_EQ(1, loader.getBuildingElements().at("STATE_LOMBARDY").at("SAR").size());
 }
+
+TEST(V3World_VanillaBuildingLoaderTests, LevelsAddUpAcrossOwnersOfTheState)
+{
+	V3::VanillaBuildingLoader loader;
+	loader.loadVanillaBuildings(modFS);
+
+	EXPECT_EQ(4, loader.getBuildingLevels().at("STATE_SVEALAND").at("building_government_administration"));
+	EXPECT_EQ(1, loader.getBuildingLevels().at("STATE_SVEALAND").at("building_construction_sector"));
+	EXPECT_EQ(8, loader.getBuildingLevels().at("STATE_LOMBARDY").at("building_government_administration")); // 3 Austrian, 5 Sardinian
+}

@@ -78,11 +78,10 @@ void EU4::Province::determineProvinceWeight(const BuildingCostLoader& buildingTy
 	const auto currentDevelopment = baseTax + baseProduction + baseManpower;
 	const auto developmentDelta = currentDevelopment - provinceHistory.getOriginalDevelopment();
 
-	// Province weight is absolute dev + buildings. It is used in extreme popShaping.
-	// Also used in dev-based distributions of Vic3 Construction Points
+	// Province weight is absolute dev + buildings. It splits states between owners, and hands out Vic3 Construction Points by development.
 	provinceWeight = currentDevelopment + buildingWeight;
 
-	// Investment weight is invested dev + buildings. Its FACTOR is used in devPush popShaping.
+	// Investment weight is invested dev + buildings. Dev push economy grows or shrinks vanilla's industry by it.
 	investedWeight = developmentDelta + buildingWeight;
 }
 

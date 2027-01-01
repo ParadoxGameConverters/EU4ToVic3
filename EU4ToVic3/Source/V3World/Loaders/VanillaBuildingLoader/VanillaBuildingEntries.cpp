@@ -1,6 +1,7 @@
 #include "VanillaBuildingEntries.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include "VanillaBuilding.h"
 
 V3::VanillaBuildingEntries::VanillaBuildingEntries(std::istream& theStream)
 {
@@ -20,5 +21,14 @@ void V3::VanillaBuildingEntries::registerKeys()
 	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& elementName, std::istream& theStream) {
 		const auto elementValue = commonItems::stringOfItem(theStream);
 		buildingElements[activeTag].emplace_back(elementName + " " + elementValue.getString());
+		if (elementName == "create_building")
+			countLevels(elementValue.getString());
 	});
+}
+
+void V3::VanillaBuildingEntries::countLevels(const std::string& element)
+{
+	std::stringstream elementStream(element);
+	const VanillaBuilding building(elementStream);
+	buildingLevels[building.getName()] += building.getLevel();
 }

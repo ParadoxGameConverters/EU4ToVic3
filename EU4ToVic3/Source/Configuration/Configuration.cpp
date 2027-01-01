@@ -80,19 +80,6 @@ void Configuration::registerKeys()
 		configBlock.removeType = static_cast<DEADCORES>(std::stoi(removeTypeString));
 		Log(LogLevel::Info) << "Releasables Removal: " << removeTypeString;
 	});
-	registerKeyword("pop_shaping", [this](std::istream& theStream) {
-		const auto popShapingString = commonItems::getString(theStream);
-		configBlock.popShaping = static_cast<POPSHAPES>(std::stoi(popShapingString));
-		Log(LogLevel::Info) << "Pop Shaping: " << popShapingString;
-	});
-	registerKeyword("shaping_factor", [this](std::istream& theStream) {
-		const auto shapingFactorString = commonItems::getString(theStream);
-		configBlock.shapingFactor = std::stoi(shapingFactorString);
-		configBlock.shapingFactor = std::max(configBlock.shapingFactor, 0.0);
-		configBlock.shapingFactor = std::min(configBlock.shapingFactor, 100.0);
-		configBlock.shapingFactor /= 100.0;
-		Log(LogLevel::Info) << "Pop Shaping Factor: " << shapingFactorString;
-	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		configBlock.populationMultiplier = std::stod(populationMultiplierString);

@@ -1,6 +1,7 @@
 #include "EconDefinesLoader.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 
 void V3::EconDefinesLoader::loadEconDefines(const std::filesystem::path& filePath)
 {
@@ -37,6 +38,9 @@ void V3::EconDefinesLoader::registerKeys()
 	});
 	registerKeyword("max_dev_per_pop", [this](std::istream& theStream) {
 		maxDevPerPop = commonItems::getDouble(theStream);
+	});
+	registerKeyword("dev_push_strength", [this](std::istream& theStream) {
+		devPushStrength = std::clamp(commonItems::getDouble(theStream), 0.0, 1.0);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

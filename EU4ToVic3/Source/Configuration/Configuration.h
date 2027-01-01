@@ -22,12 +22,6 @@ class Configuration: commonItems::parser
 		DeadCores = 2,
 		AllCores = 3
 	};
-	enum class POPSHAPES
-	{
-		Vanilla = 1,
-		PopShaping = 2,
-		Extreme = 3
-	};
 	enum class EUROCENTRISM
 	{
 		EuroCentric = 1,
@@ -37,7 +31,8 @@ class Configuration: commonItems::parser
 	{
 		CivLevel = 1,
 		DevPopVanilla = 2,
-		DevPopActual = 3,
+		DevPush = 3,
+		Vanilla = 4,
 		Test = 9
 	};
 	enum class SPLITTCS
@@ -56,15 +51,13 @@ class Configuration: commonItems::parser
 	struct ConfigBlock
 	{
 		STARTDATE startDate = STARTDATE::Vanilla;
-		POPSHAPES popShaping = POPSHAPES::Vanilla;
 		DEADCORES removeType = DEADCORES::DeadCores;
 		EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
-		ECONOMY economy = ECONOMY::CivLevel;
+		ECONOMY economy = ECONOMY::DevPush;
 		SPLITTCS splitTCs = SPLITTCS::SuperRegions;
 		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
 		bool convertAll = false;
 		bool downTiers = true;
-		double shapingFactor = 1.0;
 		double populationMultiplier = 1.0;
 		// runtime options.
 		bool vn = false;					 // Voltaire's Nightmare

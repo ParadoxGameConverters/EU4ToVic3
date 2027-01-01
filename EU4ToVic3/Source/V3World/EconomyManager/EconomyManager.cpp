@@ -13,7 +13,10 @@
 #include "Loaders/BuildingLoader/ProductionMethodLoader/ProductionMethodLoader.h"
 #include "Loaders/DefinesLoader/EconDefinesLoader.h"
 #include "Loaders/StateModifierLoader/StateModifierLoader.h"
+#include "Loaders/SuperRegionLoader/V3Region.h"
+#include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "Loaders/TerrainLoader/TerrainModifierLoader.h"
+#include "Loaders/VanillaBuildingLoader/VanillaBuildingLoader.h"
 #include "Log.h"
 #include "MilitaryManager/MilitaryManager.h"
 #include "Packet.h"
@@ -277,6 +280,176 @@ void V3::EconomyManager::assignSubStateCPBudgets(const Configuration::ECONOMY ec
 	Log(LogLevel::Info) << "<> Primed " << counter << " Substates for construction.";
 }
 
+bool V3::EconomyManager::isRegional(const Configuration::ECONOMY economyType)
+{
+	return economyType == Configuration::ECONOMY::DevPush || economyType == Configuration::ECONOMY::Vanilla;
+}
+
+void V3::EconomyManager::loadVanillaIndustry(const VanillaBuildingLoader& vanillaBuildings)
+{
+	Log(LogLevel::Info) << "-> Appraising Vanilla Industry.";
+	vanillaIndustry.clear();
+	double total = 0;
+	for (const auto& [stateName, levels]: vanillaBuildings.getBuildingLevels())
+		for (const auto& [buildingName, level]: levels)
+		{
+			// Only what national_budget.txt pays for. Administrations and ports we place for free, and nobody rebuilds the Hagia Sophia.
+			const auto& building = buildings.find(buildingName);
+			if (building == buildings.end() || !nationalBudgets.getSectorName(buildingName))
+				continue;
+			const double worth = static_cast<double>(level) * building->second.getConstructionCost();
+			vanillaIndustry[stateName] += worth;
+			total += worth;
+		}
+	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> Vanilla Industry is worth " << total << " CP.";
+}
+
+std::map<std::string, double> V3::EconomyManager::estimateMissingIndustry(const std::map<std::string, std::shared_ptr<SuperRegion>>& superRegions) const
+{
+	std::map<std::string, double> missingIndustry;
+	for (const auto& superRegion: superRegions | std::views::values)
+	{
+		double superRegionCP = 0;
+		int superRegionStates = 0;
+		std::map<std::string, std::vector<std::string>> emptyStates; // region -> states
+		std::map<std::string, double> regionAverages;
+		for (const auto& [regionName, region]: superRegion->getRegions())
+		{
+			double regionCP = 0;
+			int regionStates = 0;
+			for (const auto& [stateName, state]: region->getStates())
+			{
+				if (!state || state->isSea() || state->isLake())
+					continue;
+				++regionStates;
+				if (const auto& industry = vanillaIndustry.find(stateName); industry != vanillaIndustry.end() && industry->second > 0)
+					regionCP += industry->second;
+				else
+					emptyStates[regionName].push_back(stateName);
+			}
+			regionAverages.emplace(regionName, regionStates > 0 ? regionCP / regionStates : 0);
+			superRegionCP += regionCP;
+			superRegionStates += regionStates;
+		}
+
+		for (const auto& [regionName, stateNames]: emptyStates)
+			for (const auto& stateName: stateNames)
+				// Some regions have no industry whatsoever. Those look at the whole superregion.
+				missingIndustry.emplace(stateName, regionAverages.at(regionName) > 0 ? regionAverages.at(regionName) : superRegionCP / superRegionStates);
+	}
+	return missingIndustry;
+}
+
+double V3::EconomyManager::calculateStateShare(const SubState& subState)
+{
+	// Land from EU4 is split by weight, the way its population is. Land without weight only has its size to go by.
+	double totalWeight = 0;
+	double totalProvinces = 0;
+	double weightedProvinces = 0;
+	for (const auto& sibling: subState.getHomeState()->getSubStates())
+	{
+		const auto provinceCount = static_cast<double>(sibling->getProvinces().size());
+		totalProvinces += provinceCount;
+		if (sibling->getWeight().value_or(0) <= 0)
+			continue;
+		totalWeight += *sibling->getWeight();
+		weightedProvinces += provinceCount;
+	}
+	if (totalProvinces <= 0)
+		return 0;
+	if (subState.getWeight().value_or(0) <= 0)
+		return static_cast<double>(subState.getProvinces().size()) / totalProvinces;
+	return weightedProvinces / totalProvinces * *subState.getWeight() / totalWeight;
+}
+
+double V3::EconomyManager::getInvestmentFactor(const std::optional<double>& investment, const double average, const double strength)
+{
+	// Nothing invested takes all of the penalty, the average changes nothing, and the full bonus is never quite reached: 3x the average is halfway there.
+	if (!investment || average <= 0)
+		return 1;
+	return 1 + strength * (*investment - average) / (*investment + average);
+}
+
+double V3::EconomyManager::findAverageInvestment(const std::vector<RegionalIndustry>& industries, const double targetCP, const double strength)
+{
+	// The plain average won't do: a few great cities pull it up, nearly everyone ends up below it and the world loses a good part of its industry.
+	// We're after the one where what the developed gain is what the neglected lose.
+	double highest = 0;
+	for (const auto& industry: industries)
+		highest = std::max(highest, industry.investment.value_or(0));
+	if (highest <= 0)
+		return 0;
+
+	// The higher the average, the less industry there is.
+	double low = highest / 1e6;
+	double high = highest * 1e6;
+	for (int step = 0; step < 100; ++step)
+	{
+		const double average = std::sqrt(low * high);
+		double totalCP = 0;
+		for (const auto& industry: industries)
+			totalCP += industry.vanillaCP * getInvestmentFactor(industry.investment, average, strength);
+		if (totalCP > targetCP)
+			low = average;
+		else
+			high = average;
+	}
+	return std::sqrt(low * high);
+}
+
+void V3::EconomyManager::assignRegionalCPBudgets(const Configuration::ECONOMY economyType,
+	 const Configuration::STARTDATE startDate,
+	 const DatingData& dateData,
+	 const std::map<std::string, std::shared_ptr<SuperRegion>>& superRegions) const
+{
+	Log(LogLevel::Info) << "-> Assigning CP Budgets by Region.";
+	const double dateFactor = 1 + calculateDateFactor(startDate, dateData);
+	const auto& missingIndustry = estimateMissingIndustry(superRegions);
+
+	// What everyone's land was worth in vanilla.
+	std::vector<RegionalIndustry> industries;
+	double vanillaCP = 0;
+	for (const auto& country: centralizedCountries)
+		for (const auto& subState: country->getSubStates())
+		{
+			if (!subState || subState->getProvinces().empty())
+				continue;
+			RegionalIndustry industry{subState, 0, subState->getAverageInvestment()};
+			// Land taken straight from vanilla brings its own buildings along.
+			if (!industry.investment && !subState->getVanillaBuildingElements().empty())
+				continue;
+			const double share = calculateStateShare(*subState);
+			if (const auto& vanilla = vanillaIndustry.find(subState->getHomeStateName()); vanilla != vanillaIndustry.end() && vanilla->second > 0)
+			{
+				industry.vanillaCP = vanilla->second * share;
+				vanillaCP += industry.vanillaCP;
+			}
+			else if (const auto& missing = missingIndustry.find(subState->getHomeStateName()); missing != missingIndustry.end())
+				industry.vanillaCP = missing->second * share; // Not a part of the vanilla total, everyone else makes room for these.
+			industries.push_back(industry);
+		}
+
+	const double strength = economyType == Configuration::ECONOMY::DevPush ? econDefines.getDevPushStrength() : 0;
+	const double average = strength > 0 ? findAverageInvestment(industries, vanillaCP, strength) : 0;
+
+	std::map<std::string, int> countryBudgets;
+	double worldCP = 0;
+	for (const auto& [subState, subStateCP, investment]: industries)
+	{
+		const int budget = static_cast<int>(std::round(subStateCP * getInvestmentFactor(investment, average, strength) * dateFactor));
+		subState->setCPBudget(budget);
+		subState->setOriginalCPBudget(budget);
+		countryBudgets[subState->getOwner()->getTag()] += budget;
+		worldCP += budget;
+	}
+	for (const auto& country: centralizedCountries)
+		country->setCPBudget(countryBudgets[country->getTag()]);
+
+	Log(LogLevel::Info) << std::fixed << std::setprecision(1) << "<> An average province had " << average << " development invested in it.";
+	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << worldCP << " CP to spend on industry, vanilla had " << vanillaCP
+							  << " in the same land.";
+}
+
 void V3::EconomyManager::balanceNationalBudgets() const
 {
 	Log(LogLevel::Info) << "-> Balancing Sub-National Budgets into Industry Sectors.";
@@ -427,8 +600,8 @@ std::pair<double, double> V3::EconomyManager::countryBudgetCalcs(const Configura
 
 	if (Configuration::ECONOMY::CivLevel == economyType)
 		return civLevelCountryBudgets();
-	if (Configuration::ECONOMY::DevPopVanilla == economyType || Configuration::ECONOMY::DevPopActual == economyType)
-		return devCountryBudgets(economyType);
+	if (Configuration::ECONOMY::DevPopVanilla == economyType)
+		return devCountryBudgets();
 
 	return {totalWeight, 0.0};
 }
@@ -462,25 +635,16 @@ std::pair<double, double> V3::EconomyManager::civLevelCountryBudgets() const
 	return {accumulatedWeight, globalIndustryFactor};
 }
 
-std::pair<double, double> V3::EconomyManager::devCountryBudgets(const Configuration::ECONOMY perCapitaType) const
+std::pair<double, double> V3::EconomyManager::devCountryBudgets() const
 {
 	double accumulatedWeight = 0;
 	std::vector<double> perCapitaDevs;
 
 	for (const auto& country: centralizedCountries)
 	{
-		if (perCapitaType == Configuration::ECONOMY::DevPopVanilla)
-		{
-			if (country->getVanillaPopCount() <= 0)
-				continue;
-			country->setPerCapitaDev(country->getTotalDev() / country->getVanillaPopCount());
-		}
-		if (perCapitaType == Configuration::ECONOMY::DevPopActual)
-		{
-			if (country->getPopCount() <= 0)
-				continue;
-			country->setPerCapitaDev(country->getTotalDev() / country->getPopCount());
-		}
+		if (country->getVanillaPopCount() <= 0)
+			continue;
+		country->setPerCapitaDev(country->getTotalDev() / country->getVanillaPopCount());
 		// Percentiles run 0 to 100. Knowing nothing still leaves a sixth, people build with what they have.
 		const double techFactor = (std::clamp(country->getProcessedData().productionTechPercentile / 100.0, 0.0, 1.0) + 0.2) / 1.2;
 		const double densityFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
@@ -835,11 +999,6 @@ double V3::EconomyManager::getBaseSubStateWeight(const std::shared_ptr<SubState>
 	{
 		// Score is based on Dev, penalized by unadjusted population
 		return subState->getTotalDev() * getDensityFactor(subState->getTotalDev() / subState->getVanillaPopCount());
-	}
-	if (economyType == Configuration::ECONOMY::DevPopActual)
-	{
-		// Score is based on Dev, penalized by actual population present
-		return subState->getTotalDev() * getDensityFactor(subState->getTotalDev() / subState->getSubStatePops().getPopCount());
 	}
 	return 0;
 }

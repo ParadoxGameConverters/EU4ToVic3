@@ -258,16 +258,6 @@ std::set<std::string> V3::State::getClaims() const
 	return claims;
 }
 
-double V3::State::getInvestmentFactor() const
-{
-	double toReturn = 0;
-	for (const auto& subState: substates)
-		for (const auto& [data, weight]: subState->getSourceProvinceData())
-			toReturn += data.investmentFactor * weight;
-	toReturn /= static_cast<double>(substates.size());
-	return toReturn;
-}
-
 void V3::State::distributeNonTreatyPortPops(int incomingPops)
 {
 	// We're taking pops from a treaty port in this state and distributing the number to other substates.

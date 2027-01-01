@@ -441,6 +441,20 @@ double V3::SubState::getTotalDev() const
 	});
 }
 
+std::optional<double> V3::SubState::getAverageInvestment() const
+{
+	double investment = 0;
+	double totalWeight = 0;
+	for (const auto& [data, dataWeight]: weightedSourceProvinceData)
+	{
+		investment += std::max(0.0, data.investedWeight) * dataWeight; // Devastated provinces lose development. That's as good as nothing invested.
+		totalWeight += dataWeight;
+	}
+	if (totalWeight <= 0)
+		return std::nullopt;
+	return investment / totalWeight;
+}
+
 bool V3::SubState::hasCapacity(const Building& building,
 	 const BuildingGroups& buildingGroups,
 	 const std::map<std::string, Law>& lawsMap,

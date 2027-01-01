@@ -10,7 +10,7 @@ void V3::Chunk::addSourceProvinceData(const EU4::Province& sourceProvince, doubl
 	SourceProvinceData data;
 	data.owner = sourceProvince.getOwnerTag();
 	data.weight = sourceProvince.getProvinceWeight();
-	data.investmentFactor = sourceProvince.getInvestmentFactor();
+	data.investedWeight = sourceProvince.getInvestedWeight();
 	data.popRatios = sourceProvince.getProvinceHistory().getPopRatios();
 	data.buildings = sourceProvince.getBuildings();
 	data.cores = sourceProvince.getCores();

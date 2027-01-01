@@ -5,8 +5,6 @@
 #include "ClayManager/State/SubState.h"
 #include "CultureMapper/CultureMapper.h"
 #include "Loaders/PopLoader/PopLoader.h"
-#include "Loaders/SuperRegionLoader/V3Region.h"
-#include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
@@ -194,7 +192,7 @@ std::string V3::PopManager::getDominantDWReligion(const std::string& stateName) 
 	return *best;
 }
 
-void V3::PopManager::generatePops(const ClayManager& clayManager, const Configuration::POPSHAPES popShapes, double shapingFactor, double populationMultipler)
+void V3::PopManager::generatePops(const ClayManager& clayManager, double populationMultipler)
 {
 	auto worldTotal = std::accumulate(vanillaStatePops.begin(), vanillaStatePops.end(), 0, [](int sum, const auto& statePops) {
 		return sum + statePops.second.getPopCount();
@@ -213,10 +211,6 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 	 * and only then distribute the remainder according to weights. Tad involved but no way around it.
 	 */
 
-	const auto vanillaSuperRegionPopCount = getVanillaSuperRegionalPopCounts(clayManager);		// superregion -> total popcount
-	const auto vanillaSuperRegionWeights = getVanillaSuperRegionalWeights(clayManager);			// superregion -> total weight
-	const auto superRegionProjectedCounts = getSuperRegionPopShapingProjections(clayManager); // superregion -> pre-normalized popshaping projection
-
 	for (const auto& [stateName, state]: clayManager.getStates())
 	{
 		if (state->isSea() || state->isLake())
@@ -225,67 +219,14 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 		if (!vanillaStatePops.contains(stateName) || !dwStatePops.contains(stateName))
 			continue;
 
-		const auto& superRegion = clayManager.getParentSuperRegion(stateName);
-		if (!superRegion)
-			continue;
-		const auto& superRegionName = superRegion->getName();
-
-		auto minorityPopCount = 0;
+		// Minorities get added separately, so they don't count towards the rest of vanilla's population. We're assuming they are never slaves.
+		auto vanillaStatePopCount = vanillaStatePops.at(stateName).getPopCount();
 		if (vanillaMinorityStatePops.contains(stateName))
-			minorityPopCount = vanillaMinorityStatePops.at(stateName).getPopCount();
-		auto vanillaStatePopCount = 0;
-		double stateFactor = 1.0;
-
-		if (popShapes == Configuration::POPSHAPES::Vanilla)
-		{
-			vanillaStatePopCount = vanillaStatePops.at(stateName).getPopCount();
-		}
-		else if (popShapes == Configuration::POPSHAPES::Extreme)
-		{
-			// Unlike Vic2, we're reshuffling the pops within specific superregions. There are 6 superregions in Vic3 and each of the major ones contains approx
-			// same amount of pops. We're just reshuffling them internally.
-			const auto totalStateWeight = state->getTotalSubStateWeight();
-			if (vanillaSuperRegionWeights.contains(superRegionName) && vanillaSuperRegionPopCount.contains(superRegionName))
-			{
-				const auto totalSuperRegionWeight = vanillaSuperRegionWeights.at(superRegionName);
-				const auto popModifier = totalStateWeight / totalSuperRegionWeight;
-
-				// Keep in mind - these popcounts are tied to states, not substates. A super-high-weight substate will take most of the pops however,
-				// so we're ok.
-				vanillaStatePopCount = static_cast<int>(std::round(vanillaSuperRegionPopCount.at(superRegionName) * popModifier));
-				// Normalize by shaping factor
-				vanillaStatePopCount = static_cast<int>(std::round(vanillaStatePopCount * shapingFactor)) +
-											  static_cast<int>(std::round(vanillaStatePops.at(stateName).getPopCount() * (1.0 - shapingFactor)));
-
-				stateFactor =
-					 (vanillaStatePopCount - vanillaStatePops.at(stateName).getPopCount()) / static_cast<double>(vanillaStatePops.at(stateName).getPopCount());
-			}
-			else
-			{
-				Log(LogLevel::Warning) << "State " << stateName << " doesn't have a superregion! Defaulting popcount to vanilla!";
-				vanillaStatePopCount = vanillaStatePops.at(stateName).getPopCount();
-			}
-		}
-		else if (popShapes == Configuration::POPSHAPES::PopShaping)
-		{
-			const auto superRegionalNormalizationFactor = vanillaSuperRegionPopCount.at(superRegionName) / superRegionProjectedCounts.at(superRegionName);
-			const auto stateInvestmentFactor = 1.0 + state->getInvestmentFactor();
-			const auto projectedPopCount = static_cast<double>(vanillaStatePops.at(stateName).getPopCount()) * stateInvestmentFactor;
-			vanillaStatePopCount = static_cast<int>(std::round(projectedPopCount * superRegionalNormalizationFactor));
-			// Normalize by shaping factor
-			vanillaStatePopCount = static_cast<int>(std::round(vanillaStatePopCount * shapingFactor)) +
-										  static_cast<int>(std::round(vanillaStatePops.at(stateName).getPopCount() * (1.0 - shapingFactor)));
-			stateFactor =
-				 (vanillaStatePopCount - vanillaStatePops.at(stateName).getPopCount()) / static_cast<double>(vanillaStatePops.at(stateName).getPopCount());
-		}
-
-		// do not count minorities towards vanilla population as they get added separately.
-		vanillaStatePopCount -= static_cast<int>(minorityPopCount * stateFactor);
-		// we're assuming minorities are never slaves.
-		const auto vanillaStateSlavePopCount = static_cast<int>(vanillaStatePops.at(stateName).getSlavePopCount() * stateFactor);
+			vanillaStatePopCount -= vanillaMinorityStatePops.at(stateName).getPopCount();
+		const auto vanillaStateSlavePopCount = vanillaStatePops.at(stateName).getSlavePopCount();
 		// dw pops don't have minorities.
 		const auto dwStatePopCount = dwStatePops.at(stateName).getPopCount();
-		const auto startingPopCount = static_cast<int>(state->getStatePopCount() * stateFactor);
+		const auto startingPopCount = state->getStatePopCount();
 
 		/* Now there's a few things to keep in mind. The substate we're operating on can be any of these:
 		 *
@@ -672,47 +613,4 @@ void V3::PopManager::alterSlaveCultures(const PoliticalManager& politicalManager
 		}
 	}
 	Log(LogLevel::Info) << "<> Updated " << counter << " Slave Pops.";
-}
-
-std::map<std::string, int> V3::PopManager::getVanillaSuperRegionalPopCounts(const ClayManager& clayManager) const
-{
-	std::map<std::string, int> toReturn;
-
-	for (const auto& [superRegionName, superRegion]: clayManager.getSuperRegions())
-		for (const auto& region: superRegion->getRegions() | std::views::values)
-			for (const auto& stateName: region->getStates() | std::views::keys)
-				if (vanillaStatePops.contains(stateName))
-					toReturn[superRegionName] += vanillaStatePops.at(stateName).getPopCount();
-
-	return toReturn;
-}
-
-std::map<std::string, double> V3::PopManager::getVanillaSuperRegionalWeights(const ClayManager& clayManager)
-{
-	std::map<std::string, double> toReturn;
-
-	for (const auto& [superRegionName, superRegion]: clayManager.getSuperRegions())
-		toReturn[superRegionName] = superRegion->getTotalSubStateWeight();
-
-	return toReturn;
-}
-
-std::map<std::string, double> V3::PopManager::getSuperRegionPopShapingProjections(const ClayManager& clayManager) const
-{
-	std::map<std::string, double> toReturn;
-	for (const auto& [stateName, state]: clayManager.getStates())
-	{
-		if (state->isSea() || state->isLake())
-			continue;
-		const auto& superRegion = clayManager.getParentSuperRegion(stateName);
-		if (!superRegion)
-			continue;
-		if (!vanillaStatePops.contains(stateName))
-			continue;
-
-		const auto stateInvestmentFactor = 1.0 + state->getInvestmentFactor();
-		const auto projectedPopCount = static_cast<int>(static_cast<double>(vanillaStatePops.at(stateName).getPopCount()) * stateInvestmentFactor);
-		toReturn[superRegion->getName()] += projectedPopCount;
-	}
-	return toReturn;
 }

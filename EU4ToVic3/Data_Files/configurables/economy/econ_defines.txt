@@ -3,8 +3,8 @@
 
 # (0 <-> INTMAX)
 # Total # of Construction Points(CP) in the globe
-# Vanilla's 1836 buildings in Vic3 1.15 are worth 1.77 million, without what we hand out for free: administrations, ports and trade centers.
-global_construction_points = 1770000
+# Vanilla's 1836 buildings in Vic3 1.15 are worth 1.84 million, without what we hand out for free: administrations and ports.
+global_construction_points = 1840000
 vn_global_construction_points = 871050 # Used only for mod: Voltaire's nightmare
 
 # (0 <-> 1)
@@ -28,7 +28,13 @@ packet_factor = -0.1
 unincorporated_penalty = -0.3
 
 
-## Only used in dev-based econ distribution settings
+## Only used in the dev push setting, where every state starts from its vanilla industry
+# (0 <-> 1)
+# How far EU4 investment can push a state from there. 0.75 is up to 75% more for the best developed states, and up to 75% less for the neglected ones.
+dev_push_strength = 0.75
+
+
+## Only used in the per capita development setting
 # (0 <-> max)
 # At and below this point, per capita development CP penalties flatten
 min_dev_per_pop = 0.00001

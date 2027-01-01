@@ -58,8 +58,6 @@ class Province: commonItems::convenientParser
 	void determineProvinceWeight(const BuildingCostLoader& buildingTypes);
 	[[nodiscard]] auto getProvinceWeight() const { return provinceWeight; }
 	[[nodiscard]] auto getInvestedWeight() const { return investedWeight; }
-	void setInvestmentFactor(double factor) { investmentFactor = factor; }
-	[[nodiscard]] auto getInvestmentFactor() const { return investmentFactor; }
 
   private:
 	void registerKeys();
@@ -81,9 +79,8 @@ class Province: commonItems::convenientParser
 	double baseTax = 0;
 	double baseProduction = 0;
 	double baseManpower = 0;
-	double provinceWeight = 0;	  // absolute dev + buildings
-	double investedWeight = 0;	  // devpushed dev + buildings
-	double investmentFactor = 0; // a log function to normalise the investedWeight.
+	double provinceWeight = 0; // absolute dev + buildings
+	double investedWeight = 0; // devpushed dev + buildings
 
 	ProvinceHistory provinceHistory;
 	std::set<std::string> cores;

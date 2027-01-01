@@ -15,6 +15,13 @@ void V3::VanillaBuildingLoader::loadVanillaBuildings(const commonItems::ModFiles
 	clearRegisteredKeywords();
 }
 
+void V3::VanillaBuildingLoader::loadVanillaBuildings(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
 void V3::VanillaBuildingLoader::registerKeys()
 {
 	registerKeyword("BUILDINGS", [this](std::istream& theStream) {
@@ -24,8 +31,9 @@ void V3::VanillaBuildingLoader::registerKeys()
 
 	stateParser.registerRegex(R"([s,S]:\w+)", [this](const std::string& stateName, std::istream& theStream) {
 		const auto activeState = stateName.substr(2, stateName.size());
-		const auto entries = VanillaBuildingEntries(theStream).getBuildingElements();
-		buildingElements[activeState] = entries;
+		const VanillaBuildingEntries entries(theStream);
+		buildingElements[activeState] = entries.getBuildingElements();
+		buildingLevels[activeState] = entries.getBuildingLevels();
 	});
 	stateParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
