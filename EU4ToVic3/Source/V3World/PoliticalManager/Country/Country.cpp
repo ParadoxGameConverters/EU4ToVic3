@@ -547,7 +547,9 @@ void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
 {
 	if (sourceCountry->getReligion().empty())
 	{
-		Log(LogLevel::Warning) << "EU4 " << sourceCountry->getTag() << " had no religion!";
+		// EU4 keeps no religion for some dead nations. Those we keep as releasables get theirs later, from the people on their cores.
+		if (!sourceCountry->getProvinces().empty())
+			Log(LogLevel::Warning) << "EU4 " << sourceCountry->getTag() << " had no religion!";
 		return;
 	}
 
