@@ -16,6 +16,7 @@
 
 # Before every such talk the nation looks after the buildings it already has. If they lack goods someone here can make (paper for administrations,
 # wood for paper mills), those suppliers are built first. Their own sector pays, then sectors marked pays_for_suppliers, then whichever has the most left.
+# Farms, ranches and wharves come right after, paid for the same way, until people have enough to eat (see food_coverage in econ_defines.txt).
 
 # There can be as many or as few sectors as you want, and they must have at minimum a defined non-negative weight and at least one vic3_building.
 # Every vic3_building possible to start the game with should belong to one and only one sector.

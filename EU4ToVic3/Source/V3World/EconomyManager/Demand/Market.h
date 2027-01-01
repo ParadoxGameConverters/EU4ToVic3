@@ -20,6 +20,8 @@ class Market
 	[[nodiscard]] std::map<std::string, double> getMarketBalance() const;
 	// What buildings need beyond what other buildings make. Subsistence output doesn't count: peasants eat most of it themselves.
 	[[nodiscard]] std::map<std::string, double> getBuildingShortages() const;
+	// What these goods are worth that are bought but not on sale, when one will do as well as another.
+	[[nodiscard]] double getMissingWorth(const std::map<std::string, double>& goodsPrices, double coverage) const;
 	[[nodiscard]] double getDemandRatio(const std::string& good) const; // everyone's demand per unit on sale
 	[[nodiscard]] std::map<std::string, double> getMarketShare(const std::vector<std::string>& goods) const;
 

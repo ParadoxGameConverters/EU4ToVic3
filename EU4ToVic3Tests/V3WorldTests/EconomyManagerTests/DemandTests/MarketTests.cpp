@@ -1245,3 +1245,16 @@ TEST(V3World_MarketTests, DemandRatioCountsEveryone)
 	EXPECT_DOUBLE_EQ(0, market.getDemandRatio("wine"));
 	EXPECT_DOUBLE_EQ(1, market.getDemandRatio("unobtainium")); // unknown goods are neither wanted nor unwanted.
 }
+
+TEST(V3World_MarketTests, SurplusOfOneFoodMakesUpForAnother)
+{
+	V3::Market market({"grain", "fish"});
+	const std::map<std::string, double> prices{{"grain", 20}, {"fish", 10}};
+	market.buyForPop("grain", 10);
+	market.buyForBuilding("grain", 5);
+	market.sell("fish", 12);
+
+	EXPECT_DOUBLE_EQ(180, market.getMissingWorth(prices, 1)); // 15 grain less 12 fish
+	EXPECT_DOUBLE_EQ(30, market.getMissingWorth(prices, 0.5));
+	EXPECT_DOUBLE_EQ(0, market.getMissingWorth(prices, 0));
+}

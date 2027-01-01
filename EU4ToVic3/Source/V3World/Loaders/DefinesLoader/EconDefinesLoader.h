@@ -20,6 +20,7 @@ class EconDefinesLoader: commonItems::parser
 	[[nodiscard]] const auto& getMinDevPerPop() const { return minDevPerPop; }
 	[[nodiscard]] const auto& getMaxDevPerPop() const { return maxDevPerPop; }
 	[[nodiscard]] const auto& getDevPushStrength() const { return devPushStrength; }
+	[[nodiscard]] const auto& getFoodCoverage() const { return foodCoverage; }
 
   private:
 	void registerKeys();
@@ -34,6 +35,7 @@ class EconDefinesLoader: commonItems::parser
 	double minDevPerPop = 0.0;
 	double maxDevPerPop = 1.0;
 	double devPushStrength = 0.75;
+	double foodCoverage = 0;
 };
 } // namespace V3
 #endif // ECON_DEFINES_LOADER_H

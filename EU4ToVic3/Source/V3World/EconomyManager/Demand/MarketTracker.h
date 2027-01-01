@@ -58,6 +58,11 @@ class MarketTracker
 		 const std::shared_ptr<SubState>& subState);
 
 	[[nodiscard]] auto getBuildingShortages() const { return market.getBuildingShortages(); }
+	[[nodiscard]] auto getMarketShare(const std::vector<std::string>& goods) const { return market.getMarketShare(goods); }
+	[[nodiscard]] auto getMissingWorth(const std::map<std::string, double>& goodsPrices, const double coverage) const
+	{
+		return market.getMissingWorth(goodsPrices, coverage);
+	}
 	[[nodiscard]] auto getDemandRatio(const std::string& good) const { return market.getDemandRatio(good); }
 	void logDebugMarket(const Country& country) const;
 

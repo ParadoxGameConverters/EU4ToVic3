@@ -147,6 +147,7 @@ class EconomyManager
 	{
 		std::map<std::string, std::map<std::string, double>> suppliers; // good -> buildings it's a main product of -> amount
 		std::map<std::string, std::map<std::string, double>> worth;		 // building -> goods it makes -> amount at base price
+		std::map<std::string, double> food;										 // building that mostly feeds people -> food it makes at base price
 	};
 	[[nodiscard]] bool negotiateBuilding(const std::shared_ptr<SubState>& subState,
 		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
@@ -171,6 +172,30 @@ class EconomyManager
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 double defaultRatio,
 		 MarketTracker& marketTracker) const;
+	// Builds one packet of farms, wharves and the like if people need more food than there is. Returns whether it did.
+	[[nodiscard]] bool buildFoodSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const std::map<std::string, Law>& lawsMap,
+		 const Production& production,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+		 double defaultRatio,
+		 MarketTracker& marketTracker) const;
+	[[nodiscard]] std::map<std::string, double> getFoodPrices() const;
+	struct SupplierOffer
+	{
+		std::shared_ptr<Building> building;
+		std::shared_ptr<SubState> subState;
+		int levels = 0;
+	};
+	// Where to build what, out of suppliers (building -> what a level of it supplies), to get the most of what's missing for the money.
+	// Appeal (building -> factor) sets suppliers apart that make different things.
+	[[nodiscard]] std::optional<SupplierOffer> findBestSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const std::map<std::string, Law>& lawsMap,
+		 const std::map<std::string, double>& suppliers,
+		 double missing,
+		 const std::map<std::string, double>& appeal = {}) const;
 	[[nodiscard]] std::shared_ptr<Sector> pickSupplierSector(const Building& supplier, const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState,
 		 const Sector& biggestSector,

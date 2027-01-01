@@ -240,6 +240,35 @@ int V3::State::getStateSlavePopCount() const
 	});
 }
 
+double V3::State::calculateSettlementShare(const SubState& subState) const
+{
+	// Arable land, mines and forests go by landshare, and people have to live off them. By development alone, a rich corner of Sichuan would
+	// get three quarters of its people and a third of its fields, and everyone without a field starves. So land decides, and development only
+	// makes some of it denser: up to a quarter more people on the best land, up to a quarter less on the worst.
+	constexpr double developmentPull = 0.25;
+	constexpr double smallestLandshare = 0.001; // Someone lives even in the wasteland.
+
+	const double totalWeight = getTotalSubStateWeight();
+	double totalLand = 0;
+	for (const auto& sibling: substates)
+		if (sibling->getWeight().value_or(0) > 0)
+			totalLand += std::max(sibling->getLandshare(), smallestLandshare);
+
+	const auto settle = [&](const SubState& settled) {
+		if (settled.getWeight().value_or(0) <= 0)
+			return 0.0;
+		const double land = std::max(settled.getLandshare(), smallestLandshare) / totalLand;
+		const double density = *settled.getWeight() / totalWeight / land;
+		return land * (1 + developmentPull * (density - 1) / (density + 1));
+	};
+	const double settlers = settle(subState);
+	if (settlers <= 0)
+		return 0;
+	return settlers / std::accumulate(substates.begin(), substates.end(), 0.0, [&](const double sum, const auto& sibling) {
+		return sum + settle(*sibling);
+	});
+}
+
 double V3::State::getTotalSubStateWeight() const
 {
 	return std::accumulate(substates.begin(), substates.end(), 0.0, [](double sum, const auto& subState) {

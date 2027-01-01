@@ -47,6 +47,8 @@ class State: commonItems::parser
 	[[nodiscard]] int getStatePopCount() const;
 	[[nodiscard]] int getStateSlavePopCount() const;
 	[[nodiscard]] double getTotalSubStateWeight() const;
+	// How much of what EU4 land in this state shares (people, industry) is this substate's.
+	[[nodiscard]] double calculateSettlementShare(const SubState& subState) const;
 
   private:
 	void registerKeys();

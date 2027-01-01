@@ -342,24 +342,22 @@ std::map<std::string, double> V3::EconomyManager::estimateMissingIndustry(const 
 
 double V3::EconomyManager::calculateStateShare(const SubState& subState)
 {
-	// Land from EU4 is split by weight, the way its population is. Land without weight only has its size to go by.
-	double totalWeight = 0;
+	// Industry goes where the people are. Land that isn't from EU4 only has its size to go by.
+	const auto& state = *subState.getHomeState();
 	double totalProvinces = 0;
-	double weightedProvinces = 0;
-	for (const auto& sibling: subState.getHomeState()->getSubStates())
+	double settledProvinces = 0;
+	for (const auto& sibling: state.getSubStates())
 	{
 		const auto provinceCount = static_cast<double>(sibling->getProvinces().size());
 		totalProvinces += provinceCount;
-		if (sibling->getWeight().value_or(0) <= 0)
-			continue;
-		totalWeight += *sibling->getWeight();
-		weightedProvinces += provinceCount;
+		if (sibling->getWeight().value_or(0) > 0)
+			settledProvinces += provinceCount;
 	}
 	if (totalProvinces <= 0)
 		return 0;
 	if (subState.getWeight().value_or(0) <= 0)
 		return static_cast<double>(subState.getProvinces().size()) / totalProvinces;
-	return weightedProvinces / totalProvinces * *subState.getWeight() / totalWeight;
+	return settledProvinces / totalProvinces * state.calculateSettlementShare(subState);
 }
 
 double V3::EconomyManager::getInvestmentFactor(const std::optional<double>& investment, const double average, const double strength)
@@ -535,6 +533,21 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 
 			// Update the pop's demand.
 			market.updatePopNeeds(*country, defines, demand, country->getProcessedData().laws, popTypeLoader.getPopTypes(), cultures, religions, lawsMap);
+
+			// People come next, they have to eat before anyone thinks of furniture.
+			if (buildFoodSupplier(subStatesByBudget,
+					  sectors,
+					  lawsMap,
+					  production,
+					  estimatedPMs,
+					  estimatedOwnershipFracs,
+					  defines.getWorkingAdultRatioBase(),
+					  market))
+			{
+				++counter;
+				std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
+				continue;
+			}
 
 			// Enter negotiation.
 			// Pick the substate with the most budget.
@@ -1070,6 +1083,7 @@ V3::EconomyManager::Production V3::EconomyManager::estimateProduction(const std:
 {
 	Production production;
 	const auto& goodsMap = demand.getGoodsMap();
+	const auto& foodPrices = getFoodPrices();
 	for (const auto& [buildingName, building]: buildings)
 	{
 		// The treasury doesn't build barracks for the sake of what they'd sell.
@@ -1090,6 +1104,17 @@ V3::EconomyManager::Production V3::EconomyManager::estimateProduction(const std:
 		for (const auto& [good, value]: worth)
 			if (value >= mostWorth / 2)
 				production.suppliers[good].emplace(buildingName, resources.getOutputs().at(good));
+
+		double totalWorth = 0;
+		double foodWorth = 0;
+		for (const auto& [good, value]: worth)
+		{
+			totalWorth += value;
+			if (foodPrices.contains(good))
+				foodWorth += value;
+		}
+		if (foodWorth > 0 && foodWorth >= totalWorth / 2)
+			production.food.emplace(buildingName, foodWorth);
 	}
 	return production;
 }
@@ -1110,46 +1135,101 @@ bool V3::EconomyManager::buildSupplier(const std::vector<std::shared_ptr<SubStat
 		if (goodSuppliers == production.suppliers.end())
 			continue;
 
-		std::shared_ptr<Building> bestBuilding;
-		std::shared_ptr<SubState> bestSubState;
-		double bestScore = 0;
-		int neededLevels = 0;
-		for (const auto& subState: subStates)
-			for (const auto& building: subState->getBuildings())
-			{
-				const auto& supplier = goodSuppliers->second.find(building->getName());
-				if (supplier == goodSuppliers->second.end())
-					continue;
-				// Less than half a level's worth is left to trade.
-				const int levels = static_cast<int>(std::round(missing / supplier->second));
-				if (levels < 1 || !sectors.contains(*nationalBudgets.getSectorName(building->getName())))
-					continue;
-
-				const double weight = subState->calcBuildingWeight(*building,
-					 buildingGroups,
-					 buildingTerrainModifiers,
-					 buildingMapper,
-					 lawsMap,
-					 techMap.getTechs(),
-					 stateTraits,
-					 econDefines.getStateTraitStrength());
-				// Goods for the money, where the state would like it.
-				if (const double score = weight * supplier->second / building->getConstructionCost(); score > bestScore)
-				{
-					bestBuilding = building;
-					bestSubState = subState;
-					bestScore = score;
-					neededLevels = levels;
-				}
-			}
-		if (!bestBuilding)
+		const auto& offer = findBestSupplier(subStates, sectors, lawsMap, goodSuppliers->second, missing);
+		if (!offer)
 			continue; // Nobody can make it here. It has to come from abroad.
 
-		const auto& sector = pickSupplierSector(*bestBuilding, sectors);
-		buildBuilding(bestBuilding, bestSubState, sector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market, neededLevels);
+		const auto& sector = pickSupplierSector(*offer->building, sectors);
+		buildBuilding(offer->building, offer->subState, sector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market, offer->levels);
 		return true;
 	}
 	return false;
+}
+
+bool V3::EconomyManager::buildFoodSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+	 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+	 const std::map<std::string, Law>& lawsMap,
+	 const Production& production,
+	 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+	 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+	 const double defaultRatio,
+	 MarketTracker& market) const
+{
+	const auto& foodPrices = getFoodPrices();
+	const double missing = market.getMissingWorth(foodPrices, econDefines.getFoodCoverage());
+	if (missing <= 0)
+		return false;
+
+	// Nobody wants to live on fish alone: the more of a food there already is, the less appealing it gets to make even more of it.
+	const auto& foodNames = foodPrices | std::views::keys;
+	const auto& shares = market.getMarketShare({foodNames.begin(), foodNames.end()});
+	std::map<std::string, double> appeal;
+	for (const auto& [buildingName, foodWorth]: production.food)
+		for (const auto& [good, value]: production.worth.at(buildingName))
+			if (const auto& share = shares.find(good); share != shares.end())
+				appeal[buildingName] += (1 - share->second) * value / foodWorth;
+
+	const auto& offer = findBestSupplier(subStates, sectors, lawsMap, production.food, missing, appeal);
+	if (!offer)
+		return false;
+
+	// Half of what's needed at most, so that even a country with a single state gets to see what it has plenty of by now and grow something else.
+	const int levels = (offer->levels + 1) / 2;
+	const auto& sector = pickSupplierSector(*offer->building, sectors);
+	buildBuilding(offer->building, offer->subState, sector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market, levels);
+	return true;
+}
+
+std::map<std::string, double> V3::EconomyManager::getFoodPrices() const
+{
+	std::map<std::string, double> foodPrices;
+	const auto& basicFood = demand.getPopneedsMap().find("popneed_basic_food");
+	if (basicFood == demand.getPopneedsMap().end())
+		return foodPrices;
+	for (const auto& food: basicFood->second.getGoodsFulfillment() | std::views::keys)
+		if (const auto& good = demand.getGoodsMap().find(food); good != demand.getGoodsMap().end())
+			foodPrices.emplace(food, good->second.getBasePrice());
+	return foodPrices;
+}
+
+std::optional<V3::EconomyManager::SupplierOffer> V3::EconomyManager::findBestSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+	 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+	 const std::map<std::string, Law>& lawsMap,
+	 const std::map<std::string, double>& suppliers,
+	 const double missing,
+	 const std::map<std::string, double>& appeal) const
+{
+	std::optional<SupplierOffer> bestOffer;
+	double bestScore = 0;
+	for (const auto& subState: subStates)
+		for (const auto& building: subState->getBuildings())
+		{
+			const auto& supplier = suppliers.find(building->getName());
+			if (supplier == suppliers.end())
+				continue;
+			// Less than half a level's worth is left to trade.
+			const int levels = static_cast<int>(std::round(missing / supplier->second));
+			if (levels < 1 || !sectors.contains(*nationalBudgets.getSectorName(building->getName())))
+				continue;
+
+			const double weight = subState->calcBuildingWeight(*building,
+				 buildingGroups,
+				 buildingTerrainModifiers,
+				 buildingMapper,
+				 lawsMap,
+				 techMap.getTechs(),
+				 stateTraits,
+				 econDefines.getStateTraitStrength());
+			// Goods for the money, where the state would like it.
+			const auto& factor = appeal.find(building->getName());
+			const double score = weight * supplier->second / building->getConstructionCost() * (factor != appeal.end() ? factor->second : 1);
+			if (score > bestScore)
+			{
+				bestOffer = {building, subState, levels};
+				bestScore = score;
+			}
+		}
+	return bestOffer;
 }
 
 std::shared_ptr<V3::Sector> V3::EconomyManager::pickSupplierSector(const Building& supplier,

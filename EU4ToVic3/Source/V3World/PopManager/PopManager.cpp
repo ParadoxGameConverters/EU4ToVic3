@@ -202,7 +202,7 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, double populat
 	filterVanillaMinorityStatePops();
 
 	/* EU4-imported substates have their own weights. These weights stem from chunks and prior from EU4 province development,
-	 * and we need to distribute the statePopCount according to those weights. However.
+	 * and we need to distribute the statePopCount by land and, a little, by those weights. However.
 	 *
 	 * When looking at a mixed state, the imported and shoved substates won't have a weight, but we still need to account for
 	 * them having - or not having - pops!
@@ -435,13 +435,7 @@ std::vector<V3::Pop> V3::PopManager::generateMinorityPops(const std::string& sta
 
 int V3::PopManager::generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount) const
 {
-	const auto& state = subState->getHomeState();
-	const double subStateWeightRatio = *subState->getWeight() / state->getTotalSubStateWeight();
-
-	// Size doesn't matter, only weight does. If our weight is 100 (from combined dev etc), and entire state had 1000 weight, we get 10% pops
-	// regardles of how big the substate is.
-
-	return static_cast<int>(round(subStateWeightRatio * static_cast<double>(unassignedPopCount)));
+	return static_cast<int>(round(subState->getHomeState()->calculateSettlementShare(*subState) * static_cast<double>(unassignedPopCount)));
 }
 
 int V3::PopManager::generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces) const

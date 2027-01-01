@@ -39,6 +39,9 @@ void V3::EconDefinesLoader::registerKeys()
 	registerKeyword("max_dev_per_pop", [this](std::istream& theStream) {
 		maxDevPerPop = commonItems::getDouble(theStream);
 	});
+	registerKeyword("food_coverage", [this](std::istream& theStream) {
+		foodCoverage = std::max(commonItems::getDouble(theStream), 0.0);
+	});
 	registerKeyword("dev_push_strength", [this](std::istream& theStream) {
 		devPushStrength = std::clamp(commonItems::getDouble(theStream), 0.0, 1.0);
 	});

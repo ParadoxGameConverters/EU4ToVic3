@@ -156,6 +156,8 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
 
 	Log(LogLevel::Progress) << "54 %";
+	// People settle by land. Squashing substates changes who has how much of it, so it's shared out once more after that.
+	clayManager.redistributeResourcesAndLandshares(static_cast<int>(definesLoader.getSplitStatePrimeLandWeight()));
 	popManager.generatePops(clayManager, configBlock.populationMultiplier);
 	popManager.applyHomeLands(clayManager);
 

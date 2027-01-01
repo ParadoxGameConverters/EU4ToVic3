@@ -48,6 +48,15 @@ std::map<std::string, double> V3::Market::getBuildingShortages() const
 	return shortages;
 }
 
+double V3::Market::getMissingWorth(const std::map<std::string, double>& goodsPrices, const double coverage) const
+{
+	double missing = 0;
+	for (const auto& [good, price]: goodsPrices)
+		if (validateGood(good))
+			missing += price * (coverage * (buyOrdersPops.at(good) + buyOrdersBuildings.at(good)) - sellOrders.at(good));
+	return std::max(missing, 0.0);
+}
+
 double V3::Market::getDemandRatio(const std::string& good) const
 {
 	if (!validateGood(good))
