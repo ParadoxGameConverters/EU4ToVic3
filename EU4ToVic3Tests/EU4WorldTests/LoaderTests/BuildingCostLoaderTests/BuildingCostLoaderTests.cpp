@@ -37,4 +37,7 @@ TEST(EU4World_BuildingCostLoaderTests, manufactoriesCostAsMuchAsTheGenericOne)
 
 	EXPECT_DOUBLE_EQ(500, *theBuildings.getBuildingCost("wharf"));
 	EXPECT_DOUBLE_EQ(300, *theBuildings.getBuildingCost("state_house")); // Unless it has its own price.
+	EXPECT_TRUE(theBuildings.isManufactory("wharf"));
+	EXPECT_TRUE(theBuildings.isManufactory("state_house"));
+	EXPECT_FALSE(theBuildings.isManufactory("workshop"));
 }

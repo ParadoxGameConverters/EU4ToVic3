@@ -252,7 +252,7 @@ TEST(EU4World_ProvinceTests, investmentWeightWithoutBuildingsCanBeCalculated)
 	EXPECT_EQ(10.0, theProvince.getInvestedWeight());
 }
 
-TEST(EU4World_ProvinceTests, investmentWeightUsesOnePercentBuildingsCostAsDev)
+TEST(EU4World_ProvinceTests, investmentWeightCountsManufactoriesButNoOtherBuildings)
 {
 	std::stringstream input;
 	input << "owner = TST\n";
@@ -266,20 +266,21 @@ TEST(EU4World_ProvinceTests, investmentWeightUsesOnePercentBuildingsCostAsDev)
 	input << "}\n";
 	input << "buildings = {\n";
 	input << "\tshack = lovely\n";
-	input << "\twatermill = nice\n";
+	input << "\twharf = nice\n";
 	input << "}\n";
 	EU4::Province theProvince("-1", input);
 
 	std::stringstream buildingStream;
 	buildingStream << "shack = { cost = 300 }\n";
-	buildingStream << "watermill = { cost = 700 }\n"; // sums to 10 in total
+	buildingStream << "manufactory = { cost = 500 }\n";
+	buildingStream << "wharf = { manufactory = { fish } }\n"; // every 100 gold is worth 1 dev
 	EU4::BuildingCostLoader buildings;
 	buildings.loadBuildingCosts(buildingStream);
 
-	// Increasing development by 90 + 10
+	// Increasing development by 90 + 5
 	theProvince.determineProvinceWeight(buildings);
 
-	EXPECT_NEAR(100.0, theProvince.getInvestedWeight(), 0.001);
+	EXPECT_NEAR(95.0, theProvince.getInvestedWeight(), 0.001);
 }
 
 TEST(EU4World_ProvinceTests, startingCultureCanBeRetrieved)

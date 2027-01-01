@@ -80,7 +80,7 @@ class Province: commonItems::convenientParser
 	double baseProduction = 0;
 	double baseManpower = 0;
 	double provinceWeight = 0; // absolute dev + buildings
-	double investedWeight = 0; // devpushed dev + buildings
+	double investedWeight = 0; // devpushed dev + manufactories
 
 	ProvinceHistory provinceHistory;
 	std::set<std::string> cores;

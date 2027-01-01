@@ -32,16 +32,18 @@ void EU4::BuildingCostLoader::registerKeys()
 	registerRegex(commonItems::catchallRegex, [this](const std::string& buildingName, std::istream& theStream) {
 		const BuildingCost building(theStream);
 		buildingCosts.emplace(buildingName, building.getCost());
-		if (building.isManufactory() && building.getCost() <= 0)
+		if (building.isManufactory())
 			manufactories.emplace(buildingName);
 	});
 }
 
 std::optional<double> EU4::BuildingCostLoader::getBuildingCost(const std::string& buildingName) const
 {
-	const auto& building = buildingCosts.find(manufactories.contains(buildingName) ? "manufactory" : buildingName);
-	if (building != buildingCosts.end())
-		return building->second;
-	else
+	const auto& building = buildingCosts.find(buildingName);
+	if (building == buildingCosts.end())
 		return std::nullopt;
+	// Manufactories without a cost of their own cost as much as the generic one.
+	if (building->second <= 0 && isManufactory(buildingName) && buildingCosts.contains("manufactory"))
+		return buildingCosts.at("manufactory");
+	return building->second;
 }

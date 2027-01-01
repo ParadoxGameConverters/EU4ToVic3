@@ -17,7 +17,7 @@ struct SourceProvinceData
 {
 	std::string owner;
 	double weight = 0;			// absolute dev + buildings
-	double investedWeight = 0; // dev added since the start + buildings
+	double investedWeight = 0; // dev added since the start + manufactories
 	std::vector<EU4::PopRatio> popRatios;
 	std::set<std::string> buildings;
 	std::set<std::string> cores;
