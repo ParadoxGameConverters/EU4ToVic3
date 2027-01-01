@@ -13,6 +13,7 @@ TEST(Mappers_CultureDefinitionEntryTests, DefaultsDefaultToDefaults)
 	EXPECT_TRUE(entry.getCultureDef().language.empty());
 	EXPECT_TRUE(entry.getCultureDef().heritage.empty());
 	EXPECT_TRUE(entry.getCultureDef().traditions.empty());
+	EXPECT_TRUE(entry.getCultureDef().taboos.empty());
 	EXPECT_TRUE(entry.getCultureDef().maleCommonFirstNames.empty());
 	EXPECT_TRUE(entry.getCultureDef().femaleCommonFirstNames.empty());
 	EXPECT_TRUE(entry.getCultureDef().nobleLastNames.empty());
@@ -35,6 +36,7 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	input << "language = testlanguage\n";
 	input << "traditions = { testtrait1 }\n";
 	input << "obsessions = { obsession_1 }\n";
+	input << "taboos = { taboo_1 taboo_2 }\n";
 	input << "male_common_first_names= { mcfn1 mcfn2 }\n";
 	input << "female_common_first_names = { fcfn1 fcfn2 }\n";
 	input << "noble_last_names = { nln1 nln2 }\n";
@@ -55,6 +57,7 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	EXPECT_EQ("testlanguage", entry.getCultureDef().language);
 	EXPECT_THAT(entry.getCultureDef().traditions, testing::UnorderedElementsAre("testtrait1"));
 	EXPECT_THAT(entry.getCultureDef().obsessions, testing::UnorderedElementsAre("obsession_1"));
+	EXPECT_THAT(entry.getCultureDef().taboos, testing::UnorderedElementsAre("taboo_1", "taboo_2"));
 	EXPECT_THAT(entry.getCultureDef().maleCommonFirstNames, testing::UnorderedElementsAre("mcfn1", "mcfn2"));
 	EXPECT_THAT(entry.getCultureDef().femaleCommonFirstNames, testing::UnorderedElementsAre("fcfn1", "fcfn2"));
 	EXPECT_THAT(entry.getCultureDef().nobleLastNames, testing::UnorderedElementsAre("nln1", "nln2"));

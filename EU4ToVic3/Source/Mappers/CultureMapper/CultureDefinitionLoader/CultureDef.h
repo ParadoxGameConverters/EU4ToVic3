@@ -32,6 +32,7 @@ struct CultureDef
 	std::string heritage;
 	bool hasHeritage = false;
 	std::set<std::string> obsessions;
+	std::set<std::string> taboos; // if there are any, the religion's don't count
 	std::set<std::string> traditions;
 	std::set<std::string> maleCommonFirstNames;
 	std::set<std::string> femaleCommonFirstNames;

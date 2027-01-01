@@ -52,6 +52,7 @@ TEST(Mappers_CultureDefinitionLoaderTests, InjectMergesIntoExistingCulture)
 			religion = religion_base
 			heritage = heritage_base
 			language = language_base
+			taboos = { taboo_base }
 			traditions = { tradition_base }
 			male_common_first_names = { base_name }
 			ethnicities = { 1 = ethnicity_base }
@@ -60,6 +61,7 @@ TEST(Mappers_CultureDefinitionLoaderTests, InjectMergesIntoExistingCulture)
 	loadDefinition(loader,
 		 R"(INJECT:gondi = {
 			religion = religion_injected
+			taboos = { taboo_injected }
 			traditions = { tradition_injected }
 			male_common_first_names = { injected_name }
 			ethnicities = { 1 = ethnicity_injected }
@@ -70,6 +72,7 @@ TEST(Mappers_CultureDefinitionLoaderTests, InjectMergesIntoExistingCulture)
 	EXPECT_EQ("heritage_base", gondi.heritage);
 	EXPECT_EQ("language_base", gondi.language);
 	EXPECT_EQ("graphics_base", gondi.graphics);
+	EXPECT_THAT(gondi.taboos, testing::UnorderedElementsAre("taboo_base", "taboo_injected"));
 	EXPECT_THAT(gondi.traditions, testing::UnorderedElementsAre("tradition_base", "tradition_injected"));
 	EXPECT_THAT(gondi.maleCommonFirstNames, testing::UnorderedElementsAre("base_name", "injected_name"));
 	EXPECT_THAT(gondi.ethnicities, testing::UnorderedElementsAre("ethnicity_base", "ethnicity_injected"));

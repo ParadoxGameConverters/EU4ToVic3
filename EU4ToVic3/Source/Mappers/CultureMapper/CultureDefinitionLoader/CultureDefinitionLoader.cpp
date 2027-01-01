@@ -74,6 +74,7 @@ void injectCultureDefinition(mappers::CultureDef& target, const mappers::Culture
 		target.graphics = source.graphics;
 
 	target.obsessions.insert(source.obsessions.begin(), source.obsessions.end());
+	target.taboos.insert(source.taboos.begin(), source.taboos.end());
 	target.traditions.insert(source.traditions.begin(), source.traditions.end());
 	target.maleCommonFirstNames.insert(source.maleCommonFirstNames.begin(), source.maleCommonFirstNames.end());
 	target.femaleCommonFirstNames.insert(source.femaleCommonFirstNames.begin(), source.femaleCommonFirstNames.end());
