@@ -439,3 +439,34 @@ TEST(Mappers_ProductionMethodMapperTests, GroupsNoRuleSpeaksForKeepTheirDefaultP
 	// No logging camp rule names a PM of pmg_equipment, so its first PM it is, everywhere.
 	EXPECT_THAT(mapper.estimatePMs(country, PMs, PMGroups, buildingMap), testing::Contains(testing::Pair("pmg_equipment", std::make_tuple(0, 1.0))));
 }
+
+TEST(Mappers_ProductionMethodMapperTests, UpgradesNeedTheirGoods)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+	auto [PMs, PMGroups] = prepPMData();
+	std::stringstream sawmillStream;
+	sawmillStream << "= { unlocking_technologies = { steelworking } building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 } } }";
+	V3::ProductionMethod sawmills;
+	sawmills.loadProductionMethod(sawmillStream);
+	sawmills.setName("pm_saw_mills");
+	PMs["pm_saw_mills"] = sawmills;
+
+	const auto countSawmills = [&](const std::optional<std::set<std::string>>& availableGoods) {
+		V3::Country country;
+		country.addTech("steelworking"); // Allows sawmills
+		auto subState = std::make_shared<V3::SubState>();
+		auto lumberCamp = std::make_shared<V3::Building>();
+		lumberCamp->setName("building_logging_camp");
+		lumberCamp->setPMGroups(lumberPmgs);
+		lumberCamp->setLevel(5);
+		subState->addBuilding(lumberCamp);
+		country.addSubState(subState);
+		mapper.applyRules(country, PMs, PMGroups, availableGoods);
+		return std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumSawmills);
+	};
+
+	EXPECT_EQ(5, countSawmills(std::set<std::string>{"tools"}));
+	EXPECT_EQ(0, countSawmills(std::set<std::string>{"wood"})); // no tools, no sawmills.
+	EXPECT_EQ(5, countSawmills(std::nullopt));						// nobody checked the goods.
+}

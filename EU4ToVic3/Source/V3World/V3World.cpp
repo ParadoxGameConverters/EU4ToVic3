@@ -258,11 +258,13 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 		 religionMapper.getV3ReligionDefinitions(),
 		 definesLoader);
 	Log(LogLevel::Progress) << "76 %";
-	economyManager.investCapital(politicalManager.getCountries());
-	economyManager.setPMs();
+	// Armies fill up what barracks the economy built, and fleets need crews. Only then are all buildings there to be owned and run.
+	militaryManager.convertForces(politicalManager.getCountries(), clayManager, provinceMapper, unitTypeMapper, politicalManager.getLawsMap());
+	economyManager.establishNavalAdministrations(militaryManager.getFormations(), unitTypeMapper);
 
 	Log(LogLevel::Progress) << "77 %";
-	militaryManager.convertForces(politicalManager.getCountries(), clayManager, provinceMapper, unitTypeMapper, politicalManager.getLawsMap());
+	economyManager.investCapital(politicalManager.getCountries());
+	economyManager.setPMs();
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }

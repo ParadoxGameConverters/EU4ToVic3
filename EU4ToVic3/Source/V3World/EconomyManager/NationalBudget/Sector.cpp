@@ -6,6 +6,7 @@
 V3::Sector::Sector(const SectorLoader& sectorRules, const Country& country):
 	 name(sectorRules.getName()),
 	 ownBudgetOnly(sectorRules.isOwnBudgetOnly()),
+	 supplierFund(sectorRules.paysForSuppliers()),
 	 buildings(sectorRules.getBuildings())
 {
 	weight = sectorRules.calculateWeight(country);

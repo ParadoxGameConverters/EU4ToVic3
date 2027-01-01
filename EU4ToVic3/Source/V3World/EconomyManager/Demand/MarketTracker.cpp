@@ -62,7 +62,7 @@ void V3::MarketTracker::loadPeasants(const Country& country,
 		const double subsistenceModifier = calcThroughputStateModifier(traits, subsistenceBuilding, buildingGroups, stateTraits);
 		const double levels =
 			 marketJobs.createSubsistence(subsistenceResources.getJobs(), defaultRatio, womenJobRate, subState->getResource("bg_agriculture"), popTypes, subState);
-		updateMarketGoods(levels, levels, 0, subsistenceModifier, subsistenceResources, traits, stateTraits);
+		updateMarketGoods(levels, levels, 0, subsistenceModifier, subsistenceResources, traits, stateTraits, true);
 	}
 }
 
@@ -167,7 +167,7 @@ void V3::MarketTracker::integrateBuilding(const Building& building,
 
 	// Track Subsistence outputs.
 	const double subsistenceModifier = calcThroughputStateModifier(traits, subsistenceBuilding, buildingGroups, stateTraits);
-	updateMarketGoods(-lostSubsistence, -lostSubsistence, 0, subsistenceModifier, subsistenceResources, traits, stateTraits);
+	updateMarketGoods(-lostSubsistence, -lostSubsistence, 0, subsistenceModifier, subsistenceResources, traits, stateTraits, true);
 }
 
 void V3::MarketTracker::logDebugMarket(const Country& country) const
@@ -210,7 +210,8 @@ void V3::MarketTracker::updateMarketGoods(const double level,
 	 const double throughputMod,
 	 const BuildingResources& buildingResources,
 	 const std::vector<std::string>& traits,
-	 const std::map<std::string, StateModifier>& stateTraits)
+	 const std::map<std::string, StateModifier>& stateTraits,
+	 const bool subsistence)
 {
 	for (const auto& [good, amount]: buildingResources.getInputs())
 	{
@@ -257,7 +258,10 @@ void V3::MarketTracker::updateMarketGoods(const double level,
 		{
 			effectiveLevelsAdded = p * (throughputMod + outputMod + 1) + (eosCap * level + 2 * level * p - pow(level, 2) - pow(p, 2)) / 100.0;
 		}
-		market.sell(good, effectiveLevelsAdded * amount);
+		if (subsistence)
+			market.sell(good, effectiveLevelsAdded * amount);
+		else
+			market.sellFromBuilding(good, effectiveLevelsAdded * amount);
 	}
 }
 

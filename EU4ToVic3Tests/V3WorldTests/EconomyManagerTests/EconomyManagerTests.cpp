@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU4Country.h"
@@ -6,12 +7,14 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/EconomyManager.h"
+#include "MilitaryManager/MilitaryManager.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PopManager/PopManager.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include "UnitTypeMapper/UnitTypeMapper.h"
 #include "gtest/gtest.h"
 #include <algorithm>
 #include <gmock/gmock-matchers.h>
@@ -175,6 +178,41 @@ TEST(V3World_EconomyManagerTests, GlobalCPFactorsCompound)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> The world has 391948 CP to spend on industry.)"));
 }
 
+TEST(V3World_EconomyManagerTests, GlobalCPScalesByCivLevelOfPeopleNotCountries)
+{
+	auto politicalManager = prepWorld();
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(politicalManager.getCountries());
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	const auto& countries = econManager.getCentralizedCountries();
+	ASSERT_EQ(2, countries.size());
+	ASSERT_NE(countries[0]->getPopCount(), countries[1]->getPopCount());
+
+	const auto civilize = [&](const std::shared_ptr<V3::Country>& civilized) {
+		for (const auto& country: countries)
+		{
+			auto data = country->getProcessedData();
+			data.civLevel = country == civilized ? 100 : 0;
+			country->setProcessedData(data);
+		}
+		std::stringstream log;
+		std::streambuf* cout_buffer = std::cout.rdbuf();
+		std::cout.rdbuf(log.rdbuf());
+		econManager.assignCountryCPBudgets(Configuration::ECONOMY::CivLevel, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
+		std::cout.rdbuf(cout_buffer);
+		return log.str();
+	};
+	const auto expectedLog = [&](const std::shared_ptr<V3::Country>& civilized) {
+		const double share = static_cast<double>(civilized->getPopCount()) / V3::PoliticalManager::getCountriesPopCount(countries);
+		std::stringstream expected;
+		expected << std::fixed << std::setprecision(0) << "The world is " << share * 100 / 80 * 100 << "% industrial";
+		return expected.str();
+	};
+
+	EXPECT_THAT(civilize(countries[0]), testing::HasSubstr(expectedLog(countries[0])));
+	EXPECT_THAT(civilize(countries[1]), testing::HasSubstr(expectedLog(countries[1])));
+}
+
 TEST(V3World_EconomyManagerTests, BetterTechBuildsMoreIndustry)
 {
 	auto politicalManager = prepWorld();
@@ -327,4 +365,138 @@ TEST(V3World_EconomyManagerTests, CapitalInvestorsInTheCapitalAreOneInvestor)
 	EXPECT_TRUE(std::ranges::any_of(provinceMine.getShareholders(), [](const V3::Shareholders& shareholder) {
 		return shareholder.type == "building_financial_district" && shareholder.state == "STATE_CAPITAL";
 	}));
+}
+
+namespace
+{
+const auto supplyChainFS = commonItems::ModFilesystem("TestFiles/supply_chain/game", {});
+
+std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName, const int pops, const bool coastal, const bool incorporated)
+{
+	const auto state = std::make_shared<V3::State>();
+	std::stringstream stateStream;
+	stateStream << "= { subsistence_building = building_subsistence_farm }";
+	state->loadState(stateStream);
+	state->setStateName(stateName);
+	const auto shore = std::make_shared<V3::Province>();
+	if (coastal)
+		shore->setCoastal();
+	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x" + stateName, shore}});
+	subState->setIncorporated(incorporated);
+	subState->addPop(V3::Pop("culture1", "catholic", "peasants", pops));
+	return subState;
+}
+
+std::shared_ptr<V3::Country> makeCountry(const std::vector<std::shared_ptr<V3::SubState>>& subStates)
+{
+	std::stringstream countryStream;
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag("TAG");
+	country->setSourceCountry(std::make_shared<EU4::Country>("TAG", countryStream));
+	for (const auto& subState: subStates)
+	{
+		country->addSubState(subState);
+		subState->setOwner(country);
+	}
+	return country;
+}
+
+int countLevels(const V3::SubState& subState, const std::string& buildingName)
+{
+	int levels = 0;
+	for (const auto& building: subState.getBuildings())
+		if (building->getName() == buildingName)
+			levels += building->getLevel();
+	return levels;
+}
+
+// A state with room for 10 buildings that would rather have nothing but vineyards.
+std::shared_ptr<V3::SubState> buildEconomy(const int administrations)
+{
+	const auto subState = makeSubState("STATE_TEST", 100000, false, true);
+	subState->setCPBudget(1000);
+	subState->setOriginalCPBudget(1000);
+	const auto country = makeCountry({subState});
+	country->setCPBudget(1000);
+
+	if (administrations > 0)
+	{
+		const auto administration = std::make_shared<V3::Building>();
+		administration->setName("building_government_administration");
+		administration->setPMGroups({"pmg_base_building_government_administration"});
+		std::stringstream input;
+		input << "= { building_group = bg_government }";
+		administration->loadBuilding(input, {});
+		administration->setLevel(administrations);
+		subState->addBuilding(administration);
+	}
+
+	V3::EconomyManager econManager;
+	econManager.loadMappersAndConfigs(supplyChainFS, "TestFiles/supply_chain");
+	econManager.loadCentralizedStates({{"TAG", country}});
+	econManager.balanceNationalBudgets();
+	econManager.buildBuildings({}, {}, {}, V3::Vic3DefinesLoader());
+	return subState;
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, SuppliersDownTheChainAreBuiltFirst)
+{
+	// 8 administrations want some 86 paper (they enjoy an economy of scale), 2 mills make 80, and those want 60 wood from 2 logging camps.
+	const auto subState = buildEconomy(8);
+
+	EXPECT_EQ(2, countLevels(*subState, "building_paper_mill"));
+	EXPECT_EQ(2, countLevels(*subState, "building_logging_camp"));
+	EXPECT_EQ(6, countLevels(*subState, "building_vineyard"));
+}
+
+TEST(V3World_EconomyManagerTests, SuppliersNobodyNeedsAreNotBuilt)
+{
+	const auto subState = buildEconomy(0);
+
+	EXPECT_EQ(0, countLevels(*subState, "building_paper_mill"));
+	EXPECT_EQ(0, countLevels(*subState, "building_logging_camp"));
+	EXPECT_EQ(10, countLevels(*subState, "building_vineyard"));
+}
+
+TEST(V3World_EconomyManagerTests, NavalAdministrationsCrewTheFleet)
+{
+	const auto inland = makeSubState("STATE_INLAND", 900000, false, true);
+	const auto bigPort = makeSubState("STATE_BIG_PORT", 300000, true, true);
+	const auto smallPort = makeSubState("STATE_SMALL_PORT", 100000, true, true);
+	const auto colony = makeSubState("STATE_COLONY", 900000, true, false);
+	const auto country = makeCountry({inland, bigPort, smallPort, colony});
+
+	std::stringstream shipTypes;
+	shipTypes << "ship_type_frigate = { modifier = { ship_crew_max_add = 500 } }\n";
+	mappers::UnitTypeMapper unitTypeMapper;
+	unitTypeMapper.loadVic3UnitTypes(shipTypes);
+	V3::MilitaryFormation fleet;
+	fleet.fleet = true;
+	fleet.ships = {{"ship_type_frigate", 6}};
+
+	V3::EconomyManager econManager;
+	econManager.loadMappersAndConfigs(supplyChainFS, "TestFiles/supply_chain");
+	econManager.loadCentralizedStates({{"TAG", country}});
+	econManager.establishNavalAdministrations({{"TAG", {fleet}}}, unitTypeMapper);
+
+	// 3000 sailors and a quarter in reserve are 4 levels, shared by the population of incorporated coasts.
+	EXPECT_EQ(0, countLevels(*inland, "building_naval_administration"));
+	EXPECT_EQ(3, countLevels(*bigPort, "building_naval_administration"));
+	EXPECT_EQ(1, countLevels(*smallPort, "building_naval_administration"));
+	EXPECT_EQ(0, countLevels(*colony, "building_naval_administration"));
+	EXPECT_TRUE(country->getProcessedData().techs.contains("admiralty"));
+}
+
+TEST(V3World_EconomyManagerTests, CountriesWithoutShipsNeedNoNavalAdministrations)
+{
+	const auto port = makeSubState("STATE_PORT", 300000, true, true);
+	const auto country = makeCountry({port});
+
+	V3::EconomyManager econManager;
+	econManager.loadMappersAndConfigs(supplyChainFS, "TestFiles/supply_chain");
+	econManager.loadCentralizedStates({{"TAG", country}});
+	econManager.establishNavalAdministrations({{"TAG", {V3::MilitaryFormation{}}}}, mappers::UnitTypeMapper());
+
+	EXPECT_EQ(0, countLevels(*port, "building_naval_administration"));
 }

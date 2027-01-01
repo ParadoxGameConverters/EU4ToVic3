@@ -19,11 +19,17 @@
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "ReligionMapper/ReligionDefinitionLoader/ReligionDef.h"
+#include <limits>
 
+namespace mappers
+{
+class UnitTypeMapper;
+} // namespace mappers
 namespace V3
 {
 class Country;
 class Sector;
+struct MilitaryFormation;
 /*
  * PreReqs: Clay(Substates merged under the right country), Pops, Laws, Tech
  * all must be converted first.
@@ -46,8 +52,10 @@ class Sector;
  * 9b. The state w/ the most CP asks to build it's highest scoring building.
  * 9c. The country says, that building is in sector A and as a country we have X CP to spend in that sector.
  * 9d. The state then builds as many buildings of that kind as it can, limited by capacity, packet size and sector CP.
- * 9e. A bunch of small details that make this flow until all CP is assigned. Repeat for each country.
+ * 9e. Before every such turn, whatever the standing buildings lack gets its supplier first: administrations want paper, paper mills want wood.
+ * 9f. A bunch of small details that make this flow until all CP is assigned. Repeat for each country.
  *
+ * 9g. Naval administrations! Fleets are raised after the economy, and their crews need sailors.
  * 10. Now that buildings are built, we assign investors/owners using ownership sector blueprints
  * 11. Set Production Methods from a config file.
  *
@@ -71,6 +79,9 @@ class EconomyManager
 		 const std::map<std::string, mappers::CultureDef>& cultures,
 		 const std::map<std::string, mappers::ReligionDef>& religions,
 		 const Vic3DefinesLoader& defines) const;
+	// Fleets can't leave port without sailors, and only naval administrations recruit those.
+	void establishNavalAdministrations(const std::map<std::string, std::vector<MilitaryFormation>>& formations,
+		 const mappers::UnitTypeMapper& unitTypeMapper) const;
 	void investCapital(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 	void setPMs() const;
 
@@ -108,17 +119,42 @@ class EconomyManager
 
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> prepareSubStatesByBudget(const std::shared_ptr<Country>& country,
 		 const std::map<std::string, Law>& lawsMap) const;
+	// What a level of each building makes, by the PMs we expect the country to run.
+	struct Production
+	{
+		std::map<std::string, std::map<std::string, double>> suppliers; // good -> buildings it's a main product of -> amount
+		std::map<std::string, std::map<std::string, double>> worth;		 // building -> goods it makes -> amount at base price
+	};
 	[[nodiscard]] bool negotiateBuilding(const std::shared_ptr<SubState>& subState,
 		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const Production& production,
 		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 double defaultRatio,
 		 MarketTracker& marketTracker) const;
+	[[nodiscard]] std::map<std::string, std::tuple<int, double>> estimatePMs(const Country& country) const;
+
+	// realm (the tag of its topmost overlord) -> goods its buildings make. Subjects trade with their overlord.
+	[[nodiscard]] std::map<std::string, std::set<std::string>> gatherRealmGoods() const;
+	[[nodiscard]] std::string getRealm(const Country& country) const;
+	[[nodiscard]] Production estimateProduction(const std::map<std::string, std::tuple<int, double>>& estimatedPMs) const;
+	[[nodiscard]] bool buildSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const std::map<std::string, Law>& lawsMap,
+		 const Production& production,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+		 double defaultRatio,
+		 MarketTracker& marketTracker) const;
+	[[nodiscard]] std::shared_ptr<Sector> pickSupplierSector(const Building& supplier, const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState,
 		 const Sector& biggestSector,
-		 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const Production& production,
+		 const MarketTracker& marketTracker) const;
+	[[nodiscard]] static double calcDemandFactor(const std::string& buildingName, const Production& production, const MarketTracker& marketTracker);
 	[[nodiscard]] static std::shared_ptr<Sector> getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors);
 	void buildBuilding(const std::shared_ptr<Building>& building,
 		 const std::shared_ptr<SubState>& subState,
@@ -128,7 +164,8 @@ class EconomyManager
 		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 double defaultRatio,
-		 MarketTracker& marketTracker) const;
+		 MarketTracker& marketTracker,
+		 int maxLevels = std::numeric_limits<int>::max()) const;
 	void removeSubStateIfFinished(std::vector<std::shared_ptr<SubState>>& subStates,
 		 const std::vector<std::shared_ptr<SubState>>::iterator& subState,
 		 const std::map<std::string, Law>& lawsMap) const;

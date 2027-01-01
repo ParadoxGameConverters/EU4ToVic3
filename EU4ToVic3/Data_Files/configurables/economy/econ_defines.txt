@@ -3,7 +3,8 @@
 
 # (0 <-> INTMAX)
 # Total # of Construction Points(CP) in the globe
-global_construction_points = 1500000
+# Vanilla's 1836 buildings in Vic3 1.15 are worth 1.77 million, without what we hand out for free: administrations, ports and trade centers.
+global_construction_points = 1770000
 vn_global_construction_points = 871050 # Used only for mod: Voltaire's nightmare
 
 # (0 <-> 1)
@@ -11,8 +12,8 @@ vn_global_construction_points = 871050 # Used only for mod: Voltaire's nightmare
 centralized_population_ratio = 0.975
 
 # (0 <-> 100)
-# Expected average CivLevel score for all centralized nations. Basically, how advanced the "average" country is.
-mean_civlevel = 80
+# Expected average CivLevel score of all centralized nations, weighted by population. Vanilla's 1836 countries average 66 by westernization.txt. Basically, how advanced the "average" country is.
+mean_civlevel = 66
 
 # (0 <-> 1)
 # What % of a state trait bonus (i.e. 20% bonus to Iron Mine throughput) counts towards a state's attractiveness for investment.

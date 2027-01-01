@@ -34,6 +34,9 @@ void V3::SectorLoader::registerKeys()
 	registerKeyword("own_budget_only", [this](std::istream& theStream) {
 		ownBudgetOnly = commonItems::getString(theStream) == "yes";
 	});
+	registerKeyword("pays_for_suppliers", [this](std::istream& theStream) {
+		supplierFund = commonItems::getString(theStream) == "yes";
+	});
 	registerKeyword("weight", [this](std::istream& theStream) {
 		weight = commonItems::getDouble(theStream);
 	});

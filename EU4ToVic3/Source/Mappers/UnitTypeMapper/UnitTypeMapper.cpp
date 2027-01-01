@@ -64,7 +64,16 @@ void mappers::UnitTypeMapper::registerVic3Keys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& unitType, std::istream& theStream) {
 		std::set<std::string> techs;
+		int crew = 0;
+		parser modifierParser;
+		modifierParser.registerKeyword("ship_crew_max_add", [&crew](std::istream& stream) {
+			crew = commonItems::getInt(stream);
+		});
+		modifierParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		parser unitParser;
+		unitParser.registerKeyword("modifier", [&modifierParser](std::istream& stream) {
+			modifierParser.parseStream(stream);
+		});
 		unitParser.registerKeyword("unlocking_technologies", [&techs](std::istream& stream) {
 			for (const auto& tech: commonItems::getStrings(stream))
 				techs.emplace(tech);
@@ -72,7 +81,14 @@ void mappers::UnitTypeMapper::registerVic3Keys()
 		unitParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		unitParser.parseStream(theStream);
 		unlockingTechnologies[unitType] = techs; // Mods override.
+		crews[unitType] = crew;
 	});
+}
+
+int mappers::UnitTypeMapper::getCrew(const std::string& shipType) const
+{
+	const auto& itr = crews.find(shipType);
+	return itr == crews.end() ? 0 : itr->second;
 }
 
 std::optional<std::string> mappers::UnitTypeMapper::matchUnitType(const std::string& eu4Category, const std::set<std::string>& techs) const

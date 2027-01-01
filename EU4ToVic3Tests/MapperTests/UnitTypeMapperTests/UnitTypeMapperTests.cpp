@@ -16,7 +16,7 @@ mappers::UnitTypeMapper prepMapper()
 	vic3Types << "combat_unit_type_skirmish_infantry = { group = infantry unlocking_technologies = { general_staff } }\n";
 	vic3Types << "combat_unit_type_line_infantry = { unlocking_technologies = { line_infantry } }\n";
 	vic3Types << "combat_unit_type_irregular_infantry = { group = infantry }\n";
-	vic3Types << "ship_type_frigate = { }\n";
+	vic3Types << "ship_type_frigate = { modifier = { ship_hit_points_add = 40 ship_crew_max_add = 500 } }\n";
 	vic3Types << "ship_type_ship_of_the_line = { unlocking_technologies = { drydocks } }\n";
 
 	mappers::UnitTypeMapper mapper;
@@ -49,4 +49,13 @@ TEST(Mappers_UnitTypeMapperTests, UnmappedCategoriesAndTypesVic3LacksGiveNothing
 
 	EXPECT_FALSE(mapper.matchUnitType("marines", {}));
 	EXPECT_FALSE(mapper.matchUnitType("artillery", {})); // combat_unit_type_unknown isn't a Vic3 type.
+}
+
+TEST(Mappers_UnitTypeMapperTests, ShipsHaveCrews)
+{
+	const auto mapper = prepMapper();
+
+	EXPECT_EQ(500, mapper.getCrew("ship_type_frigate"));
+	EXPECT_EQ(0, mapper.getCrew("combat_unit_type_line_infantry"));
+	EXPECT_EQ(0, mapper.getCrew("ship_type_unknown"));
 }

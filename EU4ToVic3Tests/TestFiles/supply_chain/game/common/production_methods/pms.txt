@@ -1,0 +1,8 @@
+pm_horizontal_drawer_cabinets = {
+	country_modifiers = { workforce_scaled = { country_bureaucracy_add = 50 } }
+	building_modifiers = { workforce_scaled = { goods_input_paper_add = 10 } }
+}
+pm_pulp_pressing = { building_modifiers = { workforce_scaled = { goods_input_wood_add = 30 goods_output_paper_add = 40 } } }
+pm_simple_forestry = { building_modifiers = { workforce_scaled = { goods_output_wood_add = 30 } } }
+# The pinch of paper is a byproduct, nobody plants vineyards for it.
+pm_grapes = { building_modifiers = { workforce_scaled = { goods_output_wine_add = 20 goods_output_paper_add = 1 } } }
