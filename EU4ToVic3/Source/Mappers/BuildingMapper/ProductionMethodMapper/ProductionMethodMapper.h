@@ -21,9 +21,11 @@ class ProductionMethodMapper: commonItems::parser
   public:
 	ProductionMethodMapper() = default;
 	void loadRules(const std::filesystem::path& filePath);
+	// Upgrades stop before a PM needing goods that aren't available. Without a list of those, everything is.
 	void applyRules(const V3::Country& country,
 		 const std::map<std::string, V3::ProductionMethod>& PMs,
-		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups) const;
+		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups,
+		 const std::optional<std::set<std::string>>& availableGoods = std::nullopt) const;
 
 	[[nodiscard]] const auto& getRules() const { return buildingToRules; }
 	[[nodiscard]] const auto& getAdministrationCap() const { return administrationCap; } // the most advanced administration PM to run
@@ -50,7 +52,8 @@ class ProductionMethodMapper: commonItems::parser
 		 const std::string& targetName,
 		 const V3::Building& building,
 		 const std::map<std::string, V3::ProductionMethod>& PMs,
-		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups);
+		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups,
+		 const std::optional<std::set<std::string>>& availableGoods);
 	[[nodiscard]] static std::tuple<PmIndex, PmFraction> estimateConfiguredPM(const std::string& PMGroup,
 		 const std::vector<PMRule>& rules,
 		 const V3::Country& country,
@@ -59,7 +62,11 @@ class ProductionMethodMapper: commonItems::parser
 	[[nodiscard]] static int upgradePMTechbound(const std::vector<std::string>& groupPMs,
 		 const V3::Country& country,
 		 const std::string& targetName,
-		 const std::map<std::string, V3::ProductionMethod>& PMs);
+		 const std::map<std::string, V3::ProductionMethod>& PMs,
+		 const std::optional<std::set<std::string>>& availableGoods = std::nullopt);
+	[[nodiscard]] static bool hasGoodsFor(const V3::ProductionMethod& PM,
+		 const V3::ProductionMethod& basicPM,
+		 const std::optional<std::set<std::string>>& availableGoods);
 	[[nodiscard]] static int pickPMLawbound(const std::vector<std::string>& groupPMs,
 		 const V3::Country& country,
 		 const std::map<std::string, V3::ProductionMethod>& PMs);

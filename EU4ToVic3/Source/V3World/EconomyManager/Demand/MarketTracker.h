@@ -57,6 +57,8 @@ class MarketTracker
 		 const std::map<std::string, Building>& buildings,
 		 const std::shared_ptr<SubState>& subState);
 
+	[[nodiscard]] auto getBuildingShortages() const { return market.getBuildingShortages(); }
+	[[nodiscard]] auto getDemandRatio(const std::string& good) const { return market.getDemandRatio(good); }
 	void logDebugMarket(const Country& country) const;
 
   private:
@@ -76,7 +78,8 @@ class MarketTracker
 		 double throughputMod,
 		 const BuildingResources& buildingResources,
 		 const std::vector<std::string>& traits,
-		 const std::map<std::string, StateModifier>& stateTraits);
+		 const std::map<std::string, StateModifier>& stateTraits,
+		 bool subsistence = false);
 
 
 	Market market;

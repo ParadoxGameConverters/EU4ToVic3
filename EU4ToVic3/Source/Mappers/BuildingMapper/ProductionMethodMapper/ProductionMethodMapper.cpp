@@ -43,7 +43,8 @@ void mappers::ProductionMethodMapper::registerKeys()
 
 void mappers::ProductionMethodMapper::applyRules(const V3::Country& country,
 	 const std::map<std::string, V3::ProductionMethod>& PMs,
-	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups) const
+	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups,
+	 const std::optional<std::set<std::string>>& availableGoods) const
 {
 	for (const auto& buildingType: getCountryBuildingTypes(country))
 	{
@@ -57,7 +58,7 @@ void mappers::ProductionMethodMapper::applyRules(const V3::Country& country,
 			if (selectedBuildings.empty())
 				continue;
 
-			const auto picked = pickPM(country, rule.pm, *selectedBuildings[0], PMs, PMGroups);
+			const auto picked = pickPM(country, rule.pm, *selectedBuildings[0], PMs, PMGroups, availableGoods);
 			if (!picked)
 				continue; // EconomyManager::setPMs gives the group its basic PM.
 			const auto& [defaultPM, selectedPM] = *picked;
@@ -171,9 +172,10 @@ std::optional<std::pair<std::string, std::string>> mappers::ProductionMethodMapp
 	 const std::string& targetName,
 	 const V3::Building& building,
 	 const std::map<std::string, V3::ProductionMethod>& PMs,
-	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups)
+	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups,
+	 const std::optional<std::set<std::string>>& availableGoods)
 {
-	// Upgrades from the group's basic PM towards the target and stops there, or before the first PM the country lacks the tech for.
+	// Upgrades from the group's basic PM towards the target and stops there, or before the first PM the country lacks the tech or goods for.
 	// Laws aren't checked: no PM production_method_rules.txt names is bound by a law in vanilla 1.15. The groups no rule touches,
 	// ownership included, get EconomyManager::pickBasicPM, which checks techs and laws both.
 	for (const auto& PMGroup: PMGroups | std::views::values)
@@ -204,7 +206,7 @@ std::optional<std::pair<std::string, std::string>> mappers::ProductionMethodMapp
 			Log(LogLevel::Warning) << "PM group " << PMGroup.getName() << " lists unknown PM " << *unknownPM << ", " << building.getName()
 										  << " stops before it on the way to " << targetName << ".";
 
-		return std::make_pair(groupPMs[0], groupPMs[upgradePMTechbound(groupPMs, country, targetName, PMs)]);
+		return std::make_pair(groupPMs[0], groupPMs[upgradePMTechbound(groupPMs, country, targetName, PMs, availableGoods)]);
 	}
 
 	Log(LogLevel::Warning) << "production_method_rules.txt: " << building.getName() << " has no PM group with " << targetName << ", rule skipped.";
@@ -214,19 +216,30 @@ std::optional<std::pair<std::string, std::string>> mappers::ProductionMethodMapp
 int mappers::ProductionMethodMapper::upgradePMTechbound(const std::vector<std::string>& groupPMs,
 	 const V3::Country& country,
 	 const std::string& targetName,
-	 const std::map<std::string, V3::ProductionMethod>& PMs)
+	 const std::map<std::string, V3::ProductionMethod>& PMs,
+	 const std::optional<std::set<std::string>>& availableGoods)
 {
-	// Upgrade towards the target PM, as far as tech allows. A PM the game files don't define can't run either.
+	// Upgrade towards the target PM, as far as tech and goods allow. A PM the game files don't define can't run either.
 	int pick = 0;
 	for (const auto& PM: groupPMs)
 	{
-		if (!PMs.contains(PM) || !country.hasAnyOfTech(PMs.at(PM).getUnlockingTechs()))
+		if (!PMs.contains(PM) || !country.hasAnyOfTech(PMs.at(PM).getUnlockingTechs()) || !hasGoodsFor(PMs.at(PM), PMs.at(groupPMs[0]), availableGoods))
 			return std::max(pick - 1, 0);
 		if (PM == targetName)
 			return pick;
 		++pick;
 	}
 	return std::max(pick - 1, 0);
+}
+
+bool mappers::ProductionMethodMapper::hasGoodsFor(const V3::ProductionMethod& PM,
+	 const V3::ProductionMethod& basicPM,
+	 const std::optional<std::set<std::string>>& availableGoods)
+{
+	// What the basic PM already uses can't be helped, the building needs it either way.
+	return !availableGoods || std::ranges::all_of(PM.getInputs() | std::views::keys, [&basicPM, &availableGoods](const std::string& good) {
+		return basicPM.getInputs().contains(good) || availableGoods->contains(good);
+	});
 }
 
 // No explicit target, finds the first PM allowed by law.

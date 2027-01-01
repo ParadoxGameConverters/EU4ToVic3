@@ -18,9 +18,13 @@ class Market
 	void loadGoods(const std::map<std::string, Good>& goodsList);
 
 	[[nodiscard]] std::map<std::string, double> getMarketBalance() const;
+	// What buildings need beyond what other buildings make. Subsistence output doesn't count: peasants eat most of it themselves.
+	[[nodiscard]] std::map<std::string, double> getBuildingShortages() const;
+	[[nodiscard]] double getDemandRatio(const std::string& good) const; // everyone's demand per unit on sale
 	[[nodiscard]] std::map<std::string, double> getMarketShare(const std::vector<std::string>& goods) const;
 
 	void sell(const std::string& good, double amount);
+	void sellFromBuilding(const std::string& good, double amount); // not for subsistence output, that's a plain sell
 	void buyForBuilding(const std::string& good, double amount);
 	void buyForPop(const std::string& good, double amount); // Public for Debug purposes
 	void calcPopOrders(int popSize,
@@ -67,6 +71,7 @@ class Market
 		 const std::map<std::string, mappers::ReligionDef>& religions) const;
 
 	std::map<std::string, double> sellOrders;
+	std::map<std::string, double> sellOrdersBuildings; // the part of sellOrders that buildings make
 	std::map<std::string, double> buyOrdersBuildings;
 	std::map<std::string, double> buyOrdersPops;
 

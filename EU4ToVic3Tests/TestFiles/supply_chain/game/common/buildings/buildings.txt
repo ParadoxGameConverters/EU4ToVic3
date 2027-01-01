@@ -1,0 +1,29 @@
+building_manor_house = { building_group = bg_estates buildable = no }
+building_subsistence_farm = { building_group = bg_estates buildable = no }
+
+building_government_administration = {
+	building_group = bg_government
+	production_method_groups = { pmg_base_building_government_administration }
+	required_construction = 100
+	unlocking_technologies = { centralization }
+}
+building_naval_administration = {
+	building_group = bg_government
+	required_construction = 100
+	unlocking_technologies = { admiralty }
+}
+building_paper_mill = {
+	building_group = bg_industry
+	production_method_groups = { pmg_paper }
+	required_construction = 100
+}
+building_logging_camp = {
+	building_group = bg_industry
+	production_method_groups = { pmg_logging }
+	required_construction = 100
+}
+building_vineyard = {
+	building_group = bg_industry
+	production_method_groups = { pmg_vineyard }
+	required_construction = 100
+}

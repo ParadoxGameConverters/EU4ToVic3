@@ -10,6 +10,7 @@ V3::Market::Market(const std::vector<std::string>& possibleGoods)
 	for (const auto& good: possibleGoods)
 	{
 		sellOrders[good] = 0;
+		sellOrdersBuildings[good] = 0;
 		buyOrdersBuildings[good] = 0;
 		buyOrdersPops[good] = 0;
 	}
@@ -20,6 +21,7 @@ void V3::Market::loadGoods(const std::map<std::string, Good>& goodsList)
 	for (const auto& good: goodsList | std::views::keys)
 	{
 		sellOrders[good] = 0;
+		sellOrdersBuildings[good] = 0;
 		buyOrdersBuildings[good] = 0;
 		buyOrdersPops[good] = 0;
 	}
@@ -34,6 +36,26 @@ std::map<std::string, double> V3::Market::getMarketBalance() const
 	}
 
 	return marketBalance;
+}
+
+std::map<std::string, double> V3::Market::getBuildingShortages() const
+{
+	std::map<std::string, double> shortages;
+	for (const auto& [good, needed]: buyOrdersBuildings)
+		if (const double missing = needed - sellOrdersBuildings.at(good); missing > 0)
+			shortages.emplace(good, missing);
+
+	return shortages;
+}
+
+double V3::Market::getDemandRatio(const std::string& good) const
+{
+	if (!validateGood(good))
+	{
+		return 1;
+	}
+
+	return (buyOrdersBuildings.at(good) + buyOrdersPops.at(good)) / std::max(sellOrders.at(good), 1.0);
 }
 
 // Returns the true market share, before any adjustments/clamps.
@@ -71,6 +93,17 @@ void V3::Market::sell(const std::string& good, const double amount)
 	}
 
 	sellOrders.at(good) += amount;
+}
+
+void V3::Market::sellFromBuilding(const std::string& good, const double amount)
+{
+	if (!validateGood(good))
+	{
+		return;
+	}
+
+	sellOrders.at(good) += amount;
+	sellOrdersBuildings.at(good) += amount;
 }
 
 void V3::Market::buyForBuilding(const std::string& good, double const amount)
@@ -406,6 +439,10 @@ void V3::Market::calcPopOrders(const int popSize,
 void V3::Market::clearMarket()
 {
 	for (auto& value: sellOrders | std::views::values)
+	{
+		value = 0;
+	}
+	for (auto& value: sellOrdersBuildings | std::views::values)
 	{
 		value = 0;
 	}

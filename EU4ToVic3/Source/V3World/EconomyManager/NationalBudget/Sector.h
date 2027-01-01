@@ -19,6 +19,7 @@ class Sector
 	[[nodiscard]] const auto& getBuildings() const { return buildings; }
 	[[nodiscard]] bool hasBuilding(const std::string& building) const;
 	[[nodiscard]] auto isOwnBudgetOnly() const { return ownBudgetOnly; }
+	[[nodiscard]] auto paysForSuppliers() const { return supplierFund; }
 	[[nodiscard]] auto getWeight() const { return weight; }
 
   private:
@@ -26,6 +27,7 @@ class Sector
 	double weight = 0;
 	int CPBudget = 0;
 	bool ownBudgetOnly = false;
+	bool supplierFund = false;
 	std::set<std::string> buildings;
 };
 } // namespace V3

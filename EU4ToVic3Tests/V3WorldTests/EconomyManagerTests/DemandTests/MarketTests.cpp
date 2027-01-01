@@ -1214,3 +1214,34 @@ TEST(V3World_MarketTests, FormulaEstimatesCretianNeed)
 			  testing::Pair("groceries", testing::DoubleNear(0, 0.01)),
 			  testing::Pair("wine", testing::DoubleNear(-0.3, 0.3))));
 }
+
+TEST(V3World_MarketTests, BuildingsAreShortOfWhatOtherBuildingsDoNotMake)
+{
+	V3::Market market({"paper", "wood", "tools"});
+	market.buyForBuilding("paper", 50);
+	market.sellFromBuilding("paper", 20);
+	market.buyForBuilding("wood", 30);
+	market.sell("wood", 100); // from subsistence farms, and peasants burn it themselves.
+	market.buyForBuilding("tools", 10);
+	market.sellFromBuilding("tools", 10);
+	market.buyForPop("tools", 40);
+
+	EXPECT_THAT(market.getBuildingShortages(), testing::UnorderedElementsAre(testing::Pair("paper", 30), testing::Pair("wood", 30)));
+
+	market.clearMarket();
+
+	EXPECT_TRUE(market.getBuildingShortages().empty());
+}
+
+TEST(V3World_MarketTests, DemandRatioCountsEveryone)
+{
+	V3::Market market({"wood", "wine"});
+	market.sell("wood", 40);
+	market.sellFromBuilding("wood", 60);
+	market.buyForBuilding("wood", 20);
+	market.buyForPop("wood", 30);
+
+	EXPECT_DOUBLE_EQ(0.5, market.getDemandRatio("wood"));
+	EXPECT_DOUBLE_EQ(0, market.getDemandRatio("wine"));
+	EXPECT_DOUBLE_EQ(1, market.getDemandRatio("unobtainium")); // unknown goods are neither wanted nor unwanted.
+}

@@ -5,7 +5,7 @@
 
 # The national budget forms the country's opinion of what should be built, but still must face the realities of technology/resource availability and the desire of the states.
 # When a state asks to build logging camps, the nation will check if there still is an extraction budget left before giving its assent.
-# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it likes best of what the largest remaining budget pays for (or else what it likes best at all), and that budget pays. Never a building the treasury pays for.
+# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it likes best of what the largest remaining budget pays for (or else what it likes and the market wants), and that budget pays. Never a building the treasury pays for.
 # This happens most often when there is budget for a resource that just does not exist in a state.
 
 # State: "I'd like to build a farm."
@@ -14,12 +14,16 @@
 # Nation: "Out of mine budget. We have only have whaling budget left. Do you want some whaling wharfs?"
 # State: "... I'm a landlocked state, screw you I'm building a farm and our oversized whaling industry is paying for it!"
 
+# Before every such talk the nation looks after the buildings it already has. If they lack goods someone here can make (paper for administrations,
+# wood for paper mills), those suppliers are built first. Their own sector pays, then sectors marked pays_for_suppliers, then whichever has the most left.
+
 # There can be as many or as few sectors as you want, and they must have at minimum a defined non-negative weight and at least one vic3_building.
 # Every vic3_building possible to start the game with should belong to one and only one sector.
 # example_sector = {
 #    weight = 4 # Base weight of the sector
 #    industrial = yes # weight is modified by civlevel and industry score (see configurables/westernization.txt)
 #    own_budget_only = yes # its buildings are never built with what other sectors have left
+#    pays_for_suppliers = yes # pays when buildings lack goods and the sector that would supply them is out of budget
 #
 #    building_1 # Anytime a state builds building_1, the cost is taken from example_sector budget
 #    building_2 # Anytime a state builds building_2, the cost is taken from example_sector budget
@@ -58,12 +62,12 @@ infrastructure = {
 }
 
 # No building_port in any sector: ports are placed separately (see EconomyManager::hardcodePorts), one per land-connected part of a country.
+# No building_naval_administration either: every country gets as many as its fleet needs sailors (see EconomyManager::establishNavalAdministrations).
 
 military = {
 	weight = 8
 
 	building_barrack
-	building_naval_administration
 
 	multiply = {
 		value = 0.1
@@ -145,6 +149,8 @@ military_mining = {
 }
 
 plantation = {
+	pays_for_suppliers = yes
+
 	weight = 25
 
 	building_coffee_plantation
