@@ -156,7 +156,9 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
 
 	Log(LogLevel::Progress) << "54 %";
-	popManager.generatePops(clayManager, configBlock.popShaping, configBlock.shapingFactor, configBlock.populationMultiplier);
+	// People settle by land. Squashing substates changes who has how much of it, so it's shared out once more after that.
+	clayManager.redistributeResourcesAndLandshares(static_cast<int>(definesLoader.getSplitStatePrimeLandWeight()));
+	popManager.generatePops(clayManager, configBlock.populationMultiplier);
 	popManager.applyHomeLands(clayManager);
 
 	Log(LogLevel::Progress) << "55 %";
@@ -247,11 +249,23 @@ V3::World::World(const Configuration& configuration, const EU4::World& sourceWor
 	Log(LogLevel::Progress) << "71 %";
 	economyManager.loadCentralizedStates(politicalManager.getCountries());
 	Log(LogLevel::Progress) << "72 %";
-	economyManager.assignCountryCPBudgets(configBlock.economy, configBlock.startDate, datingData, politicalManager, configBlock.vn);
+	const bool regionalEconomy = EconomyManager::isRegional(configBlock.economy);
+	if (regionalEconomy)
+	{
+		VanillaBuildingLoader vanillaBuildingLoader;
+		vanillaBuildingLoader.loadVanillaBuildings(vanillaFS);
+		economyManager.loadVanillaIndustry(vanillaBuildingLoader);
+		economyManager.assignRegionalCPBudgets(configBlock.economy, configBlock.startDate, datingData, clayManager.getSuperRegions());
+	}
+	else
+	{
+		economyManager.assignCountryCPBudgets(configBlock.economy, configBlock.startDate, datingData, politicalManager, configBlock.vn);
+	}
 	Log(LogLevel::Progress) << "73 %";
 	economyManager.balanceNationalBudgets();
 	Log(LogLevel::Progress) << "74 %";
-	economyManager.assignSubStateCPBudgets(configBlock.economy);
+	if (!regionalEconomy)
+		economyManager.assignSubStateCPBudgets(configBlock.economy);
 	Log(LogLevel::Progress) << "75 %";
 	economyManager.buildBuildings(politicalManager.getLawsMap(),
 		 cultureMapper.getV3CultureDefinitions(),

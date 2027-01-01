@@ -205,7 +205,7 @@ TEST(EU4World_ProvinceTests, provinceWeightIncreasesByOnePercentOfBuildingsCost)
 	EXPECT_NEAR(20.0, theProvince.getProvinceWeight(), 0.001);
 }
 
-TEST(EU4World_ProvinceTests, investmentFactorForNoOwnerIsZero)
+TEST(EU4World_ProvinceTests, investedWeightForNoOwnerIsZero)
 {
 	std::stringstream input;
 	input << "base_tax = 3\n";
@@ -225,7 +225,7 @@ TEST(EU4World_ProvinceTests, investmentFactorForNoOwnerIsZero)
 
 	theProvince.determineProvinceWeight(buildings);
 
-	EXPECT_EQ(0.0, theProvince.getInvestmentFactor());
+	EXPECT_EQ(0.0, theProvince.getInvestedWeight());
 }
 
 TEST(EU4World_ProvinceTests, investmentWeightWithoutBuildingsCanBeCalculated)
@@ -247,13 +247,12 @@ TEST(EU4World_ProvinceTests, investmentWeightWithoutBuildingsCanBeCalculated)
 	EU4::BuildingCostLoader buildings;
 	buildings.loadBuildingCosts(buildingStream);
 
-	// Increasing development by 10 gives us a factor of 0 (log10(10) - 1) * 10
 	theProvince.determineProvinceWeight(buildings);
 
 	EXPECT_EQ(10.0, theProvince.getInvestedWeight());
 }
 
-TEST(EU4World_ProvinceTests, investmentWeightUsesOnePercentBuildingsCostAsDev)
+TEST(EU4World_ProvinceTests, investmentWeightCountsManufactoriesButNoOtherBuildings)
 {
 	std::stringstream input;
 	input << "owner = TST\n";
@@ -267,20 +266,21 @@ TEST(EU4World_ProvinceTests, investmentWeightUsesOnePercentBuildingsCostAsDev)
 	input << "}\n";
 	input << "buildings = {\n";
 	input << "\tshack = lovely\n";
-	input << "\twatermill = nice\n";
+	input << "\twharf = nice\n";
 	input << "}\n";
 	EU4::Province theProvince("-1", input);
 
 	std::stringstream buildingStream;
 	buildingStream << "shack = { cost = 300 }\n";
-	buildingStream << "watermill = { cost = 700 }\n"; // sums to 10 in total
+	buildingStream << "manufactory = { cost = 500 }\n";
+	buildingStream << "wharf = { manufactory = { fish } }\n"; // every 100 gold is worth 1 dev
 	EU4::BuildingCostLoader buildings;
 	buildings.loadBuildingCosts(buildingStream);
 
-	// Increasing development by 90 + 10
+	// Increasing development by 90 + 5
 	theProvince.determineProvinceWeight(buildings);
 
-	EXPECT_NEAR(100.0, theProvince.getInvestedWeight(), 0.001);
+	EXPECT_NEAR(95.0, theProvince.getInvestedWeight(), 0.001);
 }
 
 TEST(EU4World_ProvinceTests, startingCultureCanBeRetrieved)

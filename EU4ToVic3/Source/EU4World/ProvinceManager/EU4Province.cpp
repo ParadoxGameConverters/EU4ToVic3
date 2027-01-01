@@ -64,26 +64,29 @@ void EU4::Province::determineProvinceWeight(const BuildingCostLoader& buildingTy
 	if (ownerTag.empty())
 		return;
 
+	// This is the cost of all built buildings, scaled to 1% (every 100 gold in buildings = 1 dev).
 	auto buildingWeight = 0.0;
+	auto manufactoryWeight = 0.0;
 	for (const auto& buildingName: buildings)
 	{
 		const auto& buildingCost = buildingTypes.getBuildingCost(buildingName);
-		if (buildingCost)
-			buildingWeight += *buildingCost;
+		if (!buildingCost)
+			continue;
+		buildingWeight += *buildingCost / 100;
+		if (buildingTypes.isManufactory(buildingName))
+			manufactoryWeight += *buildingCost / 100;
 	}
-	// This is the cost of all built buildings, scaled to 1% (every 100 gold in buildings = 1 dev).
-	buildingWeight /= 100;
 
 	// This is how much dev there is and how much was invested in the province.
 	const auto currentDevelopment = baseTax + baseProduction + baseManpower;
 	const auto developmentDelta = currentDevelopment - provinceHistory.getOriginalDevelopment();
 
-	// Province weight is absolute dev + buildings. It is used in extreme popShaping.
-	// Also used in dev-based distributions of Vic3 Construction Points
+	// Province weight is absolute dev + buildings. It splits states between owners, and hands out Vic3 Construction Points by development.
 	provinceWeight = currentDevelopment + buildingWeight;
 
-	// Investment weight is invested dev + buildings. Its FACTOR is used in devPush popShaping.
-	investedWeight = developmentDelta + buildingWeight;
+	// Investment weight is invested dev + manufactories. Dev push economy grows or shrinks vanilla's industry by it. Other buildings don't count,
+	// as late in the game everyone has more money than they can spend and fills every slot there is.
+	investedWeight = developmentDelta + manufactoryWeight;
 }
 
 double EU4::Province::getCulturePercent(const std::string& theCulture) const

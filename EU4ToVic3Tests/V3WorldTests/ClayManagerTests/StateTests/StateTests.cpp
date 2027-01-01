@@ -464,3 +464,59 @@ TEST(V3World_StateTests, stateCanSumItsWeights)
 
 	EXPECT_EQ(256.0, state.getTotalSubStateWeight());
 }
+
+namespace
+{
+std::shared_ptr<V3::SubState> addSettledLand(const std::shared_ptr<V3::State>& state, const double landshare, const double development)
+{
+	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+	subState->setLandshare(landshare);
+	subState->setWeight(development);
+	state->addSubState(subState);
+	return subState;
+}
+} // namespace
+
+TEST(V3World_StateTests, EquallyDevelopedLandIsSettledBySize)
+{
+	const auto state = std::make_shared<V3::State>();
+	const auto big = addSettledLand(state, 0.6, 60);
+	const auto small = addSettledLand(state, 0.2, 20);
+
+	EXPECT_DOUBLE_EQ(0.75, state->calculateSettlementShare(*big));
+	EXPECT_DOUBLE_EQ(0.25, state->calculateSettlementShare(*small));
+}
+
+TEST(V3World_StateTests, DevelopmentOnlyNudgesSettlement)
+{
+	const auto state = std::make_shared<V3::State>();
+	const auto richCorner = addSettledLand(state, 0.2, 1000000);
+	const auto poorRest = addSettledLand(state, 0.8, 1);
+
+	// By development alone the corner would have everyone. It gets less than double what the land would give it.
+	EXPECT_GT(state->calculateSettlementShare(*richCorner), 0.2);
+	EXPECT_LT(state->calculateSettlementShare(*richCorner), 0.3);
+	EXPECT_DOUBLE_EQ(1, state->calculateSettlementShare(*richCorner) + state->calculateSettlementShare(*poorRest));
+}
+
+TEST(V3World_StateTests, WastelandStillHasSomeSettlers)
+{
+	const auto state = std::make_shared<V3::State>();
+	addSettledLand(state, 1, 10);
+	const auto wasteland = addSettledLand(state, 0, 10);
+
+	EXPECT_GT(state->calculateSettlementShare(*wasteland), 0);
+	EXPECT_LT(state->calculateSettlementShare(*wasteland), 0.01);
+}
+
+TEST(V3World_StateTests, LandNotFromEU4TakesNoShareOfSettlement)
+{
+	const auto state = std::make_shared<V3::State>();
+	const auto settled = addSettledLand(state, 0.5, 10);
+	const auto shoved = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+	shoved->setLandshare(0.5);
+	state->addSubState(shoved);
+
+	EXPECT_DOUBLE_EQ(1, state->calculateSettlementShare(*settled));
+	EXPECT_DOUBLE_EQ(0, state->calculateSettlementShare(*shoved));
+}

@@ -30,6 +30,8 @@ namespace V3
 class Country;
 class Sector;
 struct MilitaryFormation;
+class SuperRegion;
+class VanillaBuildingLoader;
 /*
  * PreReqs: Clay(Substates merged under the right country), Pops, Laws, Tech
  * all must be converted first.
@@ -43,6 +45,7 @@ struct MilitaryFormation;
  * 4b. Ports! One per landmass of a country (ClayManager::designatePortSites), so no part of a market is cut off.
  * 5. For each centralized country get a CP budget based on fronter option.
  * 6. For each substate in a centralized country get a CP budget based on fronter option and terrain/state modifiers.
+ * 6b. Dev push and vanilla go the other way: substates get their budgets from vanilla's industry, and countries have what their substates do.
  * 7. Figure out the "national budget" of each country using the sector blueprints in NationalBudgetLoader.
  * 7b. NationalBudget is a list of sectors like 30% Farming, 25% Light Industry, etc.
  * 7c. Each Sector has a list of buildings that fall under it.
@@ -74,6 +77,14 @@ class EconomyManager
 		 const PoliticalManager& politicalManager,
 		 bool vn = false) const;
 	void assignSubStateCPBudgets(Configuration::ECONOMY economyType) const;
+	// Economies by region: every state starts from what its vanilla buildings are worth. Dev push then pools the industry of each superregion
+	// and states compete for it with what was invested in them in EU4. These replace the two above.
+	[[nodiscard]] static bool isRegional(Configuration::ECONOMY economyType);
+	void loadVanillaIndustry(const VanillaBuildingLoader& vanillaBuildings);
+	void assignRegionalCPBudgets(Configuration::ECONOMY economyType,
+		 Configuration::STARTDATE startDate,
+		 const DatingData& dateData,
+		 const std::map<std::string, std::shared_ptr<SuperRegion>>& superRegions) const;
 	void balanceNationalBudgets() const;
 	void buildBuildings(const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, mappers::CultureDef>& cultures,
@@ -95,7 +106,7 @@ class EconomyManager
 	// Budget fxns set weight for all countries, accumulates the total weight, and returns a modifier to the globalCP pool (if any).
 	[[nodiscard]] std::pair<double, double> countryBudgetCalcs(Configuration::ECONOMY economyType) const; // Return total weight, any special factors
 	[[nodiscard]] std::pair<double, double> civLevelCountryBudgets() const;
-	[[nodiscard]] std::pair<double, double> devCountryBudgets(Configuration::ECONOMY perCapitaType) const;
+	[[nodiscard]] std::pair<double, double> devCountryBudgets() const;
 	[[nodiscard]] double getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, Configuration::ECONOMY economyType) const;
 
 	[[nodiscard]] double calculateGeoMeanCentralizedPops() const;
@@ -117,6 +128,19 @@ class EconomyManager
 		 MarketTracker& market) const;
 	void distributeBudget(double globalCP, double totalIndustryScore) const;
 
+	// states vanilla left without industry -> what an average state around them has.
+	[[nodiscard]] std::map<std::string, double> estimateMissingIndustry(const std::map<std::string, std::shared_ptr<SuperRegion>>& superRegions) const;
+	[[nodiscard]] static double calculateStateShare(const SubState& subState);
+	struct RegionalIndustry
+	{
+		std::shared_ptr<SubState> subState;
+		double vanillaCP = 0;
+		std::optional<double> investment; // per EU4 province
+		double staffableCP = 0;				 // what there are people for
+	};
+	[[nodiscard]] double calculateIndustryCP(const RegionalIndustry& industry, double averageInvestment) const;
+	[[nodiscard]] double findAverageInvestment(const std::vector<RegionalIndustry>& industries, double pool) const;
+
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> prepareSubStatesByBudget(const std::shared_ptr<Country>& country,
 		 const std::map<std::string, Law>& lawsMap) const;
 	// What a level of each building makes, by the PMs we expect the country to run.
@@ -124,6 +148,7 @@ class EconomyManager
 	{
 		std::map<std::string, std::map<std::string, double>> suppliers; // good -> buildings it's a main product of -> amount
 		std::map<std::string, std::map<std::string, double>> worth;		 // building -> goods it makes -> amount at base price
+		std::map<std::string, double> food;										 // building that mostly feeds people -> food it makes at base price
 	};
 	[[nodiscard]] bool negotiateBuilding(const std::shared_ptr<SubState>& subState,
 		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
@@ -148,6 +173,30 @@ class EconomyManager
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 double defaultRatio,
 		 MarketTracker& marketTracker) const;
+	// Builds one packet of farms, wharves and the like if people need more food than there is. Returns whether it did.
+	[[nodiscard]] bool buildFoodSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const std::map<std::string, Law>& lawsMap,
+		 const Production& production,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+		 double defaultRatio,
+		 MarketTracker& marketTracker) const;
+	[[nodiscard]] std::map<std::string, double> getFoodPrices() const;
+	struct SupplierOffer
+	{
+		std::shared_ptr<Building> building;
+		std::shared_ptr<SubState> subState;
+		int levels = 0;
+	};
+	// Where to build what, out of suppliers (building -> what a level of it supplies), to get the most of what's missing for the money.
+	// Appeal (building -> factor) sets suppliers apart that make different things.
+	[[nodiscard]] std::optional<SupplierOffer> findBestSupplier(const std::vector<std::shared_ptr<SubState>>& subStates,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
+		 const std::map<std::string, Law>& lawsMap,
+		 const std::map<std::string, double>& suppliers,
+		 double missing,
+		 const std::map<std::string, double>& appeal = {}) const;
 	[[nodiscard]] std::shared_ptr<Sector> pickSupplierSector(const Building& supplier, const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState,
 		 const Sector& biggestSector,
@@ -209,6 +258,8 @@ class EconomyManager
 
 	DemandLoader demand;
 	PopTypeLoader popTypeLoader;
+
+	std::map<std::string, double> vanillaIndustry; // state -> CP its vanilla buildings are worth
 };
 } // namespace V3
 

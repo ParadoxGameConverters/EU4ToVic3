@@ -171,3 +171,26 @@ TEST(ConfigurationTests, OneDriveModPathRaisesWarning)
 	EXPECT_THAT(log.str(), testing::HasSubstr("is in OneDrive. Victoria 3 may not load the converted mod from there."));
 	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("non-English characters")));
 }
+
+TEST(ConfigurationTests, EconomyDefaultsToDevPush)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
+	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(Configuration::ECONOMY::DevPush, configuration.configBlock.economy);
+}
+
+TEST(ConfigurationTests, EconomyCanBeSetToVanilla)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU4directory = \"TestFiles/eu4installation\"\n";
+	configurationInput << "Vic3directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "economy = \"4\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(Configuration::ECONOMY::Vanilla, configuration.configBlock.economy);
+}

@@ -1,0 +1,21 @@
+building_manor_house = { building_group = bg_estates buildable = no }
+building_subsistence_farm = {
+	building_group = bg_estates
+	production_method_groups = { pmg_subsistence }
+	buildable = no
+}
+building_vineyard = {
+	building_group = bg_industry
+	production_method_groups = { pmg_vineyard }
+	required_construction = 100
+}
+building_wheat_farm = {
+	building_group = bg_industry
+	production_method_groups = { pmg_wheat }
+	required_construction = 100
+}
+building_fishing_wharf = {
+	building_group = bg_industry
+	production_method_groups = { pmg_fishing }
+	required_construction = 100
+}

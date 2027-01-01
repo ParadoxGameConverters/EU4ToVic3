@@ -148,6 +148,8 @@ class SubState
 		 const std::map<std::string, Tech>& techMap,
 		 const std::map<std::string, StateModifier>& traitMap) const;
 	[[nodiscard]] double getTotalDev() const;
+	// What an average EU4 province around here had invested in it. Nothing if no EU4 province stands behind this land.
+	[[nodiscard]] std::optional<double> getAverageInvestment() const;
 
 	[[nodiscard]] auto isVanillaSubState() const { return vanillaSubState; }
 	[[nodiscard]] auto isIncorporated() const { return subStateTypes.contains("incorporated"); }

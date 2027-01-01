@@ -7,6 +7,9 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/EconomyManager.h"
+#include "Loaders/SuperRegionLoader/V3Region.h"
+#include "Loaders/SuperRegionLoader/V3SuperRegion.h"
+#include "Loaders/VanillaBuildingLoader/VanillaBuildingLoader.h"
 #include "MilitaryManager/MilitaryManager.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PopManager/PopManager.h"
@@ -106,7 +109,7 @@ V3::PoliticalManager prepWorld()
 	clayManager.shoveRemainingProvincesIntoSubStates();
 	politicalManager.generateDecentralizedCountries(clayManager, popManager);
 
-	popManager.generatePops(clayManager, Configuration::POPSHAPES::Vanilla, 1, 1.0);
+	popManager.generatePops(clayManager, 1.0);
 
 	return politicalManager;
 }
@@ -223,7 +226,7 @@ TEST(V3World_EconomyManagerTests, BetterTechBuildsMoreIndustry)
 
 	const auto weightAtPercentile = [&](const double percentile) {
 		country->setProductionTechPercentile(percentile);
-		econManager.assignCountryCPBudgets(Configuration::ECONOMY::DevPopActual, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
+		econManager.assignCountryCPBudgets(Configuration::ECONOMY::DevPopVanilla, Configuration::STARTDATE::Vanilla, DatingData(), politicalManager);
 		return country->getIndustryWeight();
 	};
 	const auto bestWeight = weightAtPercentile(100);
@@ -375,13 +378,13 @@ std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName, const i
 {
 	const auto state = std::make_shared<V3::State>();
 	std::stringstream stateStream;
-	stateStream << "= { subsistence_building = building_subsistence_farm }";
+	stateStream << "= { provinces = { \"x000001\" } subsistence_building = building_subsistence_farm }";
 	state->loadState(stateStream);
 	state->setStateName(stateName);
 	const auto shore = std::make_shared<V3::Province>();
 	if (coastal)
 		shore->setCoastal();
-	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x" + stateName, shore}});
+	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x000001", shore}});
 	subState->setIncorporated(incorporated);
 	subState->addPop(V3::Pop("culture1", "catholic", "peasants", pops));
 	return subState;
@@ -411,7 +414,7 @@ int countLevels(const V3::SubState& subState, const std::string& buildingName)
 }
 
 // A state with room for 10 buildings that would rather have nothing but vineyards.
-std::shared_ptr<V3::SubState> buildEconomy(const int administrations)
+std::shared_ptr<V3::SubState> buildEconomy(const int administrations, const commonItems::ModFilesystem& gameFS = supplyChainFS)
 {
 	const auto subState = makeSubState("STATE_TEST", 100000, false, true);
 	subState->setCPBudget(1000);
@@ -432,7 +435,7 @@ std::shared_ptr<V3::SubState> buildEconomy(const int administrations)
 	}
 
 	V3::EconomyManager econManager;
-	econManager.loadMappersAndConfigs(supplyChainFS, "TestFiles/supply_chain");
+	econManager.loadMappersAndConfigs(gameFS, "TestFiles/supply_chain");
 	econManager.loadCentralizedStates({{"TAG", country}});
 	econManager.balanceNationalBudgets();
 	econManager.buildBuildings({}, {}, {}, V3::Vic3DefinesLoader());
@@ -457,6 +460,17 @@ TEST(V3World_EconomyManagerTests, SuppliersNobodyNeedsAreNotBuilt)
 	EXPECT_EQ(0, countLevels(*subState, "building_paper_mill"));
 	EXPECT_EQ(0, countLevels(*subState, "building_logging_camp"));
 	EXPECT_EQ(10, countLevels(*subState, "building_vineyard"));
+}
+
+TEST(V3World_EconomyManagerTests, PeopleAreFedBeforeAnythingElseIsBuilt)
+{
+	// The same state, but its people eat. Wharves make a bit more food than wheat farms, and once there's plenty of fish people want bread too.
+	const commonItems::ModFilesystem foodFS("TestFiles/supply_chain/game", {{"Food", "TestFiles/food_supply/"}});
+	const auto subState = buildEconomy(0, foodFS);
+
+	EXPECT_EQ(5, countLevels(*subState, "building_fishing_wharf"));
+	EXPECT_EQ(4, countLevels(*subState, "building_wheat_farm"));
+	EXPECT_EQ(1, countLevels(*subState, "building_vineyard"));
 }
 
 TEST(V3World_EconomyManagerTests, NavalAdministrationsCrewTheFleet)
@@ -499,4 +513,178 @@ TEST(V3World_EconomyManagerTests, CountriesWithoutShipsNeedNoNavalAdministration
 	econManager.establishNavalAdministrations({{"TAG", {V3::MilitaryFormation{}}}}, mappers::UnitTypeMapper());
 
 	EXPECT_EQ(0, countLevels(*port, "building_naval_administration"));
+}
+
+namespace
+{
+std::shared_ptr<V3::SubState> makeInvestedSubState(const std::string& stateName, const double investment, const int population = 10000000)
+{
+	const auto subState = makeSubState(stateName, population, false, true);
+	subState->getHomeState()->addSubState(subState);
+	subState->setWeight(10);
+	V3::SourceProvinceData sourceProvince;
+	sourceProvince.investedWeight = investment;
+	subState->setSourceProvinceData({{sourceProvince, 1.0}});
+	return subState;
+}
+
+std::shared_ptr<V3::SuperRegion> makeSuperRegion(const std::vector<std::shared_ptr<V3::SubState>>& subStates)
+{
+	std::stringstream regionStream;
+	std::map<std::string, std::shared_ptr<V3::State>> states;
+	regionStream << "region_test = { states = { ";
+	for (const auto& subState: subStates)
+	{
+		regionStream << subState->getHomeStateName() << " ";
+		states.emplace(subState->getHomeStateName(), subState->getHomeState());
+	}
+	regionStream << "} }";
+	const auto superRegion = std::make_shared<V3::SuperRegion>();
+	superRegion->initializeSuperRegion(regionStream);
+	superRegion->getRegions().at("region_test")->replaceStates(states);
+
+	return superRegion;
+}
+
+// Only some of our states have vineyards (100 CP a level) in vanilla.
+void assignRegionalBudgets(const std::shared_ptr<V3::Country>& country,
+	 const std::map<std::string, std::shared_ptr<V3::SuperRegion>>& superRegions,
+	 const std::map<std::string, int>& vanillaVineyards,
+	 const Configuration::ECONOMY economy)
+{
+	std::stringstream buildingStream;
+	buildingStream << "BUILDINGS = {\n";
+	for (const auto& [stateName, level]: vanillaVineyards)
+		buildingStream << "s:" << stateName << " = { region_state:ABC = { create_building = { building = building_vineyard level = " << level << " } } }\n";
+	buildingStream << "}";
+	V3::VanillaBuildingLoader vanillaBuildings;
+	vanillaBuildings.loadVanillaBuildings(buildingStream);
+
+	V3::EconomyManager econManager;
+	econManager.loadMappersAndConfigs(supplyChainFS, "TestFiles/supply_chain");
+	econManager.loadCentralizedStates({{"TAG", country}});
+	econManager.loadVanillaIndustry(vanillaBuildings);
+	econManager.assignRegionalCPBudgets(economy, Configuration::STARTDATE::Vanilla, DatingData(), superRegions);
+}
+
+// All our states share a superregion.
+void assignRegionalBudgets(const std::vector<std::shared_ptr<V3::SubState>>& subStates,
+	 const std::map<std::string, int>& vanillaVineyards,
+	 const Configuration::ECONOMY economy)
+{
+	assignRegionalBudgets(subStates.front()->getOwner(), {{"test_strategic_regions", makeSuperRegion(subStates)}}, vanillaVineyards, economy);
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, VanillaEconomyIgnoresInvestment)
+{
+	const auto developed = makeInvestedSubState("STATE_DEVELOPED", 90);
+	const auto neglected = makeInvestedSubState("STATE_NEGLECTED", 0);
+	const auto country = makeCountry({developed, neglected});
+	assignRegionalBudgets({developed, neglected}, {{"STATE_DEVELOPED", 20}, {"STATE_NEGLECTED", 30}}, Configuration::ECONOMY::Vanilla);
+
+	EXPECT_EQ(2000, developed->getCPBudget());
+	EXPECT_EQ(3000, neglected->getCPBudget());
+	EXPECT_EQ(5000, country->getCPBudget());
+}
+
+TEST(V3World_EconomyManagerTests, DevPushMovesIndustryToDevelopedStates)
+{
+	const auto developed = makeInvestedSubState("STATE_DEVELOPED", 90);
+	const auto average = makeInvestedSubState("STATE_AVERAGE", 30);
+	const auto poor = makeInvestedSubState("STATE_POOR", 10);
+	const auto country = makeCountry({developed, average, poor});
+	assignRegionalBudgets({developed, average, poor}, {{"STATE_DEVELOPED", 100}, {"STATE_AVERAGE", 100}, {"STATE_POOR", 100}}, Configuration::ECONOMY::DevPush);
+
+	// The poor keep a quarter. Others share what remains of 30000 by the square of their investment, 9 to 1.
+	EXPECT_EQ(24750, developed->getCPBudget());
+	EXPECT_EQ(2750, average->getCPBudget());
+	EXPECT_EQ(2500, poor->getCPBudget());
+	EXPECT_EQ(30000, country->getCPBudget());
+}
+
+TEST(V3World_EconomyManagerTests, DevPushMovesNothingBetweenEquallyDevelopedStates)
+{
+	const auto big = makeInvestedSubState("STATE_BIG", 50);
+	const auto small = makeInvestedSubState("STATE_SMALL", 50);
+	const auto country = makeCountry({big, small});
+	assignRegionalBudgets({big, small}, {{"STATE_BIG", 100}, {"STATE_SMALL", 10}}, Configuration::ECONOMY::DevPush);
+
+	EXPECT_EQ(10000, big->getCPBudget());
+	EXPECT_EQ(1000, small->getCPBudget());
+}
+
+TEST(V3World_EconomyManagerTests, DevPushTakesIndustryOnlyFromItsOwnSuperRegion)
+{
+	const auto developed = makeInvestedSubState("STATE_DEVELOPED", 90);
+	const auto neighbor = makeInvestedSubState("STATE_NEIGHBOR", 0);
+	const auto overseas = makeInvestedSubState("STATE_OVERSEAS", 1);
+	const auto country = makeCountry({developed, neighbor, overseas});
+	assignRegionalBudgets(country,
+		 {{"europe", makeSuperRegion({developed, neighbor})}, {"america", makeSuperRegion({overseas})}},
+		 {{"STATE_DEVELOPED", 100}, {"STATE_NEIGHBOR", 100}, {"STATE_OVERSEAS", 100}},
+		 Configuration::ECONOMY::DevPush);
+
+	EXPECT_EQ(17500, developed->getCPBudget());
+	EXPECT_EQ(2500, neighbor->getCPBudget());
+	EXPECT_EQ(10000, overseas->getCPBudget()); // With no one to compete against, little is enough.
+}
+
+TEST(V3World_EconomyManagerTests, DevPushBuildsNoMoreThanThereArePeopleFor)
+{
+	const auto metropolis = makeInvestedSubState("STATE_METROPOLIS", 1000, 1000000);
+	const auto average = makeInvestedSubState("STATE_AVERAGE", 30);
+	const auto crowdedFactory = makeInvestedSubState("STATE_CROWDED_FACTORY", 1000, 1000);
+	const auto country = makeCountry({metropolis, average, crowdedFactory});
+	assignRegionalBudgets({metropolis, average, crowdedFactory},
+		 {{"STATE_METROPOLIS", 100}, {"STATE_AVERAGE", 100}, {"STATE_CROWDED_FACTORY", 10}},
+		 Configuration::ECONOMY::DevPush);
+
+	EXPECT_EQ(12000, metropolis->getCPBudget());		// 12 for every 1000 people.
+	EXPECT_EQ(8000, average->getCPBudget());			// All that's left, though hardly anyone developed it.
+	EXPECT_EQ(1000, crowdedFactory->getCPBudget()); // What was there in vanilla stays.
+}
+
+TEST(V3World_EconomyManagerTests, StatesVanillaLeftEmptyGetTheAverageOfTheirRegion)
+{
+	const auto first = makeInvestedSubState("STATE_FIRST", 10);
+	const auto second = makeInvestedSubState("STATE_SECOND", 10);
+	const auto empty = makeInvestedSubState("STATE_EMPTY", 10);
+	const auto country = makeCountry({first, second, empty});
+	assignRegionalBudgets({first, second, empty}, {{"STATE_FIRST", 20}, {"STATE_SECOND", 40}}, Configuration::ECONOMY::Vanilla);
+
+	EXPECT_EQ(2000, first->getCPBudget());
+	EXPECT_EQ(4000, second->getCPBudget());
+	EXPECT_EQ(2000, empty->getCPBudget()); // 6000 for 3 states
+}
+
+TEST(V3World_EconomyManagerTests, LandWithItsOwnVanillaBuildingsGetsNoBudget)
+{
+	const auto converted = makeInvestedSubState("STATE_CONVERTED", 10);
+	const auto imported = makeInvestedSubState("STATE_IMPORTED", 10);
+	imported->setSourceProvinceData({});
+	imported->setVanillaBuildingElements({"create_building = { building = building_vineyard level = 30 }"});
+	const auto country = makeCountry({converted, imported});
+	assignRegionalBudgets({converted, imported}, {{"STATE_CONVERTED", 20}, {"STATE_IMPORTED", 30}}, Configuration::ECONOMY::Vanilla);
+
+	EXPECT_EQ(2000, converted->getCPBudget());
+	EXPECT_EQ(0, imported->getCPBudget());
+	EXPECT_EQ(2000, country->getCPBudget());
+}
+
+TEST(V3World_EconomyManagerTests, OwnersOfASplitStateShareItsIndustryByLandAndDevelopment)
+{
+	const auto richHalf = makeInvestedSubState("STATE_SPLIT", 10);
+	richHalf->setWeight(30);
+	richHalf->setLandshare(0.5);
+	const auto poorHalf = std::make_shared<V3::SubState>(richHalf->getHomeState(), V3::ProvinceMap{{"xOTHER", std::make_shared<V3::Province>()}});
+	poorHalf->addPop(V3::Pop("culture1", "catholic", "peasants", 1000));
+	poorHalf->setWeight(10);
+	poorHalf->setLandshare(0.5);
+	richHalf->getHomeState()->addSubState(poorHalf);
+	const auto country = makeCountry({richHalf});
+	assignRegionalBudgets({richHalf}, {{"STATE_SPLIT", 40}}, Configuration::ECONOMY::Vanilla);
+
+	EXPECT_EQ(2136, richHalf->getCPBudget()); // Half of 4000, and a bit more for being better developed.
+	EXPECT_EQ(2136, country->getCPBudget());
 }

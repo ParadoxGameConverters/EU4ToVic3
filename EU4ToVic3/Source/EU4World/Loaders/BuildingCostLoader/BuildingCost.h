@@ -10,11 +10,13 @@ class BuildingCost: commonItems::convenientParser
 	explicit BuildingCost(std::istream& theStream);
 
 	[[nodiscard]] auto getCost() const { return cost; }
+	[[nodiscard]] auto isManufactory() const { return manufactory; }
 
   private:
 	void registerKeys();
 
 	double cost = 0;
+	bool manufactory = false;
 };
 } // namespace EU4
 
