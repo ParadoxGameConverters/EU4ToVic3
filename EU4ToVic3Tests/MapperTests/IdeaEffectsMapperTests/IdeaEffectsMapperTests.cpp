@@ -19,28 +19,25 @@ TEST(Mappers_IdeaEffectsMapperTests, NonsenseIdeasReturnEmptyEffect)
 	EXPECT_TRUE(effect.boostedInterestGroups.empty());
 	EXPECT_TRUE(effect.suppressedInterestGroups.empty());
 }
-/*
- * Disabled as of 1.8+ until bolstering/suppression exists once again.
-TEST(Mappers_IdeaEffectsMapperTests, effectCanBeCalculated)
+
+TEST(Mappers_IdeaEffectsMapperTests, EffectsOfAllIdeasAddUp)
 {
 	mappers::IdeaEffectsMapper mapper;
 	std::stringstream input;
-	input << "idea = { literacy = 1 adm = 2 dip = 3 mil = 4 ig = iggroup1 ig = iggroup2 noig = noiggroup1 noig = noiggroup2 }\n";
-	input << "another_idea = { literacy = 3 adm = 4 dip = -5 mil = -6 ig = iggroup3 noig = iggroup1 noig = noiggroup2 }\n"; // cancelling out iggroup1
+	input << "idea = { literacy = 1 adm = 2 dip = 3 mil = 4 }\n";
+	input << "another_idea = { literacy = 3 adm = 4 dip = -5 mil = -6 }\n";
+	input << "not_our_idea = { literacy = 10 adm = 10 dip = 10 mil = 10 }\n";
 	mapper.loadMappingRules(input);
 
-	std::set<std::string> ideas = {"idea", "another_idea"};
-
-	const auto effect = mapper.getEffectForIdeas(ideas);
+	const auto effect = mapper.getEffectForIdeas({"idea", "another_idea", "unmapped_mod_idea"});
 
 	EXPECT_EQ(4, effect.literacy);
 	EXPECT_EQ(6, effect.adm);
 	EXPECT_EQ(-2, effect.dip);
 	EXPECT_EQ(-2, effect.mil);
-	EXPECT_THAT(effect.boostedInterestGroups, testing::UnorderedElementsAre("iggroup2", "iggroup3"));
-	EXPECT_THAT(effect.suppressedInterestGroups, testing::UnorderedElementsAre("noiggroup1", "noiggroup2"));
+	EXPECT_EQ(2, effect.getTechMod()); // 6 - 2 - 2
 }
-*/
+
 TEST(Mappers_IdeaEffectsMapperTests, doubleBoostedInterestGroupBecomesRuling)
 {
 	mappers::IdeaEffectsMapper mapper;

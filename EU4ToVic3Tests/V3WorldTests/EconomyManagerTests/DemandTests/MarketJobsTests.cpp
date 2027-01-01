@@ -281,23 +281,23 @@ TEST(V3World_MarketJobsTests, CreateJobsYieldsWarningIfASubsistenceBuildingEmplo
 		 testing::HasSubstr(R"([ERROR] Supposed subsistence building contains no peasants in its production methods. Job predictions will be unreliable.)"));
 }
 
-TEST(DISABLED_V3World_MarketJobsTests, CreateJobsNoWorkers)
+TEST(V3World_MarketJobsTests, CreateJobsWithoutSubsistenceWorkersDisplacesNothing)
 {
-	// Just peasants, no farmers
+	// No subsistence was created, so no peasants to hire from. The jobs stand and nobody is displaced, quietly: it holds for every building
+	// of a state without peasants.
 	auto subState = std::make_shared<V3::SubState>();
 	subState->addPop({"", "", "", 5000});
 
 	V3::MarketJobs marketJobs({{"aristocrats", 10}, {"laborers", 90}});
+	const double levels = marketJobs.createJobs({{"laborers", 50}, {"clerks", 50}}, {{"peasants", 100}}, 3, .25, 0.05, {}, {}, getPopTypes(), subState);
 
-	std::stringstream log;
-	std::streambuf* cout_buffer = std::cout.rdbuf();
-	std::cout.rdbuf(log.rdbuf());
-
-	marketJobs.createJobs({{"laborers", 50}, {"clerks", 50}}, {{"peasants", 100}}, 3, .25, 0.05, {}, {}, getPopTypes(), subState);
-
-	std::cout.rdbuf(cout_buffer);
-
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] No subsistence workers available.)"));
+	// 50 workers a level carry 50 / (.25 + .05) people, over 3 levels.
+	const double delta = 0.001;
+	EXPECT_THAT(subState->getEstimatedJobs(),
+		 testing::UnorderedElementsAre(testing::Pair("laborers", testing::DoubleNear(500, delta)),
+			  testing::Pair("clerks", testing::DoubleNear(500, delta)),
+			  testing::Pair("unemployed", testing::DoubleNear(0, delta))));
+	EXPECT_DOUBLE_EQ(0, levels);
 }
 
 // Arable land can change as farms/plantations are built.
