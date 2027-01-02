@@ -87,6 +87,9 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 			continue;
 		}
 
+		if (lawMapping.isAlways() && !isLawBlocked(lawName, existingLaws, existingTechs))
+			return lawName;
+
 		const auto score = lawMapping.getScore(form, ideas, reforms);
 		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).
 			lawScores.emplace(lawName, std::pair{score, laws.at(lawName).progressiveness});

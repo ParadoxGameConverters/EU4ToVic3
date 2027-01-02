@@ -23,7 +23,7 @@ TEST(Mappers_LawMapperTests, LawsGroupsCanBeLoaded)
 	mapper.loadMappingRules("TestFiles/configurables/law_map.txt");
 	const auto& lawGroups = mapper.getLawGroups();
 
-	ASSERT_EQ(3, lawGroups.size());
+	ASSERT_EQ(4, lawGroups.size());
 	EXPECT_TRUE(lawGroups.contains("lawgroup_1"));
 	EXPECT_EQ(1, lawGroups.at("lawgroup_1").size());
 	EXPECT_TRUE(lawGroups.contains("lawgroup_2"));
@@ -258,6 +258,33 @@ TEST(Mappers_LawMapperTests, NoMatchesDefaultsToCheapestNonBlockedLaw)
 	ASSERT_TRUE(law);
 	EXPECT_EQ("law_2", *law);
 }
+
+TEST(Mappers_LawMapperTests, LawsForEveryoneBeatBetterMatchesUnlessBlocked)
+{
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/law_map.txt");
+	V3::LawLoader loader;
+	loader.loadLaws(modFS);
+	mapper.loadLawDefinitions(loader.getLaws());
+
+	// Both reforms vote for law_2. Nobody votes for law_3, it's simply for everyone.
+	const auto eu4Country = std::make_shared<EU4::Country>();
+	eu4Country->addReform("reform2");
+	eu4Country->addReform("reform3");
+	const auto country = std::make_shared<V3::Country>();
+	country->setSourceCountry(eu4Country);
+	V3::ProcessedData data;
+	data.techs = {"tech1", "tech2"};
+	data.laws = {"law_1"};
+	country->setProcessedData(data);
+	EXPECT_EQ("law_3", mapper.grantLawFromGroup("lawgroup_4", *country));
+
+	// Without tech2 law_3 is blocked and the votes decide.
+	data.techs = {"tech1"};
+	country->setProcessedData(data);
+	EXPECT_EQ("law_2", mapper.grantLawFromGroup("lawgroup_4", *country));
+}
+
 TEST(Mappers_LawMapperTests, CheapestFallbackPrefersLawsWithoutInstitution)
 {
 	mappers::LawMapper mapper;
