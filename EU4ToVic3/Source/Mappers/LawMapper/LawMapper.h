@@ -24,6 +24,7 @@ class LawMapper: commonItems::parser
 	[[nodiscard]] const auto& getLaws() const { return laws; }
 
 	[[nodiscard]] std::optional<std::string> grantLawFromGroup(const std::string& lawGroup, const V3::Country& country) const;
+	void freeTheSerfs(V3::Country& country) const;
 
   private:
 	void registerKeys();

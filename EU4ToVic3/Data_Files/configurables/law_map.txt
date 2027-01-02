@@ -10,7 +10,8 @@
 # tech, because law_multicultural requires law_slavery_banned. So, it will get the next best selection, sorted
 # by progressiveness (law_racial_segregation with progressiveness 0).
 #
-# A law with `always = yes` is taken by everyone who can have it, no votes needed.
+# A law with `always = yes` is taken by everyone who can have it, no votes needed. `always_for = { colonial }` does the same for
+# countries of these Vic3 types only (recognized, unrecognized, colonial, decentralized).
 #
 # If we find zero matches, we will assign the most progressive law that we *can* assign (that's not blocked by 
 # something).
@@ -354,8 +355,11 @@ lawgroup_church_and_state = {
 #law_commercialized_agriculture NO
 #law_tenant_farmers 0
 #law_serfdom -50 !law_interventionism !law_laissez_faire !law_command_economy
+# Settler colonies hand out land to whoever comes, as the USA, Ontario and Quebec do in vanilla.
+# Serfdom only stays with traditionalists, others get tenant farmers instead.
 lawgroup_land_reform = {
 	law_homesteading = {
+		always_for = { colonial }
 		forms = { republic native }
 		ideas = { plutocracy_ideas humanist_ideas }
 		reforms = { quash_noble_power_reform stability_principle_reform enlightened_principle_reform  equality_principle_reform

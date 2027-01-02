@@ -373,3 +373,51 @@ TEST(Mappers_LawMapperTests, ExistingLawsThatDisallowACandidateBlockItToo)
 
 	EXPECT_EQ("law_freedom_of_conscience", mapper.grantLawFromGroup("lawgroup_church", *country).value_or(""));
 }
+
+namespace
+{
+// A monarchy with Serfdom and Agrarianism that would rather have Laissez-Faire, if only its serfs didn't rule it out.
+V3::ProcessedData freeTheSerfsOf(const std::set<std::string>& startingLaws)
+{
+	std::stringstream mappings;
+	mappings << "lawgroup_economic_system = {\n";
+	mappings << "	law_laissez_faire = { ideas = { trade_ideas } }\n";
+	mappings << "	law_agrarianism = { forms = { monarchy } }\n";
+	mappings << "	law_traditionalism = { }\n";
+	mappings << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(mappings);
+	std::map<std::string, V3::Law> laws;
+	for (const auto* name: {"law_laissez_faire", "law_agrarianism", "law_traditionalism", "law_serfdom", "law_tenant_farmers"})
+		laws[name].name = name;
+	laws["law_serfdom"].blockingLaws = {"law_laissez_faire"};
+	mapper.loadLawDefinitions(laws);
+
+	std::stringstream countryStream;
+	countryStream << "government = { government = monarchy }\n";
+	countryStream << "active_idea_groups = { trade_ideas = 7 }\n";
+	V3::Country country;
+	country.setSourceCountry(std::make_shared<EU4::Country>("TAG", countryStream));
+	V3::ProcessedData data;
+	data.laws = startingLaws;
+	country.setProcessedData(data);
+
+	mapper.freeTheSerfs(country);
+	return country.getProcessedData();
+}
+} // namespace
+
+TEST(Mappers_LawMapperTests, SerfsAreFreedWithoutTraditionalismAndTheEconomyIsPickedAgain)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_serfdom", "law_agrarianism"}).laws, testing::UnorderedElementsAre("law_tenant_farmers", "law_laissez_faire"));
+}
+
+TEST(Mappers_LawMapperTests, TraditionalistsKeepTheirSerfs)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_serfdom", "law_traditionalism"}).laws, testing::UnorderedElementsAre("law_serfdom", "law_traditionalism"));
+}
+
+TEST(Mappers_LawMapperTests, CountriesWithoutSerfsKeepTheirLaws)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_homesteading", "law_agrarianism"}).laws, testing::UnorderedElementsAre("law_homesteading", "law_agrarianism"));
+}

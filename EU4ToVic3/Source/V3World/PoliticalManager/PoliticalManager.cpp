@@ -975,6 +975,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		grantLawFromGroup("lawgroup_colonization", country);
 		grantLawFromGroup("lawgroup_church_and_state", country);
 		grantLawFromGroup("lawgroup_economic_system", country);
+		lawMapper.freeTheSerfs(*country);
 		grantLawFromGroup("lawgroup_bureaucracy", country);
 		grantLawFromGroup("lawgroup_army_model", country);
 		if (country->isCoastal()) // the game hides this group from the landlocked.
