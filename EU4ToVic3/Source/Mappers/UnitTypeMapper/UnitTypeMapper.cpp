@@ -39,6 +39,9 @@ void mappers::UnitTypeMapper::registerKeys()
 			if (!mappings.contains(category)) // first match wins.
 				mappings.emplace(category, vic3Types);
 	});
+	registerKeyword("battalions_per_million", [this](std::istream& theStream) {
+		battalionsPerMillion = commonItems::getDouble(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

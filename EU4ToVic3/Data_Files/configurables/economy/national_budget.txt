@@ -64,21 +64,7 @@ infrastructure = {
 
 # No building_port in any sector: ports are placed separately (see EconomyManager::hardcodePorts), one per land-connected part of a country.
 # No building_naval_administration either: every country gets as many as its fleet needs sailors (see EconomyManager::establishNavalAdministrations).
-
-military = {
-	weight = 8
-
-	building_barrack
-
-	multiply = {
-		value = 0.1
-		vic3_law = law_national_militia
-	}
-	multiply = {
-		value = 1.5
-		vic3_law = law_peasant_levies
-	}
-}
+# And no building_barrack: Vic3 raises one for every battalion by itself (see MilitaryManager). Any built here would stand on top of those, paid and idle.
 
 naval = {
 	weight = 3
@@ -152,7 +138,7 @@ military_mining = {
 plantation = {
 	pays_for_suppliers = yes
 
-	weight = 25
+	weight = 29
 
 	building_coffee_plantation
 	building_cotton_plantation
@@ -211,7 +197,7 @@ paper_industry = {
 }
 
 light_industry = {
-	weight = 24
+	weight = 32
 
 	building_textile_mill
 	building_furniture_manufactory
@@ -280,17 +266,17 @@ arts = {
 arms_industry = {
 	industrial = yes
 
-	weight = 11
+	weight = 5.5
 
 	building_arms_industry
 
 	# No effect if no EuroCentrism
 	add = {
-		value = -1
+		value = -0.5
 		industry_score_less_than = 4
 	}
 	add = {
-		value = -1.5
+		value = -0.75
 		industry_score_less_than = 3
 	}
 }
@@ -303,7 +289,7 @@ artillery_industry = {
 	building_artillery_foundry
 
 	add = {
-		value = 6
+		value = 3
 		is_eu4_gp = yes
 	}
 }
@@ -316,7 +302,7 @@ steel_industry = {
 	building_steel_mill
 
 	add = {
-		value = 14
+		value = 7
 		is_eu4_gp = yes
 	}
 	multiply = {

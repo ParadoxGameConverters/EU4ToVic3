@@ -23,14 +23,17 @@ V3::ClayManager prepClay()
 	return clayManager;
 }
 
-mappers::UnitTypeMapper prepMapper()
+mappers::UnitTypeMapper prepMapper(const std::string& limit = {})
 {
 	std::stringstream rules;
+	rules << limit << "\n";
 	rules << "link = { eu4 = infantry vic3 = combat_unit_type_line_infantry vic3 = combat_unit_type_irregular_infantry }\n";
+	rules << "link = { eu4 = artillery vic3 = combat_unit_type_cannon_artillery }\n";
 	rules << "link = { eu4 = light_ship vic3 = ship_type_frigate }\n";
 	std::stringstream vic3Types;
 	vic3Types << "combat_unit_type_line_infantry = { unlocking_technologies = { line_infantry } }\n";
 	vic3Types << "combat_unit_type_irregular_infantry = { }\n";
+	vic3Types << "combat_unit_type_cannon_artillery = { }\n";
 	vic3Types << "ship_type_frigate = { }\n";
 	mappers::UnitTypeMapper mapper;
 	mapper.loadMappingRules(rules);
@@ -75,6 +78,8 @@ TEST(V3World_MilitaryManagerTests, VanillaForcesAreCountedFromHistory)
 	input << "\t\t\ttype = army\n";
 	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_line_infantry state_region = s:STATE_POMERANIA count = 9 }\n";
 	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_hussars state_region = s:STATE_POMERANIA }\n"; // one
+	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_mobile_artillery state_region = s:STATE_POMERANIA count = 2 }\n";
+	input << "\t\t\tcombat_unit = { type = unit_type:combat_unit_type_cannon_artillery state_region = s:STATE_POMERANIA }\n";
 	input << "\t\t\t# combat_unit = { count = 100 }\n";
 	input << "\t\t}\n";
 	input << "\t\tcreate_military_formation = {\n";
@@ -87,7 +92,8 @@ TEST(V3World_MilitaryManagerTests, VanillaForcesAreCountedFromHistory)
 	V3::MilitaryManager manager;
 	manager.countVanillaForces(input);
 
-	EXPECT_EQ(10, manager.getVanillaBattalions());
+	EXPECT_EQ(13, manager.getVanillaBattalions());
+	EXPECT_EQ(3, manager.getVanillaArtillery());
 	EXPECT_EQ(6, manager.getVanillaShips());
 }
 
@@ -172,6 +178,75 @@ TEST(V3World_MilitaryManagerTests, LandlessCountriesDoNotShrinkEverybodyElsesArm
 	ASSERT_EQ(2, formations.size());
 	EXPECT_THAT(formations[0].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_irregular_infantry", "STATE_TEST_1", false, 10}));
 	EXPECT_THAT(formations[1].ships, testing::UnorderedElementsAre(testing::Pair("ship_type_frigate", 4)));
+}
+
+TEST(V3World_MilitaryManagerTests, WorldHasNoMoreArtilleryThanVanilla)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {"line_infantry"});
+	const auto fra = prepCountry(clayManager, "FRA", {"STATE_TEST_2"}, {"line_infantry"});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(20, 0, 4); // 16 battalions of infantry and 4 of artillery
+
+	// Half of the regiments are artillery, and three quarters of those are British.
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 20);
+	manager.addRegiments("GBR", "STATE_TEST_1", "artillery", false, 30);
+	manager.addRegiments("FRA", "STATE_TEST_2", "infantry", false, 20);
+	manager.addRegiments("FRA", "STATE_TEST_2", "artillery", false, 10);
+	manager.raiseForces({{"GBR", gbr}, {"FRA", fra}}, clayManager, prepMapper(), {});
+
+	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 8},
+			  V3::CombatUnit{"combat_unit_type_cannon_artillery", "STATE_TEST_1", false, 3}));
+	EXPECT_THAT(manager.getFormations().at("FRA")[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_2", false, 8},
+			  V3::CombatUnit{"combat_unit_type_cannon_artillery", "STATE_TEST_2", false, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, ArmiesShortOnArtilleryGetNoMoreOfIt)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {"line_infantry"});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(20, 0, 4);
+
+	// One regiment in ten is artillery, half of vanilla's share.
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 9);
+	manager.addRegiments("GBR", "STATE_TEST_1", "artillery", false, 1);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {});
+
+	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 18},
+			  V3::CombatUnit{"combat_unit_type_cannon_artillery", "STATE_TEST_1", false, 2}));
+}
+
+TEST(V3World_MilitaryManagerTests, ArmiesShrinkToWhatTheirPeopleCanSupport)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_2"}, {"line_infantry"});
+	const auto fra = prepCountry(clayManager, "FRA", {"STATE_TEST_4"}, {"line_infantry"});
+	V3::SubStatePops britons;
+	britons.addPop(V3::Pop("british", "protestant", "", 1000000));
+	gbr->getSubStates()[0]->setSubStatePops(britons);
+	gbr->getSubStates()[1]->setSubStatePops(britons);
+	V3::SubStatePops frenchmen;
+	frenchmen.addPop(V3::Pop("french", "catholic", "", 10000000));
+	fra->getSubStates()[0]->setSubStatePops(frenchmen);
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(50, 0);
+
+	// Two million Britons can keep 10 battalions out of 40. All of the army shrinks alike, and nobody else gets what's left.
+	manager.addRegiments("GBR", "STATE_TEST_1", "infantry", false, 30);
+	manager.addRegiments("GBR", "STATE_TEST_2", "infantry", false, 10);
+	manager.addRegiments("FRA", "STATE_TEST_4", "infantry", false, 10);
+	manager.raiseForces({{"GBR", gbr}, {"FRA", fra}}, clayManager, prepMapper("battalions_per_million = 5"), {});
+
+	const auto& british = manager.getFormations().at("GBR")[0].combatUnits;
+	ASSERT_EQ(2, british.size());
+	EXPECT_EQ(10, british[0].count + british[1].count);
+	EXPECT_GE(british[0].count, 7);
+	EXPECT_THAT(manager.getFormations().at("FRA")[0].combatUnits,
+		 testing::ElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", false, 10}));
 }
 
 TEST(V3World_MilitaryManagerTests, FullBarracksSendTroopsToOtherStatesThenToConscription)
