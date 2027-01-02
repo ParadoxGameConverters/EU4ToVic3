@@ -10,6 +10,9 @@
 # tech, because law_multicultural requires law_slavery_banned. So, it will get the next best selection, sorted
 # by progressiveness (law_racial_segregation with progressiveness 0).
 #
+# A law with `always = yes` is taken by everyone who can have it, no votes needed. `always_for = { colonial }` does the same for
+# countries of these Vic3 types only (recognized, unrecognized, colonial, decentralized).
+#
 # If we find zero matches, we will assign the most progressive law that we *can* assign (that's not blocked by 
 # something).
 #
@@ -352,8 +355,11 @@ lawgroup_church_and_state = {
 #law_commercialized_agriculture NO
 #law_tenant_farmers 0
 #law_serfdom -50 !law_interventionism !law_laissez_faire !law_command_economy
+# Settler colonies hand out land to whoever comes, as the USA, Ontario and Quebec do in vanilla.
+# Serfdom only stays with traditionalists, others get tenant farmers instead.
 lawgroup_land_reform = {
 	law_homesteading = {
+		always_for = { colonial }
 		forms = { republic native }
 		ideas = { plutocracy_ideas humanist_ideas }
 		reforms = { quash_noble_power_reform stability_principle_reform enlightened_principle_reform  equality_principle_reform
@@ -627,8 +633,11 @@ lawgroup_internal_security = {
 #law_no_migration_controls 50
 #law_migration_controls 0
 #law_closed_borders -50
+# Expansion ideas vote for migration controls, but colonies live off immigrants. In vanilla the USA, Ontario, Quebec and
+# New South Wales let everyone in.
 lawgroup_migration = {
 	law_no_migration_controls = {
+		always_for = { colonial }
 		forms = {}
 		ideas = { plutocracy_ideas trade_ideas }
 		reforms = { pirate_republic_reform new_world_exploitation_reform lockean_proviso_reform }
@@ -700,18 +709,12 @@ lawgroup_rights_of_women = {
 #law_per_capita_based_taxation 0 !law_traditionalism *T=currency_standards T3
 #law_land_based_taxation -50
 #law_consumption_based_taxation -100
+# Vanilla's 1836 countries nearly all tax by head unless they are traditionalists, monarchies included. Land taxes bring in far less,
+# and then there's nothing to build with. Those who can't tax by head go by the rest.
 lawgroup_taxation = {
-	law_per_capita_based_taxation = {
-		forms = { republic }
-		ideas = { innovativeness_ideas economic_ideas }
-		reforms = { iqta quash_noble_power_reform zabt_reform merchants_reform free_city trading_city 
-			ambrosian_republic empowered_quartermasters_reform leading_clergy_reform merchant_theocracy_reform
-			divinity_through_craftsmanship_reform empower_the_burghers_reform reestablish_the_burgeoisie_reform
-			ottoman_siyasah_tax_reform
-		}
-	}
+	law_per_capita_based_taxation = { always = yes }
 	law_land_based_taxation = {
-		forms = { monarchy theocracy }
+		forms = { monarchy republic theocracy }
 		ideas = { quality_ideas administrative_ideas influence_ideas }
 		reforms = { grant_noble_castle_rights_reform representation_of_the_crown_reform noble_elite_reform 
 			curtail_the_burghers_reform

@@ -87,6 +87,9 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 			continue;
 		}
 
+		if (lawMapping.isAlwaysFor(country.getProcessedData().type) && !isLawBlocked(lawName, existingLaws, existingTechs))
+			return lawName;
+
 		const auto score = lawMapping.getScore(form, ideas, reforms);
 		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).
 			lawScores.emplace(lawName, std::pair{score, laws.at(lawName).progressiveness});
@@ -117,6 +120,24 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 
 	Log(LogLevel::Debug) << "Zero law matches for " << country.getTag() << " in group: " << lawGroup;
 	return std::nullopt;
+}
+
+void mappers::LawMapper::freeTheSerfs(V3::Country& country) const
+{
+	// In vanilla serfs belong to traditionalists. Everyone else has at least tenant farmers.
+	const auto& data = country.getProcessedData();
+	if (!data.laws.contains("law_serfdom") || data.laws.contains("law_traditionalism"))
+		return;
+	country.removeLaw("law_serfdom");
+	country.addLaw("law_tenant_farmers");
+
+	// Serfdom ruled out Interventionism and Laissez-Faire. Now that it's gone, let the country pick its economy again.
+	if (!lawGroups.contains("lawgroup_economic_system"))
+		return;
+	for (const auto& lawName: lawGroups.at("lawgroup_economic_system") | std::views::keys)
+		country.removeLaw(lawName);
+	if (const auto law = grantLawFromGroup("lawgroup_economic_system", country); law)
+		country.addLaw(*law);
 }
 
 bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const

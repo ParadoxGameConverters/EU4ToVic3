@@ -1,0 +1,409 @@
+﻿namespace = zzz_cc_australia
+
+# The tribe gives in without a fight.
+zzz_cc_australia.2 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.2.t
+	desc = zzz_cc_australia.2.d
+	flavor = zzz_cc_australia.2.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	trigger = {
+		# triggered by event
+	}
+
+	option = {
+		name = zzz_cc_australia.2.a
+		default_option = yes
+		zzz_converter_take_tribal_land = { STATE_SCOPE = australia_annex_state_scope }
+	}
+}
+
+# The tribe fights, and loses.
+zzz_cc_australia.3 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.3.t
+	desc = zzz_cc_australia.3.d
+	flavor = zzz_cc_australia.3.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	trigger = {
+		# triggered by event
+	}
+
+	option = {
+		name = zzz_cc_australia.3.a
+		default_option = yes
+		zzz_converter_take_tribal_land = { STATE_SCOPE = australia_annex_state_scope }
+		if = {
+			limit = { exists = scope:australia_annex_state_scope }
+			scope:australia_annex_state_scope = {
+				add_radicals_in_state = { value = medium_radicals }
+			}
+		}
+	}
+}
+
+# Bathurst War, New South Wales
+zzz_cc_australia.4 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.4.t
+	desc = zzz_cc_australia.4.d
+	flavor = zzz_cc_australia.4.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_NEW_SOUTH_WALES }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_NEW_SOUTH_WALES"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.4.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}
+
+# Eumeralla Wars, Victoria
+zzz_cc_australia.5 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.5.t
+	desc = zzz_cc_australia.5.d
+	flavor = zzz_cc_australia.5.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_VICTORIA }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_VICTORIA"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.5.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}
+
+# War of Southern Queensland
+zzz_cc_australia.6 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.6.t
+	desc = zzz_cc_australia.6.d
+	flavor = zzz_cc_australia.6.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_QUEENSLAND }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_QUEENSLAND"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.6.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}
+
+# Pastoralist Conflicts, South Australia
+zzz_cc_australia.7 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.7.t
+	desc = zzz_cc_australia.7.d
+	flavor = zzz_cc_australia.7.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_SOUTH_AUSTRALIA }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_SOUTH_AUSTRALIA"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.7.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}
+
+# Guerilla Wars and fear of a confederation, Western Australia
+zzz_cc_australia.8 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.8.t
+	desc = zzz_cc_australia.8.d
+	flavor = zzz_cc_australia.8.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_WESTERN_AUSTRALIA }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_WESTERN_AUSTRALIA"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.8.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.8.b
+		ai_chance = {
+			base = 0
+		}
+		add_treasury = 1000
+	}
+}
+
+# Northern Territory Gold Rush
+zzz_cc_australia.9 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.9.t
+	desc = zzz_cc_australia.9.d
+	flavor = zzz_cc_australia.9.f
+
+	event_image = {
+		video = "europenorthamerica_gold_prospectors"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		has_technology_researched = electric_telegraph
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_NORTHERN_TERRITORY }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_NORTHERN_TERRITORY"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+		if = {
+			limit = { exists = scope:australia_annex_state_scope }
+			scope:australia_annex_state_scope = { force_resource_discovery = building_gold_field }
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.9.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}
+
+# Black War, Tasmania
+zzz_cc_australia.10 = {
+	type = country_event
+	placement = scope:australia_annex_state_scope
+
+	title = zzz_cc_australia.10.t
+	desc = zzz_cc_australia.10.d
+	flavor = zzz_cc_australia.10.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_frontier_wars
+		zzz_converter_borders_tribes_in_state_region = { STATE = STATE_TASMANIA }
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "state_region = s:STATE_TASMANIA"
+			STATE_SCOPE = australia_annex_state_scope
+			TRIBE_SCOPE = australia_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_australia.10.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			1 = { trigger_event = { id = zzz_cc_australia.2 } }
+			25 = { trigger_event = { id = zzz_cc_australia.3 } }
+		}
+	}
+}

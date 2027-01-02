@@ -10,6 +10,7 @@ TEST(Mappers_LawMappingTests, DefaultsDefaultToDefaults)
 	EXPECT_TRUE(mapping.getForms().empty());
 	EXPECT_TRUE(mapping.getIdeas().empty());
 	EXPECT_TRUE(mapping.getReforms().empty());
+	EXPECT_FALSE(mapping.isAlwaysFor("recognized"));
 }
 
 TEST(Mappers_LawMappingTests, MappingCanBeLoaded)
@@ -18,8 +19,10 @@ TEST(Mappers_LawMappingTests, MappingCanBeLoaded)
 	input << "forms = { form1 form2 form3 }\n";
 	input << "ideas = { idea1 idea2 idea3 }\n";
 	input << "reforms = { reform1 reform2 reform3 }\n";
+	input << "always = yes\n";
 	const auto mapping = mappers::LawMapping(input);
 
+	EXPECT_TRUE(mapping.isAlwaysFor("recognized"));
 	EXPECT_THAT(mapping.getForms(), testing::UnorderedElementsAre("form1", "form2", "form3"));
 	EXPECT_THAT(mapping.getIdeas(), testing::UnorderedElementsAre("idea1", "idea2", "idea3"));
 	EXPECT_THAT(mapping.getReforms(), testing::UnorderedElementsAre("reform1", "reform2", "reform3"));
@@ -57,4 +60,15 @@ TEST(Mappers_LawMappingTests, NoMatchesScoresZero)
 	const auto score = mapping.getScore(form, ideas, reforms);
 
 	EXPECT_EQ(0, score);
+}
+
+TEST(Mappers_LawMappingTests, LawsCanBeReservedForCountryTypes)
+{
+	std::stringstream input;
+	input << "always_for = { colonial company }\n";
+	const auto mapping = mappers::LawMapping(input);
+
+	EXPECT_TRUE(mapping.isAlwaysFor("colonial"));
+	EXPECT_TRUE(mapping.isAlwaysFor("company"));
+	EXPECT_FALSE(mapping.isAlwaysFor("recognized"));
 }

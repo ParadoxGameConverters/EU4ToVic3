@@ -1,0 +1,181 @@
+﻿namespace = zzz_cc_canada
+
+# A treaty with a tribe next to us. Most of them sign.
+zzz_cc_canada.1 = {
+	type = country_event
+	placement = scope:canada_annex_state_scope
+
+	title = zzz_cc_canada.1.t
+	desc = zzz_cc_canada.1.d
+	flavor = zzz_cc_canada.1.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 4 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_numbered_treaties
+		zzz_converter_borders_tribes_in_canada = yes
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "zzz_converter_state_is_in_canada = yes"
+			STATE_SCOPE = canada_annex_state_scope
+			TRIBE_SCOPE = canada_annex_scope
+		}
+	}
+
+	option = {
+		name = zzz_cc_canada.1.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			20 = { trigger_event = { id = zzz_cc_canada.3 } }
+			1 = { trigger_event = { id = zzz_cc_canada.4 } }
+		}
+	}
+
+	option = {
+		name = zzz_cc_canada.1.b
+		ai_chance = {
+			base = 0
+		}
+		add_treasury = 1000
+	}
+}
+
+# The tribe signs.
+zzz_cc_canada.3 = {
+	type = country_event
+	placement = scope:canada_annex_state_scope
+
+	title = zzz_cc_canada.3.t
+	desc = zzz_cc_canada.3.d
+	flavor = zzz_cc_canada.3.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	trigger = {
+		# triggered by event
+	}
+
+	option = {
+		name = zzz_cc_canada.3.a
+		default_option = yes
+		zzz_converter_take_tribal_land = { STATE_SCOPE = canada_annex_state_scope }
+	}
+}
+
+# The tribe rebels, and loses.
+zzz_cc_canada.4 = {
+	type = country_event
+	placement = scope:canada_annex_state_scope
+
+	title = zzz_cc_canada.4.t
+	desc = zzz_cc_canada.4.d
+	flavor = zzz_cc_canada.4.f
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	trigger = {
+		# triggered by event
+	}
+
+	option = {
+		name = zzz_cc_canada.4.a
+		default_option = yes
+		zzz_converter_take_tribal_land = { STATE_SCOPE = canada_annex_state_scope }
+		if = {
+			limit = { exists = scope:canada_annex_state_scope }
+			scope:canada_annex_state_scope = {
+				add_radicals_in_state = { value = medium_radicals }
+			}
+		}
+	}
+}
+
+# Gold in Alaska or Yukon, and the settlers will not wait for a treaty.
+zzz_cc_canada.6 = {
+	type = country_event
+	placement = scope:canada_annex_state_scope
+
+	title = zzz_cc_canada.6.t
+	desc = zzz_cc_canada.6.d
+	flavor = zzz_cc_canada.6.f
+
+	event_image = {
+		video = "europenorthamerica_gold_prospectors"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	duration = 3
+
+	cooldown = { years = 1 }
+
+	trigger = {
+		has_journal_entry = je_converter_colonization_numbered_treaties
+		# Around 1880 to 1900.
+		has_technology_researched = steam_donkey
+		has_technology_researched = dynamite
+		has_technology_researched = logistics
+		has_technology_researched = camera
+		OR = {
+			zzz_converter_borders_tribes_in_state_region = { STATE = STATE_ALASKA }
+			zzz_converter_borders_tribes_in_state_region = { STATE = STATE_YUKON_TERRITORY }
+		}
+	}
+
+	immediate = {
+		zzz_converter_pick_tribal_land = {
+			WHERE = "OR = { state_region = s:STATE_ALASKA state_region = s:STATE_YUKON_TERRITORY }"
+			STATE_SCOPE = canada_annex_state_scope
+			TRIBE_SCOPE = canada_annex_scope
+		}
+		if = {
+			limit = { exists = scope:canada_annex_state_scope }
+			scope:canada_annex_state_scope = { force_resource_discovery = building_gold_field }
+		}
+	}
+
+	option = {
+		name = zzz_cc_canada.6.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+		}
+		random_list = {
+			20 = { trigger_event = { id = zzz_cc_canada.3 } }
+			1 = { trigger_event = { id = zzz_cc_canada.4 } }
+		}
+	}
+}

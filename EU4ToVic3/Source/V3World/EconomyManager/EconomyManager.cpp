@@ -35,6 +35,14 @@ namespace
 constexpr int sailorsPerLevel = 1000; // SAILORS_PER_BUILDING_LEVEL in Vic3's defines
 // Vanilla's big navies of 1836 have sailors for 1.25 times their crews, and the AI wants as many (MONEY_SPENDING_NAVY_MIN_NEEDED_SAILORS_FACTOR).
 constexpr double sailorReserve = 1.25;
+
+// Colonies and companies of recognized powers have capitalists like their overlords do. Vanilla's USA and its Canadian and Australian
+// colonies have financial districts, China and Persia have next to none.
+bool hasCapitalists(const V3::Country& country)
+{
+	const auto& type = country.getProcessedData().type;
+	return type == "recognized" || type == "colonial" || type == "company";
+}
 } // namespace
 
 void V3::EconomyManager::loadCentralizedStates(const std::map<std::string, std::shared_ptr<Country>>& countries)
@@ -1539,7 +1547,7 @@ std::map<std::string, std::map<std::string, double>> V3::EconomyManager::estimat
 
 		for (const auto& [type, data]: ownershipMap)
 		{
-			if (data.recognized && country.getProcessedData().type != "recognized")
+			if (data.recognized && !hasCapitalists(country))
 			{
 				continue;
 			}
@@ -1568,7 +1576,7 @@ std::map<std::string, double> V3::EconomyManager::calcInvestorFractions(const st
 	double totalWeight = 0;
 	for (const auto& [type, investorData]: ownershipMap)
 	{
-		if (investorData.recognized && country.getProcessedData().type != "recognized")
+		if (investorData.recognized && !hasCapitalists(country))
 		{
 			continue;
 		}

@@ -23,6 +23,13 @@ void mappers::LawMapping::registerKeys()
 		for (const auto& entry: commonItems::getStrings(theStream))
 			reforms.emplace(entry);
 	});
+	registerKeyword("always", [this](std::istream& theStream) {
+		always = commonItems::getString(theStream) == "yes";
+	});
+	registerKeyword("always_for", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			alwaysForTypes.emplace(entry);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

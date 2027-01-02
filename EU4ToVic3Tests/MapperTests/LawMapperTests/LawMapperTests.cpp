@@ -23,7 +23,7 @@ TEST(Mappers_LawMapperTests, LawsGroupsCanBeLoaded)
 	mapper.loadMappingRules("TestFiles/configurables/law_map.txt");
 	const auto& lawGroups = mapper.getLawGroups();
 
-	ASSERT_EQ(3, lawGroups.size());
+	ASSERT_EQ(4, lawGroups.size());
 	EXPECT_TRUE(lawGroups.contains("lawgroup_1"));
 	EXPECT_EQ(1, lawGroups.at("lawgroup_1").size());
 	EXPECT_TRUE(lawGroups.contains("lawgroup_2"));
@@ -258,6 +258,33 @@ TEST(Mappers_LawMapperTests, NoMatchesDefaultsToCheapestNonBlockedLaw)
 	ASSERT_TRUE(law);
 	EXPECT_EQ("law_2", *law);
 }
+
+TEST(Mappers_LawMapperTests, LawsForEveryoneBeatBetterMatchesUnlessBlocked)
+{
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/law_map.txt");
+	V3::LawLoader loader;
+	loader.loadLaws(modFS);
+	mapper.loadLawDefinitions(loader.getLaws());
+
+	// Both reforms vote for law_2. Nobody votes for law_3, it's simply for everyone.
+	const auto eu4Country = std::make_shared<EU4::Country>();
+	eu4Country->addReform("reform2");
+	eu4Country->addReform("reform3");
+	const auto country = std::make_shared<V3::Country>();
+	country->setSourceCountry(eu4Country);
+	V3::ProcessedData data;
+	data.techs = {"tech1", "tech2"};
+	data.laws = {"law_1"};
+	country->setProcessedData(data);
+	EXPECT_EQ("law_3", mapper.grantLawFromGroup("lawgroup_4", *country));
+
+	// Without tech2 law_3 is blocked and the votes decide.
+	data.techs = {"tech1"};
+	country->setProcessedData(data);
+	EXPECT_EQ("law_2", mapper.grantLawFromGroup("lawgroup_4", *country));
+}
+
 TEST(Mappers_LawMapperTests, CheapestFallbackPrefersLawsWithoutInstitution)
 {
 	mappers::LawMapper mapper;
@@ -345,4 +372,52 @@ TEST(Mappers_LawMapperTests, ExistingLawsThatDisallowACandidateBlockItToo)
 	country->setProcessedData(data);
 
 	EXPECT_EQ("law_freedom_of_conscience", mapper.grantLawFromGroup("lawgroup_church", *country).value_or(""));
+}
+
+namespace
+{
+// A monarchy with Serfdom and Agrarianism that would rather have Laissez-Faire, if only its serfs didn't rule it out.
+V3::ProcessedData freeTheSerfsOf(const std::set<std::string>& startingLaws)
+{
+	std::stringstream mappings;
+	mappings << "lawgroup_economic_system = {\n";
+	mappings << "	law_laissez_faire = { ideas = { trade_ideas } }\n";
+	mappings << "	law_agrarianism = { forms = { monarchy } }\n";
+	mappings << "	law_traditionalism = { }\n";
+	mappings << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(mappings);
+	std::map<std::string, V3::Law> laws;
+	for (const auto* name: {"law_laissez_faire", "law_agrarianism", "law_traditionalism", "law_serfdom", "law_tenant_farmers"})
+		laws[name].name = name;
+	laws["law_serfdom"].blockingLaws = {"law_laissez_faire"};
+	mapper.loadLawDefinitions(laws);
+
+	std::stringstream countryStream;
+	countryStream << "government = { government = monarchy }\n";
+	countryStream << "active_idea_groups = { trade_ideas = 7 }\n";
+	V3::Country country;
+	country.setSourceCountry(std::make_shared<EU4::Country>("TAG", countryStream));
+	V3::ProcessedData data;
+	data.laws = startingLaws;
+	country.setProcessedData(data);
+
+	mapper.freeTheSerfs(country);
+	return country.getProcessedData();
+}
+} // namespace
+
+TEST(Mappers_LawMapperTests, SerfsAreFreedWithoutTraditionalismAndTheEconomyIsPickedAgain)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_serfdom", "law_agrarianism"}).laws, testing::UnorderedElementsAre("law_tenant_farmers", "law_laissez_faire"));
+}
+
+TEST(Mappers_LawMapperTests, TraditionalistsKeepTheirSerfs)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_serfdom", "law_traditionalism"}).laws, testing::UnorderedElementsAre("law_serfdom", "law_traditionalism"));
+}
+
+TEST(Mappers_LawMapperTests, CountriesWithoutSerfsKeepTheirLaws)
+{
+	EXPECT_THAT(freeTheSerfsOf({"law_homesteading", "law_agrarianism"}).laws, testing::UnorderedElementsAre("law_homesteading", "law_agrarianism"));
 }
