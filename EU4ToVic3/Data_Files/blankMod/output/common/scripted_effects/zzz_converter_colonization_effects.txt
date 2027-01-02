@@ -1,0 +1,35 @@
+﻿# Used by the colonization events (zzz_converter_canadian_events.txt, zzz_converter_australian_events.txt).
+
+# Saves a tribal state next to one of ours, and the tribe that holds it. STATE_SCOPE and TRIBE_SCOPE are the names to save them under.
+zzz_converter_pick_tribal_land = {
+	random_scope_state = {
+		limit = {
+			any_neighbouring_state = {
+				$WHERE$
+				zzz_converter_is_free_tribal_land = yes
+			}
+		}
+		random_neighbouring_state = {
+			limit = {
+				$WHERE$
+				zzz_converter_is_free_tribal_land = yes
+			}
+			save_scope_as = $STATE_SCOPE$
+			owner = { save_scope_as = $TRIBE_SCOPE$ }
+		}
+	}
+}
+
+# The tribe may have lost the land while the event was waiting for an answer.
+zzz_converter_take_tribal_land = {
+	if = {
+		limit = {
+			exists = scope:$STATE_SCOPE$
+			scope:$STATE_SCOPE$ = { owner = { is_country_type = decentralized } }
+		}
+		scope:$STATE_SCOPE$ = {
+			set_state_owner = ROOT
+			set_state_type = unincorporated
+		}
+	}
+}

@@ -1,0 +1,51 @@
+﻿# Used by the colonization journal entries (zzz_converter_colonization.txt).
+
+zzz_converter_state_is_in_canada = { # with Alaska, settled the same way
+	OR = {
+		region = sr:region_canada
+		state_region = s:STATE_NEW_BRUNSWICK
+		state_region = s:STATE_SASKATCHEWAN
+		state_region = s:STATE_ALBERTA
+		state_region = s:STATE_BRITISH_COLUMBIA
+		state_region = s:STATE_YUKON_TERRITORY
+		state_region = s:STATE_ALASKA
+	}
+}
+
+zzz_converter_state_is_in_australia = {
+	OR = {
+		state_region = s:STATE_NEW_SOUTH_WALES
+		state_region = s:STATE_VICTORIA
+		state_region = s:STATE_QUEENSLAND
+		state_region = s:STATE_SOUTH_AUSTRALIA
+		state_region = s:STATE_WESTERN_AUSTRALIA
+		state_region = s:STATE_NORTHERN_TERRITORY
+		state_region = s:STATE_TASMANIA
+	}
+}
+
+# A state is tribal land ROOT can take: it belongs to a decentralized country and there is no war over it.
+zzz_converter_is_free_tribal_land = {
+	owner = {
+		is_country_type = decentralized
+		NOT = { has_war_with = ROOT }
+	}
+}
+
+zzz_converter_borders_tribes_in_canada = {
+	any_scope_state = {
+		any_neighbouring_state = {
+			zzz_converter_state_is_in_canada = yes
+			zzz_converter_is_free_tribal_land = yes
+		}
+	}
+}
+
+zzz_converter_borders_tribes_in_state_region = {
+	any_scope_state = {
+		any_neighbouring_state = {
+			state_region = s:$STATE$
+			zzz_converter_is_free_tribal_land = yes
+		}
+	}
+}

@@ -1,0 +1,111 @@
+﻿je_converter_colonization_numbered_treaties = {
+	# The numbered treaties between Canada and its indigenous peoples. Colonies grow too slowly to ever settle the vast north.
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	group = je_group_historical_content
+
+	is_shown_when_inactive = {
+		NOT = { is_country_type = decentralized }
+		capital = { is_in_geographic_region = geographic_region_americas }
+		any_scope_state = { # only those who can reach the tribes
+			any_neighbouring_state = { zzz_converter_state_is_in_canada = yes }
+		}
+		# Countries of the natives themselves have no use for treaties with settlers.
+		NOT = {
+			any_primary_culture = {
+				has_discrimination_trait_group = heritage_group_indigenous_american
+			}
+		}
+	}
+
+	possible = {
+		NOT = { has_law_or_variant = law_type:law_no_colonial_affairs }
+		has_technology_researched = colonization
+		has_technology_researched = railways
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_converter_colonization_numbered_treaties_complete_tt
+				NOT = {
+					any_decentralized_country = {
+						any_scope_state = { zzz_converter_state_is_in_canada = yes }
+					}
+				}
+			}
+		}
+	}
+
+	on_yearly_pulse = {
+		events = {
+			zzz_cc_canada.1 # Treaty with a tribe
+			zzz_cc_canada.6 # Gold rush
+		}
+	}
+
+	weight = 100
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_converter_colonization_frontier_wars = {
+	# The conflicts that came with the settlement of the Australian outback.
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	group = je_group_historical_content
+
+	is_shown_when_inactive = {
+		NOT = { is_country_type = decentralized }
+		capital = { zzz_converter_state_is_in_australia = yes }
+		# Countries of the natives themselves have no use for treaties with settlers.
+		NOT = {
+			any_primary_culture = {
+				has_discrimination_trait = heritage_australian
+			}
+		}
+	}
+
+	possible = {
+		NOT = { has_law_or_variant = law_type:law_no_colonial_affairs }
+		has_technology_researched = colonization
+		has_technology_researched = logistics
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_converter_colonization_frontier_wars_complete_tt
+				NOT = {
+					any_decentralized_country = {
+						any_scope_state = { zzz_converter_state_is_in_australia = yes }
+					}
+				}
+			}
+		}
+	}
+
+	on_yearly_pulse = {
+		random_events = {
+			10 = zzz_cc_australia.4 # Bathurst War, New South Wales
+			10 = zzz_cc_australia.5 # Eumeralla Wars, Victoria
+			10 = zzz_cc_australia.6 # War of Southern Queensland
+			10 = zzz_cc_australia.7 # Pastoralist Conflicts, South Australia
+			10 = zzz_cc_australia.8 # Guerilla Wars and fear of a confederation, Western Australia
+			10 = zzz_cc_australia.9 # Northern Territory Gold Rush
+			10 = zzz_cc_australia.10 # Black War, Tasmania
+		}
+	}
+
+	weight = 100
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
