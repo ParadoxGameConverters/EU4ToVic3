@@ -10,7 +10,7 @@
 
 	is_shown_when_inactive = {
 		NOT = { is_country_type = decentralized }
-		capital = { is_in_geographic_region = geographic_region_americas }
+		capital ?= { is_in_geographic_region = geographic_region_americas }
 		any_scope_state = { # only those who can reach the tribes
 			any_neighbouring_state = { zzz_converter_state_is_in_canada = yes }
 		}
@@ -69,7 +69,7 @@ je_converter_colonization_frontier_wars = {
 
 	is_shown_when_inactive = {
 		NOT = { is_country_type = decentralized }
-		capital = { zzz_converter_state_is_in_australia = yes }
+		capital ?= { zzz_converter_state_is_in_australia = yes }
 		# Countries of the natives themselves have no use for treaties with settlers.
 		NOT = {
 			any_primary_culture = {
