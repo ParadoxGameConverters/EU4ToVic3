@@ -633,8 +633,11 @@ lawgroup_internal_security = {
 #law_no_migration_controls 50
 #law_migration_controls 0
 #law_closed_borders -50
+# Expansion ideas vote for migration controls, but colonies live off immigrants. In vanilla the USA, Ontario, Quebec and
+# New South Wales let everyone in.
 lawgroup_migration = {
 	law_no_migration_controls = {
+		always_for = { colonial }
 		forms = {}
 		ideas = { plutocracy_ideas trade_ideas }
 		reforms = { pirate_republic_reform new_world_exploitation_reform lockean_proviso_reform }
