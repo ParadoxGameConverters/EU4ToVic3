@@ -372,6 +372,47 @@ TEST(V3World_EconomyManagerTests, CapitalInvestorsInTheCapitalAreOneInvestor)
 
 namespace
 {
+// Iron mines are partly owned by financial districts where there are capitalists to run them (TestFiles ownership.txt).
+bool financialDistrictsOwnMinesIn(const std::string& countryType)
+{
+	const auto subState = makeSubStateWithMine("STATE_CAPITAL", 44);
+	std::stringstream countryStream;
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag("TAG");
+	country->setSourceCountry(std::make_shared<EU4::Country>("TAG", countryStream));
+	V3::ProcessedData data;
+	data.type = countryType;
+	data.capitalStateName = "STATE_CAPITAL";
+	country->setProcessedData(data);
+	country->addSubState(subState);
+	subState->setOwner(country);
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"TAG", country}};
+
+	V3::EconomyManager econManager;
+	econManager.loadCentralizedStates(countries);
+	econManager.loadMappersAndConfigs(modFS, "TestFiles");
+	econManager.investCapital(countries);
+
+	return std::ranges::any_of(subState->getBuildings()[0]->getShareholders(), [](const V3::Shareholders& shareholder) {
+		return shareholder.type == "building_financial_district";
+	});
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, ColoniesAndCompaniesHaveCapitalists)
+{
+	EXPECT_TRUE(financialDistrictsOwnMinesIn("recognized"));
+	EXPECT_TRUE(financialDistrictsOwnMinesIn("colonial"));
+	EXPECT_TRUE(financialDistrictsOwnMinesIn("company"));
+}
+
+TEST(V3World_EconomyManagerTests, UnrecognizedCountriesHaveNoCapitalists)
+{
+	EXPECT_FALSE(financialDistrictsOwnMinesIn("unrecognized"));
+}
+
+namespace
+{
 const auto supplyChainFS = commonItems::ModFilesystem("TestFiles/supply_chain/game", {});
 
 std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName, const int pops, const bool coastal, const bool incorporated)
