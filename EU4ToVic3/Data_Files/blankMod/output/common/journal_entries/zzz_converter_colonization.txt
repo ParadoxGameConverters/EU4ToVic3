@@ -4,6 +4,10 @@
 
 	group = je_group_historical_content
 
+	activation_description = {
+		always = yes
+	}
+
 	is_shown_when_inactive = {
 		NOT = { is_country_type = decentralized }
 		capital = { is_in_geographic_region = geographic_region_americas }
@@ -58,6 +62,10 @@ je_converter_colonization_frontier_wars = {
 	icon = "gfx/interface/icons/event_icons/event_map.dds"
 
 	group = je_group_historical_content
+
+	activation_description = {
+		always = yes
+	}
 
 	is_shown_when_inactive = {
 		NOT = { is_country_type = decentralized }
