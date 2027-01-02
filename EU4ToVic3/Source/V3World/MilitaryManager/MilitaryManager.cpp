@@ -15,14 +15,16 @@
 
 namespace
 {
+const std::string artilleryCategory = "artillery"; // EU4's name for it. Vic3's types all end with the same word.
+
 bool isIdentifierChar(const char c)
 {
 	return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == ':';
 }
 
 // Sums "key = { ... count = N ... }" blocks in script text, a block without a count being one. History files are full of ?= and
-// scopes our parser has no business with, so we read them as text.
-int sumBlocks(const std::string& text, const std::string& key)
+// scopes our parser has no business with, so we read them as text. With "mention" given, only blocks that mention it count.
+int sumBlocks(const std::string& text, const std::string& key, const std::string& mention = {})
 {
 	auto total = 0;
 	size_t position = 0;
@@ -41,6 +43,9 @@ int sumBlocks(const std::string& text, const std::string& key)
 		if (end == std::string::npos)
 			break;
 		const auto block = text.substr(brace + 1, end - brace - 1);
+		position = end;
+		if (block.find(mention) == std::string::npos)
+			continue;
 		auto count = 1;
 		if (const auto countPos = block.find("count"); countPos != std::string::npos)
 			if (const auto valuePos = block.find_first_not_of(" \t\r\n=", countPos + 5); valuePos != std::string::npos)
@@ -49,7 +54,6 @@ int sumBlocks(const std::string& text, const std::string& key)
 				countStream >> count;
 			}
 		total += count;
-		position = end;
 	}
 	return total;
 }
@@ -81,19 +85,23 @@ std::optional<int> getLawCap(const V3::Country& country, const std::string& buil
 	return cap;
 }
 
-// Scales counts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
-template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& counts, const double ratio)
+template <typename Key> double sumUp(const std::map<Key, double>& amounts)
 {
-	auto total = 0;
-	for (const auto count: counts | std::views::values)
-		total += count;
-	auto target = static_cast<int>(std::lround(total * ratio));
+	auto total = 0.0;
+	for (const auto amount: amounts | std::views::values)
+		total += amount;
+	return total;
+}
+
+// Rounds amounts so they still add up to the rounded total. Largest remainders get the leftovers.
+template <typename Key> std::map<Key, int> roundOff(const std::map<Key, double>& amounts)
+{
+	auto target = static_cast<int>(std::lround(sumUp(amounts)));
 
 	std::map<Key, int> scaled;
 	std::vector<std::pair<double, Key>> remainders;
-	for (const auto& [key, count]: counts)
+	for (const auto& [key, exact]: amounts)
 	{
-		const auto exact = count * ratio;
 		const auto whole = static_cast<int>(std::floor(exact));
 		if (whole > 0)
 			scaled[key] = whole;
@@ -111,6 +119,47 @@ template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& count
 		--target;
 	}
 	return scaled;
+}
+
+// How many Vic3 battalions or ships one of EU4's makes.
+struct ForceRatios
+{
+	double artillery = 0;
+	double otherRegiments = 0;
+	double ships = 0;
+};
+
+using Regiments = std::map<std::tuple<std::string, std::string, bool>, int>; // (state, category, levy) -> count
+using Battalions = std::map<std::tuple<std::string, std::string, bool>, double>;
+
+Battalions scaleRegiments(const Regiments& regiments, const ForceRatios& ratios)
+{
+	Battalions battalions;
+	for (const auto& [key, count]: regiments)
+		battalions[key] = count * (std::get<1>(key) == artilleryCategory ? ratios.artillery : ratios.otherRegiments);
+	return battalions;
+}
+
+// An army beyond the country's means would bankrupt it, so all of it shrinks alike. Returns how many battalions went home.
+double trimToMeans(Battalions& battalions, const V3::Country& country, const std::optional<double>& battalionsPerMillion)
+{
+	if (!battalionsPerMillion)
+		return 0;
+	const auto total = sumUp(battalions);
+	const auto affordable = std::ceil(country.getPopCount() / 1000000.0 * *battalionsPerMillion);
+	if (total <= affordable)
+		return 0;
+	for (auto& amount: battalions | std::views::values)
+		amount *= affordable / total;
+	return total - affordable;
+}
+
+std::map<std::pair<std::string, std::string>, int> scaleShips(const std::map<std::pair<std::string, std::string>, int>& ships, const double ratio)
+{
+	std::map<std::pair<std::string, std::string>, double> scaled;
+	for (const auto& [key, count]: ships)
+		scaled[key] = count * ratio;
+	return roundOff(scaled);
 }
 
 // Which strategic region a state is in. The answer takes a search through all of them and we ask a lot, so we remember.
@@ -139,6 +188,7 @@ struct ForceCounters
 	int conscripted = 0;
 	int dropped = 0;
 	int landlocked = 0;
+	double unaffordable = 0;
 };
 
 // One country's states and the battalions placed in them while its forces are raised.
@@ -350,7 +400,8 @@ void V3::MilitaryManager::countVanillaForces(const commonItems::ModFilesystem& m
 		std::ifstream theStream(file);
 		countVanillaForces(theStream);
 	}
-	Log(LogLevel::Info) << "<> Vanilla fields " << vanillaBattalions << " battalions and " << vanillaShips << " ships.";
+	Log(LogLevel::Info) << "<> Vanilla fields " << vanillaBattalions << " battalions, " << vanillaArtillery << " of them artillery, and " << vanillaShips
+							  << " ships.";
 }
 
 void V3::MilitaryManager::countVanillaForces(std::istream& theStream)
@@ -359,6 +410,7 @@ void V3::MilitaryManager::countVanillaForces(std::istream& theStream)
 	buffer << theStream.rdbuf();
 	const auto text = stripComments(buffer.str());
 	vanillaBattalions += sumBlocks(text, "combat_unit");
+	vanillaArtillery += sumBlocks(text, "combat_unit", artilleryCategory);
 	vanillaShips += sumBlocks(text, "ship") + sumBlocks(text, "create_ship");
 }
 
@@ -423,14 +475,19 @@ void V3::MilitaryManager::countForces(const std::map<std::string, std::shared_pt
 {
 	// Countries that came out of conversion without land raise nothing, so theirs don't dilute everybody else's.
 	eu4Regiments = 0;
+	eu4Artillery = 0;
 	eu4Ships = 0;
 	for (const auto& [tag, country]: countries)
 	{
 		if (country->getSubStates().empty())
 			continue;
 		if (const auto& itr = regiments.find(tag); itr != regiments.end())
-			for (const auto count: itr->second | std::views::values)
+			for (const auto& [key, count]: itr->second)
+			{
 				eu4Regiments += count;
+				if (std::get<1>(key) == artilleryCategory)
+					eu4Artillery += count;
+			}
 		if (const auto& itr = ships.find(tag); itr != ships.end())
 			for (const auto count: itr->second | std::views::values)
 				eu4Ships += count;
@@ -444,10 +501,20 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 {
 	formations.clear();
 	countForces(countries);
-	const auto armyRatio = eu4Regiments > 0 ? static_cast<double>(vanillaBattalions) / eu4Regiments : 0.0;
-	const auto navyRatio = eu4Ships > 0 ? static_cast<double>(vanillaShips) / eu4Ships : 0.0;
-	Log(LogLevel::Info) << "<> EU4 fields " << eu4Regiments << " regiments and " << eu4Ships << " ships, for " << armyRatio << " battalions per regiment and "
-							  << navyRatio << " ships per ship.";
+	// Late EU4 armies are up to half artillery, vanilla's 1836 ones a fifteenth. Guns cost far more to keep than muskets, so the
+	// world gets no more artillery than vanilla has, and infantry and cavalry make up the numbers.
+	ForceRatios ratios;
+	if (eu4Regiments > 0)
+		ratios.artillery = static_cast<double>(vanillaBattalions) / eu4Regiments;
+	if (eu4Artillery > 0)
+		ratios.artillery = std::min(ratios.artillery, static_cast<double>(vanillaArtillery) / eu4Artillery);
+	if (const auto eu4Others = eu4Regiments - eu4Artillery; eu4Others > 0)
+		ratios.otherRegiments = (vanillaBattalions - eu4Artillery * ratios.artillery) / eu4Others;
+	if (eu4Ships > 0)
+		ratios.ships = static_cast<double>(vanillaShips) / eu4Ships;
+	Log(LogLevel::Info) << "<> EU4 fields " << eu4Regiments << " regiments, " << eu4Artillery << " of them artillery, and " << eu4Ships << " ships, for "
+							  << ratios.otherRegiments << " battalions per regiment, " << ratios.artillery << " per artillery regiment and " << ratios.ships
+							  << " ships per ship.";
 
 	RegionFinder regionFinder(clayManager);
 	ForceCounters counters;
@@ -461,20 +528,25 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 		const auto& techs = country->getProcessedData().techs;
 
 		if (regiments.contains(tag))
-			for (const auto& unit: placeRegiments(garrison, scale(regiments.at(tag), armyRatio), unitTypeMapper, techs))
+		{
+			auto battalions = scaleRegiments(regiments.at(tag), ratios);
+			counters.unaffordable += trimToMeans(battalions, *country, unitTypeMapper.getBattalionsPerMillion());
+			for (const auto& unit: placeRegiments(garrison, roundOff(battalions), unitTypeMapper, techs))
 				counters.dropped += rehouse(garrison, unit, counters);
+		}
 
 		const auto armies = formArmies(garrison.getPlaced(), regionFinder, counters);
 		for (const auto& army: armies | std::views::values)
 			formations[tag].emplace_back(army);
 
 		if (ships.contains(tag))
-			if (const auto& fleet = formFleet(garrison, scale(ships.at(tag), navyRatio), unitTypeMapper, techs, regionFinder, counters); fleet)
+			if (const auto& fleet = formFleet(garrison, scaleShips(ships.at(tag), ratios.ships), unitTypeMapper, techs, regionFinder, counters); fleet)
 				formations[tag].emplace_back(*fleet);
 	}
 	Log(LogLevel::Info) << "<> Raised " << counters.battalions << " battalions and " << counters.ships << " ships for " << formations.size() << " countries.";
 	Log(LogLevel::Info) << "<> Barracks were full for " << counters.moved + counters.conscripted + counters.dropped << " battalions: " << counters.moved
 							  << " moved to other states, " << counters.conscripted << " made conscripts, " << counters.dropped << " fit nowhere.";
+	Log(LogLevel::Info) << "<> " << std::lround(counters.unaffordable) << " battalions were more than their countries could pay for.";
 	if (counters.landlocked > 0)
 		Log(LogLevel::Info) << "<> " << counters.landlocked << " ships were disbanded, their countries hold no coast.";
 }

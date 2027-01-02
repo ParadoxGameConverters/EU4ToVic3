@@ -4,6 +4,7 @@
 #include "Parser.h"
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <set>
 
 /* EU4 unit types (infantry, cavalry, artillery, heavy_ship, light_ship, galley, transport) to Vic3 combat unit and ship types, best
@@ -24,13 +25,15 @@ class UnitTypeMapper: commonItems::parser
 	void loadVic3UnitTypes(std::istream& theStream);
 
 	[[nodiscard]] std::optional<std::string> matchUnitType(const std::string& eu4Category, const std::set<std::string>& techs) const;
-	[[nodiscard]] int getCrew(const std::string& shipType) const; // sailors a ship needs, 0 for anything that isn't one
+	[[nodiscard]] int getCrew(const std::string& shipType) const;										 // sailors a ship needs, 0 for anything that isn't one
+	[[nodiscard]] const auto& getBattalionsPerMillion() const { return battalionsPerMillion; } // the most a country raises, no limit if empty
 	[[nodiscard]] const auto& getMappings() const { return mappings; }
 
   private:
 	void registerKeys();
 	void registerVic3Keys();
 
+	std::optional<double> battalionsPerMillion;
 	std::map<std::string, std::vector<std::string>> mappings;			  // eu4 category -> vic3 types, best first
 	std::map<std::string, std::set<std::string>> unlockingTechnologies; // vic3 type -> any of these unlocks it
 	std::map<std::string, int> crews;											  // ship type -> sailors

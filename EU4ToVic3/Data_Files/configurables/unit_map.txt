@@ -3,6 +3,10 @@
 # of each link should need none.
 # Cavalry and artillery without their technologies end up as irregulars, same as vanilla's 1836 armies.
 
+# The most battalions a country raises for every million people it has. EU4 minors field armies they'd go bankrupt paying for in Vic3.
+# Vanilla's Austria, Prussia and the Ottomans have 6 to 9, Russia 4, France 5. Remove the line for no limit.
+battalions_per_million = 5
+
 link = { eu4 = infantry vic3 = combat_unit_type_line_infantry vic3 = combat_unit_type_irregular_infantry }
 link = { eu4 = cavalry vic3 = combat_unit_type_hussars vic3 = combat_unit_type_dragoons vic3 = combat_unit_type_irregular_infantry }
 link = { eu4 = artillery vic3 = combat_unit_type_mobile_artillery vic3 = combat_unit_type_cannon_artillery vic3 = combat_unit_type_irregular_infantry }

@@ -12,7 +12,9 @@
 
 /* Armies and fleets. EU4 keeps every regiment and ship with its owner and home province. We map each to a Vic3 combat unit or
  * ship type by its unit type (infantry, heavy_ship...) and its owner's technology, put regiments in the state of their home, and
- * scale it all down so the world holds as many battalions and ships as vanilla's 1836 does.
+ * scale it all down so the world holds as many battalions and ships as vanilla's 1836 does, and no more artillery. Countries whose
+ * army is more than their people can support (battalions_per_million in unit_map.txt) raise only what they can, so the world ends
+ * up with less.
  * Vic3 raises the barracks for combat units by itself, so military formations are all we write. One army per strategic region a
  * country has troops in, one fleet per country.
  */
@@ -52,9 +54,10 @@ class MilitaryManager
 	// Battalions and ships in vanilla's history/military_formations. That's the world's size we aim for.
 	void countVanillaForces(const commonItems::ModFilesystem& modFS);
 	void countVanillaForces(std::istream& theStream);
-	void setVanillaForces(const int battalions, const int ships)
+	void setVanillaForces(const int battalions, const int ships, const int artillery = 0)
 	{
 		vanillaBattalions = battalions;
+		vanillaArtillery = artillery;
 		vanillaShips = ships;
 	}
 
@@ -74,6 +77,7 @@ class MilitaryManager
 		 const std::map<std::string, Law>& lawsMap);
 
 	[[nodiscard]] auto getVanillaBattalions() const { return vanillaBattalions; }
+	[[nodiscard]] auto getVanillaArtillery() const { return vanillaArtillery; } // also among battalions
 	[[nodiscard]] auto getVanillaShips() const { return vanillaShips; }
 	[[nodiscard]] const auto& getFormations() const { return formations; } // tag -> formations
 
@@ -81,8 +85,10 @@ class MilitaryManager
 	void countForces(const std::map<std::string, std::shared_ptr<Country>>& countries);
 
 	int vanillaBattalions = 0;
+	int vanillaArtillery = 0;
 	int vanillaShips = 0;
 	int eu4Regiments = 0;
+	int eu4Artillery = 0;
 	int eu4Ships = 0;
 	std::map<std::string, std::map<std::tuple<std::string, std::string, bool>, int>> regiments; // tag -> (state, category, levy) -> count
 	std::map<std::string, std::map<std::pair<std::string, std::string>, int>> ships;				  // tag -> (state, category) -> count

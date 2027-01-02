@@ -51,6 +51,17 @@ TEST(Mappers_UnitTypeMapperTests, UnmappedCategoriesAndTypesVic3LacksGiveNothing
 	EXPECT_FALSE(mapper.matchUnitType("artillery", {})); // combat_unit_type_unknown isn't a Vic3 type.
 }
 
+TEST(Mappers_UnitTypeMapperTests, ArmiesHaveNoLimitUnlessGivenOne)
+{
+	EXPECT_FALSE(prepMapper().getBattalionsPerMillion());
+
+	std::stringstream rules;
+	rules << "battalions_per_million = 4.5\n";
+	mappers::UnitTypeMapper mapper;
+	mapper.loadMappingRules(rules);
+	EXPECT_EQ(4.5, mapper.getBattalionsPerMillion());
+}
+
 TEST(Mappers_UnitTypeMapperTests, ShipsHaveCrews)
 {
 	const auto mapper = prepMapper();
